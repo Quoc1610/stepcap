@@ -873,7 +873,7 @@ const qf=new URLSearchParams(location.search).get('f');if(qf)ST.firm=qf;
 let RVK='';
 function reveal(){const key=ST.s+':'+(ST.s==10||ST.s==7?ST.firm:'');if(key===RVK)return;RVK=key;const els=[];document.querySelectorAll('#content .tick,#content .co,#content .card').forEach(el=>{if(el.parentElement.closest('.card,.co,.tick'))return;if(el.matches('.tick,.co'))els.push(...[...el.children].slice(0,el.matches('.tick')?6:99));else els.push(el)});const step=Math.min(160,2000/Math.max(1,els.length));els.forEach((el,i)=>{el.classList.add('rvin');el.style.setProperty('--d',Math.round(i*step)+'ms')})}
 if(/Mac|iPhone|iPad/.test(navigator.platform))document.documentElement.classList.add('mac');
-fit();render();tick();
+fit();fromHash();render();tick();
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const s=await window.claude.use('sample');if(s){SAMPLE=s;render()}}}catch(e){}})();
 
 </script>
