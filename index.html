@@ -2072,6 +2072,8 @@ const TITLES={'dang-nhap':'Đăng nhập','kham-pha':'Khám phá','ho-so':'Hồ 
 function setTitle(){ const k=((window.__scHash||location.hash||'').replace(/^#\/?/,'').split('/'))[0], a=(S.args||[])[0], c=k==='ho-so'?firm(a||'aur'):null; document.title=(c?c.nm:TITLES[k]||'Đăng nhập')+' · StepCap – Bậc thang vốn VIFC' }
 
 function act4(a,k,v){
+  if(a==="mon"){ monStep(+v); return true }
+  if(a==="monset"){ S.month=+v; render(); return true }
   if(a==='dep2'){ const c=firm(v); if(!c) return true; const d=dep2Calc(c); if(d.bad){ toast(`Nhập từ 1.000 đến ${fmt(d.left)} USD.`); return true } toast(`Đã đặt cọc ${fmt(d.coc)} USD vào tài khoản phong tỏa cho ${c.nm} (mô phỏng)`); return true }
   if(a==='ptabdep'){ S.ptab='tq'; render(); setTimeout(()=>{ const s=gid('sc-datcoc'); if(s) s.scrollIntoView({behavior:'smooth',block:'center'}) },60); return true }
   return false }
@@ -2092,10 +2094,42 @@ const CSS4=`
 function mount(el){
   if(!document.getElementById('sc-style')){
     const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap'; document.head.appendChild(l);
-    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4; document.head.appendChild(s) }
-  ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); addEventListener('resize',onResize); addEventListener('hashchange',setTitle); render(); setTitle(); return ROOT }
+    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4+CSS5; document.head.appendChild(s) }
+  ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); document.addEventListener('keydown',monKeys); addEventListener('resize',onResize); addEventListener('hashchange',setTitle); render(); setTitle(); return ROOT }
 /* Aurora Pay: diễn biến đợt gọi vốn (trước đây để trống) */
 { const a=C.find(c=>c.id==='aur'); if(a&&!a.tr) a.tr=[['Tháng 0','Lên sàn, khớp 3 nguồn','ok'],['Đang mở','Đợt 1: 62% đã đăng ký, còn 18 ngày','info'],['Sau 6 tháng','Kiểm mốc: doanh thu tháng ×2','gray']] }
+
+/* ---------- 13. TUA THỜI GIAN BẰNG NÚT THÁNG VÀ PHÍM MŨI TÊN; VIỀN CHỮ ---------- */
+function monLast(){ const p=DATA.portfolio.find(x=>x.id===S.pf)||DATA.portfolio[0]; return p.now!=null?p.now:12 }
+function monStep(d){ const last=monLast(), m=Math.max(0,Math.min(last,Math.min(S.month,last)+d)); if(m===Math.min(S.month,last)) return; S.month=m; render() }
+function monBar(){ const last=monLast(), m=Math.min(S.month,last);
+  return `<div class="sc-mon" role="group" aria-label="Tua thời gian theo tháng"><button type="button" class="ar" data-x="mon" data-v="-1" aria-label="Tháng trước" ${m<=0?'disabled':''}>←</button>
+   <div class="ms">${Array.from({length:last+1},(_,i)=>`<button type="button" data-x="monset" data-v="${i}" class="${i===m?'on':''} ${i<m?'past':''} ${i===8?'chk':''}" aria-pressed="${i===m}" aria-label="Tháng ${i}${i===8?', kỳ kiểm mốc':''}">${i}</button>`).join('')}</div>
+   <button type="button" class="ar" data-x="mon" data-v="1" aria-label="Tháng sau" ${m>=last?'disabled':''}>→</button></div>
+   <p class="sc-muted" style="font-size:13px;margin-top:10px">Bấm một tháng, hoặc dùng phím ← → để tua thời gian. Tháng 8 là kỳ kiểm mốc.</p>` }
+const gn3=V['giai-ngan'];
+V['giai-ngan'] = () => gn3().replace(/<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px" class="sc-muted"><span>Tháng 0<\/span>[\s\S]*?<input id="sc-month"[^>]*><\/div>/, '<div>'+monBar()+'</div>');
+function monKeys(e){ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; if(e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target, tg=(t&&t.tagName)||''; if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable)) return;
+  if(!ROOT||!ROOT.querySelector('.sc-mon')) return; e.preventDefault(); monStep(e.key==='ArrowLeft'?-1:1) }
+const CSS5=`
+.sc-mon{display:flex;align-items:center;gap:10px}
+.sc-mon .ms{flex:1;display:flex;gap:6px;min-width:0}
+.sc-mon button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:12px;border:1px solid ${T.line};color:${T.muted};font-size:14px;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.sc-mon .ms button{flex:1 1 0;min-width:0;padding:9px 0}
+.sc-mon .ms button.past{background:rgba(181,168,232,.12);color:${T.ink2}}
+.sc-mon .ms button.chk{border-color:${T.amber};color:${T.amberInk}}
+.sc-mon .ms button.on{background:${T.lav};border-color:${T.lav};color:${T.ground};font-weight:500}
+.sc-mon .ar{width:40px;padding:9px 0;font-size:16px;color:${T.ink}}
+.sc-mon button:hover:not(:disabled):not(.on){border-color:${T.lav};color:${T.ink}}
+.sc-mon button:disabled{opacity:.35;cursor:default}
+.sc-mon button:focus-visible{outline:2px solid ${T.lav};outline-offset:2px}
+@media (max-width:760px){.sc-mon .ms{gap:3px}.sc-mon .ms button{font-size:12px;padding:8px 0;border-radius:8px}.sc-mon .ar{width:30px}}
+.sc-root h1{-webkit-text-stroke:.6px rgba(201,190,242,.6);text-shadow:0 0 18px rgba(181,168,232,.28)}
+.sc-root h2,.sc-root .sc-h2{-webkit-text-stroke:.35px rgba(201,190,242,.5);text-shadow:0 0 12px rgba(181,168,232,.2)}
+.sc-logo{-webkit-text-stroke:.4px rgba(236,234,244,.55)}
+.sc-pill{border:1px solid color-mix(in srgb,currentColor 40%,transparent)}
+.sc-nav a.on{box-shadow:inset 0 0 0 1px rgba(201,190,242,.45)}
+.sc-btn.ghost{border-color:rgba(201,190,242,.4)}`;
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
