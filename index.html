@@ -1588,6 +1588,7 @@ function decide(kind){ const note=(gid('sc-note')||{}).value||''; let a=rvApp();
   if(!APP.sub){ APP=a; PREV=null } const r=kind==='more'?D.requestMore(APP,note):D.reject(APP,note); if(!r.ok) UX.verr=r.loi; else toast(kind==='more'?'Đã gửi yêu cầu bổ sung cho doanh nghiệp.':'Đã từ chối hồ sơ.'); save(); render() }
 function bindX(){
   ROOT.addEventListener('click',e=>{ const b=e.target.closest('[data-x]'); if(!b||b.disabled) return; const a=b.dataset.x, k=b.dataset.k, v=b.dataset.v;
+    if(act3(a,k,v,e)) return;
     if(act2(a,k,v)) return;
     if(a==='all'){ S.all=!S.all; render(); return }
     if(a==='tall'){ S.tall=!S.tall; render(); return }
@@ -1846,6 +1847,188 @@ function chg2(t){
   if(t.dataset.ann){ ANN[t.dataset.ann]=t.checked; saveAnn(); t.closest('label').classList.toggle('on',t.checked); const b=gid('sc-annsend'), can=D.annualCanSend(ANN); if(b){ b.disabled=!can; b.style.opacity=can?1:.45 } return true }
   if(t.id==='sc-file'&&t.files&&t.files[0]&&UX.up&&UX.up.indexOf('ann:')===0){ ANN.docs[UX.up.slice(4)]=t.files[0].name; UX.up=null; saveAnn(); render(); return true }
   return false }
+
+/* ---------- 11. ĐƯA TÍNH NĂNG CŨ TRỞ LẠI: SỐ TỔNG, BỘ LỌC, LƯỚI THẺ, XEM NHANH, TAB HỒ SƠ, CHI TIẾT RADAR, HÌNH GIẢI NGÂN, PHÍM TẮT ---------- */
+Object.assign(S,{view:'bang',fcat:'',fst:'',sort:'',pick:'',ptab:'tq',pid:'',aml:0});
+function spark(v,col,h=56){ const w=240, mx=Math.max(...v), mn=Math.min(...v), sx=w/(v.length-1), y=x=>(h-5-(x-mn)/((mx-mn)||1)*(h-12)).toFixed(1), d=v.map((x,i)=>(i?'L':'M')+(i*sx).toFixed(1)+' '+y(x)).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" aria-hidden="true" style="display:block"><path d="${d} L${w} ${h} L0 ${h}Z" fill="${col}" fill-opacity=".14"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>` }
+function donut(pct,col,sz=64,txt=''){ const r=sz/2-6, L=2*Math.PI*r;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true" style="flex:none"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(236,234,244,.09)" stroke-width="7"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(L*pct/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>${txt?`<text x="${sz/2}" y="${sz/2+4.5}" text-anchor="middle" ${F} font-size="13" fill="${T.ink}">${txt}</text>`:''}</svg>` }
+const stPill = c => `<span class="sc-pill ${c.stc==='Đang mở'?'sage':c.stc==='Sắp mở'?'':c.stc==='Đã hủy'||c.stc==='Tạm dừng'?'rose':'amber'}" style="padding:4px 10px;font-size:12px;${c.stc==='Sắp mở'?`background:rgba(181,168,232,.14);color:${T.lavInk}`:''}">${c.stc}</span>`;
+const mini = (l,v,cls='') => `<div><dt class="sc-muted" style="font-size:12px">${l}</dt><dd class="${cls}" style="margin:2px 0 0;font-size:15px">${v}</dd></div>`;
+
+/* --- Khám phá: bốn số tổng có hình, bộ lọc, hai kiểu xem, bảng xem nhanh --- */
+function firmList(){ const q=S.q.trim().toLowerCase(), cel=firm('cel'), filt=q||S.fcat||S.fst||S.sort;
+  let l=(S.all||filt)?C.slice():[...(cel?[cel]:[]),...FEAT.map(firm).filter(Boolean)];
+  l=l.filter(f=>(!q||(f.nm+' '+f.cat+' '+f.sec).toLowerCase().includes(q))&&(!S.fcat||f.cat===S.fcat)&&(!S.fst||f.stc===S.fst));
+  const k={g:f=>f.g,rev:f=>f.rev,run:f=>f.run,tin:f=>{const t=tsc(f);return t?t.score:0}}[S.sort]; if(k) l.sort((a,b)=>k(b)-k(a)); return l }
+function firmCard(f){ const t=tsc(f), on=S.pick===f.id;
+  return `<article class="sc-card sc-fc ${on?'on':''}" data-x="pick" data-v="${f.id}" style="padding:18px;display:flex;flex-direction:column;gap:12px;cursor:pointer">
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><a class="sc-firm" href="#/ho-so/${f.id}" style="color:${T.ink};min-width:0"><span class="sc-lg" style="background:${f.col}">${f.nm[0]}</span><span style="font-size:15px;font-weight:500">${f.nm}<br><span class="sc-muted" style="font-size:12.5px;font-weight:300">${f.cat}</span></span></a>${stPill(f)}</div>
+   ${spark(SER[f.id]||series(f.rev,f.g),f.data==='bad'?T.brand:f.data==='warn'?T.amber:T.sage,48)}
+   <dl style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${mini('Doanh thu',ty(f.rev))}${mini('Tăng','+'+f.g+'%','sc-ok')}${mini('Đủ chi',f.run+' th')}</dl>
+   <p style="font-size:13px;line-height:1.5;color:${T.ink2}"><span class="sc-muted">Gọi ${fmt(f.raise)} USD để:</span> ${purOf(f).t.toLowerCase()}</p>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:auto"><span class="sc-bar"><i style="width:${Math.min(100,f.sub||0)}%;background:${T.lav}"></i></span><span style="font-size:12.5px">${f.sub?f.sub+'%':'0%'}</span></div>
+   <p style="display:flex;justify-content:space-between;font-size:12.5px"><span class="${dataCls(f)}">${dataTxt(f)}</span>${t?`<span style="color:${tcol(t.score)}">Tin cậy ${t.score}</span>`:''}</p></article>` }
+function firmRows(){ const list=firmList();
+  if(!list.length) return `<div class="sc-card" style="display:flex;flex-direction:column;gap:12px"><p style="font-size:18px;font-weight:400">Chưa có doanh nghiệp nào khớp${S.q?` "${esc(S.q)}"`:' bộ lọc này'}</p><p class="sc-muted" style="font-size:14px;line-height:1.6">Sàn có ${C.length} doanh nghiệp. Bỏ bớt chữ hoặc bỏ một điều kiện lọc.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="sc-btn soft sm" data-x="fclear">Bỏ tìm kiếm và bộ lọc</button></div></div>`;
+  if(S.view==='the') return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">${list.map(firmCard).join('')}</div>`;
+  return `<div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:34%">Doanh nghiệp</th><th scope="col" class="n" style="width:13%">Doanh thu 12T</th><th scope="col" class="n" style="width:11%">Tăng trưởng</th><th scope="col" class="n" style="width:10%">Đủ chi</th><th scope="col" style="width:16%">Số liệu</th><th scope="col" style="width:16%">Đã đăng ký</th></tr></thead><tbody>
+  ${list.map(f=>{const t=tsc(f);return `<tr data-x="pick" data-v="${f.id}" class="${S.pick===f.id?'hl':''}" style="cursor:pointer"><th scope="row"><a class="sc-firm" href="#/ho-so/${f.id}" style="color:${T.ink}"><span class="sc-lg" style="background:${f.col}">${f.nm[0]}</span><span>${f.nm}${f.fresh?` <span class="sc-pill sage" style="padding:2px 8px;font-size:11.5px">Mới lên sàn</span>`:''}<br><span class="sc-muted" style="font-size:13px">${f.cat}</span><br><span class="sc-faint">Gọi ${fmt(f.raise)} USD để: ${purOf(f).t.toLowerCase()}</span></span></a></th>
+   <td class="n">${ty(f.rev)}</td><td class="n sc-ok">+${f.g}%</td><td class="n">${f.run} tháng</td>
+   <td class="${dataCls(f)}">${dataTxt(f)}${t?`<br><span class="sc-faint">Tin cậy ${t.score}</span>`:''}</td>
+   <td>${f.sub?`<div style="display:flex;align-items:center;gap:8px"><span class="sc-bar"><i style="width:${Math.min(100,f.sub)}%;background:${T.lav}"></i></span><span style="font-size:13px">${f.sub}%</span></div><span class="sc-faint">${f.st}</span>`:`<span class="sc-muted" style="font-size:13px">${f.st}</span>`}</td></tr>`}).join('')}
+  </tbody></table></div>`;
+}
+const fchip = (act,v,txt,on) => `<button type="button" class="sc-opt ${on?'on':''}" data-x="${act}" data-v="${esc(v)}" aria-pressed="${on}" style="padding:7px 14px;font-size:13px">${txt}</button>`;
+function filterBar(){ const cats=[...new Set(C.map(c=>c.cat))], sts=[...new Set(C.map(c=>c.stc))], any=S.fcat||S.fst||S.sort||S.q;
+  return `<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="sc-muted" style="font-size:13px;width:74px">Kiểu xem</span>${fchip('view','bang','Bảng',S.view==='bang')}${fchip('view','the','Thẻ có biểu đồ',S.view==='the')}<span class="sc-muted" style="font-size:13px;margin-left:14px">Xếp theo</span>${[['','Nổi bật'],['g','Tăng trưởng'],['rev','Doanh thu'],['run','Đủ chi'],['tin','Điểm tin cậy']].map(x=>fchip('sort',x[0],x[1],S.sort===x[0])).join('')}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="sc-muted" style="font-size:13px;width:74px">Lĩnh vực</span>${fchip('fcat','','Tất cả',!S.fcat)}${cats.map(x=>fchip('fcat',x,x,S.fcat===x)).join('')}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="sc-muted" style="font-size:13px;width:74px">Trạng thái</span>${fchip('fst','','Tất cả',!S.fst)}${sts.map(x=>fchip('fst',x,x,S.fst===x)).join('')}${any?`<button class="sc-btn text sm" data-x="fclear" style="padding:6px 8px">Bỏ lọc</button>`:''}</div></div>` }
+function kpiRow(){ const open=C.filter(isOpen), sum=open.reduce((s,c)=>s+c.raise,0), ok=C.filter(c=>c.data==='ok').length, avg=open.length?Math.round(open.reduce((s,c)=>s+(c.sub||0),0)/open.length):0;
+  const K=(v,l,s,pic)=>`<div class="sc-card" style="padding:20px;display:flex;gap:14px;align-items:center;justify-content:space-between"><div style="min-width:0"><p class="sc-muted" style="font-size:13px">${l}</p><p style="font-size:26px;margin-top:4px;white-space:nowrap">${v}</p><p class="sc-faint" style="margin-top:4px">${s}</p></div>${pic}</div>`;
+  const dots=`<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,14px);gap:5px;flex:none">${C.slice(0,12).map(c=>`<i style="width:14px;height:14px;border-radius:5px;background:${c.col}"></i>`).join('')}</div>`;
+  const bars=`<div aria-hidden="true" style="display:flex;gap:4px;align-items:flex-end;height:52px;flex:none">${open.slice(0,9).map(c=>`<i style="width:7px;border-radius:4px;background:${T.lav};height:${Math.max(8,(c.sub||0)*.52)}px"></i>`).join('')}</div>`;
+  const coins=`<svg width="56" height="52" viewBox="0 0 56 52" aria-hidden="true" style="flex:none">${[0,1,2,3].map(i=>`<ellipse cx="28" cy="${42-i*10}" rx="22" ry="7" fill="${T.amber}" fill-opacity="${(.3+i*.2).toFixed(1)}" stroke="${T.amber}" stroke-opacity=".7"/>`).join('')}</svg>`;
+  return `<section class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${K(C.length,'Doanh nghiệp trên sàn',new Set(C.map(c=>c.cat)).size+' lĩnh vực',dots)}${K(open.length,'Đợt đang mở','Bình quân đã đăng ký '+avg+'%',bars)}${K(fmt(sum/1000)+' nghìn','USD đang gọi','Từ '+open.length+' đợt đang mở',coins)}${K(ok+' / '+C.length,'Hồ sơ khớp 3 nguồn','Sao kê, hóa đơn, báo cáo',donut(ok/C.length*100,T.sage,60))}</section>` }
+function pickPanel(c){ const t=tsc(c), p=purOf(c), tot=p.a.reduce((s,x)=>s+x[1],0);
+  return `<div class="sc-card sc-pk" style="box-shadow:inset 0 0 0 1px ${T.lav};display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div class="sc-firm"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span style="font-size:17px;font-weight:500">${c.nm}<br><span class="sc-muted" style="font-size:13px;font-weight:300">${c.cat}</span></span></div><button class="sc-btn text sm" data-x="pick" data-v="${c.id}" aria-label="Đóng xem nhanh" style="padding:4px 8px">Đóng</button></div>
+   ${spark(SER[c.id]||series(c.rev,c.g),T.sage,60)}
+   <dl style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${mini('Doanh thu 12T',ty(c.rev))}${mini('Tăng trưởng','+'+c.g+'%','sc-ok')}${mini('Đủ chi',c.run+' tháng')}${mini('Biên lợi nhuận',c.mg||'Chưa có')}${mini('Số liệu',dataTxt(c),dataCls(c))}${mini('Tin cậy',t?t.score+' / 100':'Chưa có')}</dl>
+   <div><p style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>${c.st}</span><span class="sc-muted">${c.sub?c.sub+'% của ':''}${fmt(c.raise)} USD</span></p><div style="position:relative;height:8px;border-radius:9px;background:rgba(236,234,244,.08)"><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100,c.sub||0)}%;border-radius:9px;background:${T.lav}"></i><i title="Ngưỡng 80%" style="position:absolute;left:80%;top:-3px;width:2px;height:14px;background:${T.ink}"></i></div></div>
+   <p style="font-size:13.5px;line-height:1.5"><span class="sc-muted">Gọi vốn để:</span> ${p.t}</p>
+   ${tot?`<div style="display:flex;height:8px;border-radius:9px;overflow:hidden;gap:2px">${p.a.map((x,i)=>`<i title="${x[0]}: ${x[1]} nghìn USD" style="width:${(x[1]/tot*100).toFixed(1)}%;background:${PCOL[i%7]}"></i>`).join('')}</div>`:''}
+   <p class="sc-muted" style="font-size:13px;line-height:1.5">Dẫn dắt: ${c.lead}. Mốc: ${c.mil||'chưa công bố'}.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sc-btn sm" href="#/ho-so/${c.id}">Mở hồ sơ</a><a class="sc-btn ghost sm" href="#/so-sanh/${c.id}/${c.id==='aur'?'sen':'aur'}">So sánh</a><button class="sc-btn ghost sm" data-x="askq" data-v="${esc(c.nm)} có điểm gì cần chú ý?">Hỏi trợ lý</button></div></div>` }
+const kp2=V['kham-pha'];
+V['kham-pha'] = () => { const open=C.filter(isOpen); DATA.summary.calling=fmt(open.reduce((s,c)=>s+c.raise,0))+' USD';
+  const filt=S.q||S.fcat||S.fst||S.sort, n=firmList().length, pc=firm(S.pick);
+  return kp2()
+   .replace('<section class="sc-row"><div class="sc-grow">',kpiRow()+'<section class="sc-row"><div class="sc-grow">')
+   .replace(/<h2 style="font-size:22px;font-weight:500">[^<]*<\/h2>/,`<h2 style="font-size:22px;font-weight:500">${filt?n+' doanh nghiệp khớp bộ lọc':S.all?'Cả '+C.length+' doanh nghiệp trên sàn':'Đợt đang mở và sắp mở'}</h2>`)
+   .replace('<div id="sc-rows">',filterBar()+'<div id="sc-rows">')
+   .replace('<aside class="sc-side" style="display:flex;flex-direction:column;gap:24px">','<aside class="sc-side" style="display:flex;flex-direction:column;gap:24px;align-self:stretch">'+(pc?pickPanel(pc):`<p class="sc-card sc-muted" style="font-size:14px;line-height:1.6;padding:18px 20px;border:1px dashed ${T.line};background:transparent">Bấm một doanh nghiệp trong danh sách để xem nhanh chỉ số ở đây.</p>`));
+};
+
+/* --- Hồ sơ: ba tab cho mọi doanh nghiệp --- */
+function ptabs(c){ const pf=DATA.portfolio.some(p=>p.id===c.id);
+  return `<nav class="sc-nav" aria-label="Các phần của hồ sơ">${[['tq','Tổng quan'],['dot','Đợt gọi vốn'],['uytin','Hồ sơ uy tín']].map(x=>`<button type="button" data-x="ptab" data-v="${x[0]}" class="${S.ptab===x[0]?'on':''}">${x[1]}</button>`).join('')}${pf?`<a href="#/giai-ngan/${c.id}">Giải ngân theo bậc</a>`:''}${c.id==='aur'?'<a href="#/truy-vet">Truy vết và định giá</a>':''}</nav>` }
+function amlNote(c){ const am=AML.filter(a=>a.firm===c.id); return am.map(a=>`<p style="background:rgba(227,107,118,.12);color:${T.brandInk};border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6">Radar ${a.id}: ${a.sign.toLowerCase()}. ${a.impact} <a href="#/la-chan">Xem ở Lá chắn</a></p>`).join('') }
+function roundTab(c){ const sub=c.sub||0, got=Math.round(c.raise*sub/100), inv=INVESTORS.filter(i=>i.deals.includes(c.id)), tr=c.tr||[], dc={ok:T.sage,info:T.lav,warn:T.amber,gray:'rgba(236,234,244,.25)',bad:T.brand};
+  const kyc={ok:['Đã định danh','sc-ok'],review:['Đang xét','sc-warn'],hold:['Tạm giữ','sc-bad']};
+  return `${amlNote(c)}<section class="sc-panel" style="padding:32px 36px;display:flex;flex-direction:column;gap:20px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px"><h2 class="sc-h2">${c.st}</h2><span class="sc-muted" style="font-size:14px">Gọi ${fmt(c.raise)} USD ở bậc này</span></div>
+   <div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px;flex-wrap:wrap;gap:8px"><span><span style="font-size:30px">${sub}%</span> <span class="sc-muted">đã đăng ký</span></span><span class="sc-muted">${fmt(got)} / ${fmt(c.raise)} USD${c.id==='aur'?' · 16 nhà đầu tư · còn 18 ngày':''}</span></div>
+    <div style="position:relative;height:14px;border-radius:9px;background:rgba(236,234,244,.08)"><div style="width:${Math.min(100,sub)}%;height:14px;border-radius:9px;background:${sub>=80?T.sage:T.lav}"></div><span style="position:absolute;left:80%;top:-6px;width:2px;height:26px;background:${T.ink}"></span><span class="sc-muted" style="position:absolute;left:80%;top:24px;transform:translateX(-50%);font-size:12px;white-space:nowrap">Ngưỡng 80%</span></div></div>
+   <p class="sc-muted" style="font-size:14px;line-height:1.6;margin-top:14px">Hết hạn mà dưới 80% thì đợt bị hủy và tiền được hoàn trong 7 ngày làm việc (Điều 58 Nghị định 324/2025/NĐ-CP). Nhà đầu tư đặt cọc 10%; tiền cọc nằm trong tài khoản phong tỏa.</p>
+   <dl style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px" class="sc-g2">${[['Nhà đầu tư dẫn dắt',c.lead],['Mốc mở bậc tiếp theo',c.mil||'Chưa công bố'],['Ghi chú đợt',c.note||'Không có']].map(x=>`<div><dt class="sc-muted" style="font-size:13px">${x[0]}</dt><dd style="margin:4px 0 0;font-size:15px;line-height:1.5">${x[1]}</dd></div>`).join('')}</dl></section>
+  <section class="sc-row">${purBlock(c)}<div style="flex:1 1 440px;display:flex;flex-direction:column;gap:14px"><h2 class="sc-h2">Diễn biến</h2>
+    ${tr.length?`<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">${tr.map((x,i)=>`<li style="display:flex;gap:14px;padding-bottom:${i<tr.length-1?18:0}px;position:relative"><span style="width:12px;height:12px;border-radius:50%;background:${dc[x[2]]||dc.gray};flex:none;margin-top:4px"></span>${i<tr.length-1?`<span style="position:absolute;left:5.5px;top:18px;bottom:0;width:1px;background:${T.line}"></span>`:''}<span style="font-size:14px;line-height:1.5"><span class="sc-muted" style="font-size:13px">${x[0]}</span><br>${x[1]}</span></li>`).join('')}</ol>`:'<p class="sc-muted" style="font-size:14px">Chưa có diễn biến.</p>'}</div></section>
+  <section><h2 class="sc-h2" style="margin-bottom:14px">Nhà đầu tư đã đăng ký mua</h2>${inv.length?`<div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:26%">Nhà đầu tư</th><th scope="col" style="width:12%">Loại</th><th scope="col" style="width:34%">Chủ sở hữu thật</th><th scope="col" style="width:14%">Định danh</th><th scope="col" style="width:14%">Ghi chú</th></tr></thead><tbody>${inv.map(i=>`<tr class="${i.kyc==='hold'?'hl':i.kyc==='review'?'warn':''}"><th scope="row">${i.nm}<br><span class="sc-muted" style="font-size:13px">${i.ct}</span></th><td class="sc-muted">${i.type}</td><td>${i.ubo}</td><td class="${kyc[i.kyc][1]}">${kyc[i.kyc][0]}</td><td class="sc-muted" style="font-size:13px">${i.note||''}</td></tr>`).join('')}</tbody></table></div><p class="sc-faint" style="margin-top:10px">Bản trình diễn chỉ nêu các nhà đầu tư có trong dữ liệu mẫu.</p>`:'<p class="sc-muted" style="font-size:14px">Chưa có nhà đầu tư nào đăng ký mua trong dữ liệu mẫu.</p>'}</section>` }
+function trustTab(c){ const t=tsc(c), ed=EDITS.filter(e=>e.firm===c.id), f=v=>String(Math.round(v*10)/10).replace('.',',');
+  if(!t) return `<section class="sc-card" style="padding:28px"><p style="font-size:18px">Chưa có điểm tin cậy</p><p class="sc-muted" style="font-size:14px;margin-top:8px">Điểm được tính sau khi doanh nghiệp kết nối đủ dữ liệu.</p></section>`;
+  const P=[['Khớp 3 nguồn',t.parts.khop,40,T.sage],['Đủ 12 tháng dữ liệu',t.parts.day,20,T.lav],['Dữ liệu mới',t.parts.moi,15,'#7FA8E0'],['Ít sửa số',t.parts.sua,10,T.amber],['Giữ mốc đã hứa',t.parts.moc,15,T.brand]];
+  return `${amlNote(c)}<section class="sc-panel" style="padding:32px 36px;display:flex;flex-wrap:wrap;gap:36px;align-items:center">
+   <div style="flex:0 1 240px;display:flex;gap:18px;align-items:center">${donut(t.score,tcol(t.score),96,t.score)}<div><p style="font-size:17px;font-weight:500">Điểm tin cậy dữ liệu</p><p class="sc-muted" style="font-size:13px;margin-top:4px;line-height:1.5">Cập nhật ${t.fresh}. Đo độ thật và độ đầy đủ của số liệu, không đo doanh nghiệp tốt hay xấu.</p></div></div>
+   <div style="flex:1 1 460px;display:flex;flex-direction:column;gap:14px">${P.map(x=>hbar(x[0],x[1],x[2],x[3],f(x[1])+' / '+x[2])).join('')}</div></section>
+  <section class="sc-row"><div class="sc-list" style="flex:1 1 440px"><h2 class="sc-h2" style="margin-bottom:8px">Lịch sử sửa số liệu</h2>${ed.length?ed.map(e=>`<p><span class="sc-muted" style="font-size:13px">${e.t} · ${e.field}</span><br>${e.from} → ${e.to}<br><span class="${e.ok?'sc-muted':'sc-warn'}" style="font-size:13px">${e.why}</span></p>`).join(''):`<p class="sc-muted">Chưa có lần sửa số liệu nào được ghi nhận.</p>`}${c.id==='aur'?`<p><a href="#/la-chan">Xem sổ ghi không sửa được của Aurora Pay</a></p>`:''}</div>${bearBlock(c)}</section>` }
+const hs2=V['ho-so'];
+V['ho-so'] = () => { const id=(S.args||[])[0]||'aur', c=firm(id)||firm('aur'); if(S.pid!==c.id){ S.pid=c.id; S.ptab='tq' }
+  const h=hs2(), i=h.indexOf('</section>')+10; if(i<10) return h;
+  if(S.ptab==='tq') return h.slice(0,i)+ptabs(c)+h.slice(i);
+  return h.slice(0,i)+ptabs(c)+(S.ptab==='dot'?roundTab(c):trustTab(c))+'<p class="sc-faint">Dữ liệu mô phỏng.</p></main>' };
+
+/* --- Lá chắn: chi tiết từng vụ Radar --- */
+const AMLST={open:['Đang xử lý','amber'],held:['Đang tạm giữ tiền','rose'],cleared:['Đã làm rõ','sage'],reported:['Đã báo cáo','amber']};
+function amlSec(){ const a=AML[S.aml]||AML[0], c=firm(a.firm), st=AMLST[a.status]||AMLST.open, who=(a.who||[]).map(id=>INVESTORS.find(i=>i.id===id)||{nm:id,ct:'',ubo:''});
+  return `<section style="display:flex;flex-direction:column;gap:16px"><div><h2 class="sc-h2">Chi tiết từng vụ</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Chọn một vụ để xem ai liên quan, hệ thống thấy gì và đã làm gì.</p></div>
+   <div class="sc-tabs" role="tablist" aria-label="Các vụ Radar" style="display:grid;grid-template-columns:repeat(${AML.length},minmax(0,1fr));gap:10px">${AML.map((x,i)=>{const f=firm(x.firm),s=AMLST[x.status]||AMLST.open;return `<button class="sc-tab" role="tab" aria-selected="${i===S.aml}" data-x="aml" data-v="${i}" style="padding:14px"><span class="sc-muted" style="display:block;font-size:12.5px">${x.id}</span><span style="display:block;font-size:15px;font-weight:500;margin-top:2px">${f?f.nm:x.firm}</span><span style="display:block;margin-top:4px;font-size:12.5px;color:${s[1]==='rose'?T.brandInk:s[1]==='sage'?T.sageInk:T.amberInk}">${s[0]}</span></button>`}).join('')}</div>
+   <div class="sc-panel" style="padding:30px 34px;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start">
+    <div style="flex:1 1 460px;display:flex;flex-direction:column;gap:14px"><span class="sc-pill ${st[1]}" style="align-self:flex-start">${st[0]}</span><h3 style="margin:0;font-size:22px;font-weight:500">${c?c.nm+': ':''}${a.sign.toLowerCase()}</h3>
+     ${[['Hệ thống thấy gì',a.facts],['StepCap đã làm gì',a.action],['Ảnh hưởng tới đợt gọi vốn',a.impact]].map(x=>`<p style="font-size:14.5px;line-height:1.65"><span class="sc-muted" style="display:block;font-size:13px">${x[0]}</span>${x[1]}</p>`).join('')}
+     ${c?`<div><a class="sc-btn ghost sm" href="#/ho-so/${c.id}">Mở hồ sơ ${c.nm}</a></div>`:''}</div>
+    <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><p style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="sc-muted" style="font-size:13px">Giá trị mua liên quan</span><span style="font-size:24px;color:${T.brandInk}">${usd(a.total)}</span></p>
+     <div class="sc-list" style="background:${T.ground};border-radius:18px;padding:6px 18px">${who.map(w=>`<p style="padding:11px 0">${w.nm}${w.ct?` <span class="sc-muted" style="font-size:13px">· ${w.ct}</span>`:''}${w.ubo?`<br><span class="sc-muted" style="font-size:13px">Chủ sở hữu thật: ${w.ubo}</span>`:''}</p>`).join('')||'<p class="sc-muted">Chưa xác định bên liên quan.</p>'}</div>
+     <a href="#/nha-dau-tu" style="font-size:14px">Xem bảng nhà đầu tư và chủ sở hữu thật</a></div></div></section>` }
+const lc2=V['la-chan'];
+V['la-chan'] = () => { const h=lc2(), k=h.indexOf('<h2 class="sc-h2">Điểm tin cậy dữ liệu</h2>'), i=k<0?-1:h.lastIndexOf('<section>',k); return i<0?h:h.slice(0,i)+amlSec()+h.slice(i) };
+
+/* --- Giải ngân: đường doanh thu so với mốc, và tiền đang nằm ở đâu --- */
+function gnExtra(){ const P=DATA.portfolio, p=P.find(x=>x.id===S.pf)||P[0], last=p.now!=null?p.now:12, m=Math.min(S.month,last), v=p.rev[m], at8=m>=8, ok=at8&&v>=p.tg;
+  const W=560,H=200,mx=Math.max(p.tg*1.15,...p.rev.filter(x=>x!=null)),X=i=>40+i*(W-60)/12,Y=x=>H-28-(x/mx)*(H-50);
+  const pts=p.rev.map((x,i)=>x==null||i>m?null:[X(i),Y(x)]).filter(Boolean), d=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''), fut=p.rev.map((x,i)=>x==null||i<m?null:[X(i),Y(x)]).filter(Boolean), d2=fut.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+  const b1=p.use.reduce((s,u)=>s+u[1],0)*1000, used=p.use.reduce((s,u)=>s+u[2],0)*1000, b2={aur:300000,sil:250000,cre:250000}[p.id];
+  const st2=S.confirmed&&p.id==='aur'&&ok?['Đã giải ngân sau khi chuyên viên xác nhận',T.sageInk]:at8?(ok?(p.id==='sil'?['Đã mở thành đợt 2',T.sageInk]:['Đạt mốc, chờ chuyên viên xác nhận',T.amberInk]):['Bị khóa: mốc không đạt',T.brandInk]):['Đang giữ, chưa tới kỳ kiểm',T.lavInk];
+  const box=(t,v2,s,col,lock)=>`<div style="flex:1 1 118px;min-width:0;border-radius:18px;padding:16px;background:${T.ground};${lock?`box-shadow:inset 0 0 0 1px ${T.lav}`:''}"><p class="sc-muted" style="font-size:13px;display:flex;gap:8px;align-items:center">${lock?`<svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="${T.lavInk}" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="7" width="11" height="8" rx="2.5"/><path d="M4 7V4.5a3 3 0 0 1 6 0V7"/></svg>`:''}${t}</p><p style="font-size:18px;margin-top:6px">${v2}</p><p style="font-size:13px;line-height:1.5;margin-top:6px;color:${col||T.muted}">${s}</p></div>`;
+  const arrow=`<svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true" style="flex:none;align-self:center"><path d="M1 8h24m-6-6 6 6-6 6" fill="none" stroke="${T.muted}" stroke-width="1.6"/></svg>`;
+  return `<section class="sc-row" style="gap:28px"><div style="flex:1 1 520px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Doanh thu tháng so với mốc</h2>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Doanh thu tháng của ${p.nm} từ tháng 0 đến tháng ${m}, so với mục tiêu ${n2(p.tg)} tỷ"><path d="M40 ${H-28}H${W-20}" stroke="rgba(236,234,244,.12)"/><path d="M40 ${Y(p.tg).toFixed(1)}H${W-20}" stroke="${T.amber}" stroke-dasharray="5 5"/><text x="${W-20}" y="${(Y(p.tg)-7).toFixed(1)}" text-anchor="end" ${F} font-size="11.5" fill="${T.amberInk}">Mục tiêu ${n2(p.tg)} tỷ</text>
+     <path d="M${X(8)} 14V${H-28}" stroke="${T.line}"/><text x="${X(8)}" y="11" text-anchor="middle" ${F} font-size="11" fill="${T.muted}">Kỳ kiểm</text>
+     ${d2?`<path d="${d2}" fill="none" stroke="${T.muted}" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 4"/>`:''}<path d="${d}" fill="none" stroke="${T.sage}" stroke-width="2.4" stroke-linejoin="round"/>
+     ${pts.length?`<circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="5" fill="${at8&&!ok?T.brand:T.sage}"/><text x="${Math.min(W-40,pts[pts.length-1][0]).toFixed(1)}" y="${(pts[pts.length-1][1]-12).toFixed(1)}" text-anchor="middle" ${F} font-size="12.5" fill="${T.ink}">${n2(v)}</text>`:''}
+     ${[0,4,8,12].map(i=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" ${F} font-size="11" fill="${T.muted}">T${i}</text>`).join('')}</svg>
+    <p class="sc-muted" style="font-size:13px">Tỷ đồng mỗi tháng, theo sao kê. Đường mờ là các tháng sau mốc thời gian đang xem.</p></div>
+   <div style="flex:1 1 480px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Tiền đang nằm ở đâu</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">${box('Bậc 1 · đã giải ngân',usd(b1),'Doanh nghiệp đã dùng '+usd(used),T.sageInk)}${arrow}${box('Tài khoản phong tỏa',b2?usd(b2):'Bậc 2',st2[0],st2[1],1)}${arrow}${box('Doanh nghiệp nhận bậc 2',st2[1]===T.sageInk?(b2?usd(b2):'Đã nhận'):'0 USD','Chỉ khi chuyên viên xác nhận đạt mốc')}</div>
+    <p class="sc-muted" style="font-size:13px;line-height:1.6">Ngân hàng thành viên VIFC giữ hộ tiền bậc 2. Không bên nào tự rút được, kể cả StepCap.</p></div></section>` }
+const gn2=V['giai-ngan'];
+V['giai-ngan'] = () => { const h=gn2(), mk='<section class="sc-row"><div class="sc-grow" style="flex-basis:560px">', i=h.indexOf(mk); return i<0?h:h.slice(0,i)+gnExtra()+h.slice(i) };
+
+/* --- Trợ lý AI: sơ đồ cách đọc dữ liệu và biểu đồ của doanh nghiệp đang hỏi --- */
+function aiExtra(){ const lastQ=(UX.chat[UX.chat.length-1]||{}).q||'', t=lastQ.toLowerCase(), c=C.find(x=>t.includes(x.nm.toLowerCase()))||C.find(x=>t.includes(x.nm.split(' ')[0].toLowerCase()))||firm('aur');
+  const src=[['Sao kê ngân hàng','qua Open API',22,T.sage],['Hóa đơn điện tử','cổng thuế',92,T.lav],['Báo cáo tài chính','tệp doanh nghiệp nộp',162,'#8C8BA6']];
+  return `<section class="sc-row" style="gap:28px"><div style="flex:1 1 520px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Trợ lý đọc dữ liệu thế nào</h2>
+    <svg viewBox="0 0 560 230" width="100%" role="img" aria-label="Ba nguồn dữ liệu được đối chiếu rồi mới tới trợ lý; câu trả lời luôn kèm nguồn">
+     ${src.map(s=>`<rect x="4" y="${s[2]}" width="170" height="52" rx="14" fill="${T.raised}" stroke="${s[3]}" stroke-opacity=".6"/><text x="89" y="${s[2]+23}" text-anchor="middle" ${F} font-size="13" fill="${T.ink}">${s[0]}</text><text x="89" y="${s[2]+40}" text-anchor="middle" ${F} font-size="11" fill="${T.muted}">${s[1]}</text><path d="M174 ${s[2]+26} C 205 ${s[2]+26} 200 118 232 118" fill="none" stroke="${s[3]}" stroke-opacity=".7" stroke-width="1.5"/>`).join('')}
+     <rect x="232" y="78" width="130" height="80" rx="18" fill="rgba(181,168,232,.16)" stroke="${T.lav}"/><text x="297" y="110" text-anchor="middle" ${F} font-size="14" font-weight="500" fill="${T.ink}">Trợ lý AI</text><text x="297" y="128" text-anchor="middle" ${F} font-size="11" fill="${T.lavInk}">chỉ đọc tầng của</text><text x="297" y="142" text-anchor="middle" ${F} font-size="11" fill="${T.lavInk}">người hỏi</text>
+     <path d="M362 118 H398 m-6 -5 6 5 -6 5" fill="none" stroke="${T.muted}" stroke-width="1.5"/>
+     <rect x="400" y="62" width="156" height="112" rx="16" fill="${T.raised}" stroke="${T.line}"/><text x="478" y="92" text-anchor="middle" ${F} font-size="13" fill="${T.ink}">Câu trả lời</text><text x="478" y="114" text-anchor="middle" ${F} font-size="11.5" fill="${T.sageInk}">luôn kèm nguồn</text><text x="478" y="134" text-anchor="middle" ${F} font-size="11.5" fill="${T.amberInk}">không khuyên mua bán</text><text x="478" y="154" text-anchor="middle" ${F} font-size="11.5" fill="${T.muted}">không định giá</text></svg></div>
+   <div style="flex:1 1 440px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">${c.nm}: tiền vào 12 tháng</h2>${inflowSvg(SER[c.id]||series(c.rev,c.g))}
+    <p class="sc-muted" style="font-size:13px;line-height:1.5">Biểu đồ đổi theo doanh nghiệp trong câu hỏi gần nhất. Doanh thu ${ty(c.rev)}, tăng ${c.g}%, đủ chi ${c.run} tháng. <a href="#/ho-so/${c.id}">Mở hồ sơ</a></p></div></section>` }
+const tl2=V['tro-ly'];
+V['tro-ly'] = () => { const h=tl2(), i=h.lastIndexOf('</main>'); return i<0?h:h.slice(0,i)+aiExtra()+h.slice(i) };
+
+/* --- Danh mục: phân bổ vốn và thông báo --- */
+function dmExtra(){ const P=DATA.portfolio, tot=P.reduce((s,x)=>s+x.rot,0), col={lav:T.lav,sage:T.sage,rose:T.brand,amber:T.amber};
+  const N=[...DATA.attention.map(x=>[x[0],x[2],x[3],x[4]]),['Kiểm mốc',T.lavInk,'Aurora Pay tới kỳ kiểm mốc ở tháng 8','Chuyên viên xác nhận thì bậc 2 mới được giải ngân']];
+  return `<section class="sc-row"><div style="flex:1 1 480px;display:flex;flex-direction:column;gap:16px"><h2 class="sc-h2">Vốn bậc 1 chia cho ai</h2>
+    <div style="display:flex;height:16px;border-radius:9px;overflow:hidden;gap:3px">${P.map(x=>`<i title="${x.nm}: ${fmt(x.rot)} USD" style="width:${(x.rot/tot*100).toFixed(1)}%;background:${col[x.tone]}"></i>`).join('')}</div>
+    ${P.map(x=>hbar(x.nm,x.rot,tot,col[x.tone],fmt(x.rot)+' USD · '+Math.round(x.rot/tot*100)+'%')).join('')}</div>
+   <div class="sc-list" style="flex:1 1 420px"><h2 class="sc-h2" style="margin-bottom:8px">Thông báo</h2>${N.map(x=>`<p><span style="color:${x[1]}">${x[0]}:</span> ${x[2]}<br><span class="sc-muted" style="font-size:13px">${x[3]}</span></p>`).join('')}</div></section>` }
+const dm2=V['danh-muc'];
+V['danh-muc'] = () => { const h=dm2(), i=h.lastIndexOf('<p class="sc-faint">'); return i<0?h:h.slice(0,i)+dmExtra()+h.slice(i) };
+
+/* --- Thao tác và phím tắt --- */
+function act3(a,k,v,e){
+  if(a==='pick'){ if(e&&e.target.closest('a')) return true; S.pick=S.pick===v?'':v; render(); return true }
+  if(a==='view'){ S.view=v; render(); return true }
+  if(a==='sort'){ S.sort=v; render(); return true }
+  if(a==='fcat'){ S.fcat=v; render(); return true }
+  if(a==='fst'){ S.fst=v; render(); return true }
+  if(a==='fclear'){ S.q=''; S.fcat=''; S.fst=''; S.sort=''; render(); return true }
+  if(a==='ptab'){ S.ptab=v; render(); return true }
+  if(a==='aml'){ S.aml=+v; render(); return true }
+  return false }
+const CSS3=`
+.sc-nav button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;color:${T.muted};font-size:14px}
+.sc-nav button.on{background:${T.raised};color:${T.ink}}
+.sc-nav button:focus-visible{outline:2px solid ${T.lav};outline-offset:2px}
+.sc-fc{transition:transform .2s ease,box-shadow .2s ease}
+.sc-fc:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px ${T.line}}
+.sc-pk{position:sticky;top:92px;z-index:5}
+@media (max-width:1000px){.sc-pk{position:static}}
+.sc-fc.on{box-shadow:inset 0 0 0 1px ${T.lav}}
+.sc-t tr[data-x="pick"]:hover td,.sc-t tr[data-x="pick"]:hover th{background:rgba(236,234,244,.03)}
+.sc-top{position:sticky;top:0;z-index:20;background:rgba(29,32,48,.92);backdrop-filter:blur(10px)}
+@media (max-width:760px){.sc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}`;
+function keys(e){ if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')) return;
+  if(!/^[1-9]$/.test(e.key)||!ROOT) return; const l=ROOT.querySelectorAll('.sc-top .sc-nav a'), a=l[+e.key-1]; if(a){ e.preventDefault(); location.hash=a.getAttribute('href') } }
+function mount(el){
+  if(!document.getElementById('sc-style')){
+    const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap'; document.head.appendChild(l);
+    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3; document.head.appendChild(s) }
+  ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); render(); return ROOT }
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
