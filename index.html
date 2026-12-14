@@ -2094,10 +2094,267 @@ function mount(el){
     const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap'; document.head.appendChild(l);
     const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4; document.head.appendChild(s) }
   ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); addEventListener('resize',onResize); addEventListener('hashchange',setTitle); render(); setTitle(); return ROOT }
+/* Aurora Pay: diễn biến đợt gọi vốn (trước đây để trống) */
+{ const a=C.find(c=>c.id==='aur'); if(a&&!a.tr) a.tr=[['Tháng 0','Lên sàn, khớp 3 nguồn','ok'],['Đang mở','Đợt 1: 62% đã đăng ký, còn 18 ngày','info'],['Sau 6 tháng','Kiểm mốc: doanh thu tháng ×2','gray']] }
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
 StepCapUI.mount(document.getElementById("stepcap"));
+</script>
+<script>
+/* =========================================================================
+   StepCap – ĐƯA CÁC TÍNH NĂNG CŨ TRỞ LẠI (bản sơ bộ)
+   Không đổi giao diện, màu hay bố cục hiện có. Script chỉ chèn thêm các phần
+   đã bị mất khi chuyển sang giao diện tối, vào đúng màn hình cũ của chúng.
+
+   Cách nhúng: đặt dòng sau NGAY TRƯỚC </body> của index.html,
+   tức là sau đoạn script có StepCapUI.mount(...):
+
+   Các phần được đưa lại:
+   1. Hồ sơ › Tổng quan : dòng tiền vào, ra và số dư; báo cáo tài chính tóm tắt
+                          (Aurora Pay); chỗ lệch theo từng quý (LedgerLite);
+                          vị trí trên sàn (mọi doanh nghiệp)
+   2. Hồ sơ › Đợt gọi vốn: lịch đợt theo Điều 57; điều khoản chính; tài khoản phong tỏa
+   3. Hồ sơ › Hồ sơ uy tín: nhật ký đồng ý dữ liệu (Aurora Pay)
+   4. So sánh           : trợ lý tóm tắt so sánh; câu nên hỏi thêm cho từng bên
+   5. Khám phá          : cơ chế vận hành 4 bước; trợ lý gợi ý lọc; cập nhật mới hôm nay
+   6. Giải ngân         : cảnh báo của trợ lý; hồ sơ uy tín theo từng mốc
+   7. Trợ lý AI         : ngữ cảnh, thẻ số liệu nhanh, trợ lý làm và không làm gì
+
+   Script dùng lại dữ liệu sẵn có trong index.html (C, AUR_IN, AUR_OUT, QS, X
+   và StepCapUI). Số liệu riêng của các phần cũ nằm trong OLD bên dưới.
+   Mọi tên doanh nghiệp và con số là giả định (bản trình diễn E-Banker VI 2026).
+   ========================================================================= */
+(() => {
+if (typeof StepCapUI === 'undefined' || typeof C === 'undefined') { console.warn('StepCap: hãy nạp tệp này sau script chính'); return; }
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME;
+
+/* ---------- 1. SỐ LIỆU CỦA CÁC PHẦN CŨ ---------- */
+const OLD = {
+  /* Aurora Pay: báo cáo tài chính tóm tắt, tỷ đồng [chỉ tiêu, 2025, 2026, nguồn đối chiếu] */
+  bctc: [['Doanh thu', 4.97, 7.2, 'Sao kê, hóa đơn, báo cáo'], ['Lợi nhuận sau thuế', -0.6, 0.3, 'Báo cáo'],
+         ['Tiền và tương đương tiền', 7.7, 8.0, 'Sao kê, báo cáo'], ['Nợ phải trả', 1.6, 1.2, 'Báo cáo'],
+         ['Chi phí hoạt động bình quân tháng', 0.47, 0.58, 'Sao kê, báo cáo']],
+  auStart: 7.7,   // số dư đầu kỳ (tỷ), cộng dồn tiền vào trừ tiền ra ra số dư cuối kỳ 8,0 tỷ
+  /* LedgerLite: doanh thu theo quý 2026, tỷ đồng [quý, báo cáo, hóa đơn, sao kê] */
+  ledQ: [['Quý 1', 0.55, 0.55, 0.54], ['Quý 2', 0.60, 0.59, 0.60], ['Quý 3', 0.62, 0.62, 0.63], ['Quý 4', 1.53, 0.64, 0.63]],
+  /* Lịch đợt gọi vốn theo Điều 57 */
+  dieu57: [['Xét hồ sơ', '10 ngày'], ['Nhận đăng ký, đặt cọc 10%', 'Tối đa 30 ngày'], ['Chốt danh sách', '1 ngày làm việc'],
+           ['Nộp phần còn lại', '5 ngày làm việc'], ['Chuyển tiền cho doanh nghiệp', '3 ngày làm việc']],
+  terms: [['Quyền mua trước', 'Cổ đông đợt 1 được mua trước ở đợt 2'], ['Khóa chuyển nhượng', 'Nắm giữ ít nhất 6 tháng (Điều 55)'],
+          ['Báo cáo dùng vốn', 'Cập nhật hằng tháng trên bảng theo dõi'], ['Giải quyết tranh chấp', 'Trọng tài VIFC, phán quyết chung thẩm']],
+  /* Aurora Pay: nhật ký đồng ý dữ liệu (trước khi kết nối lúc 08:00 ngày 01/12, khớp sổ ghi không sửa được) */
+  consent: [['2026-12-01 07:50', 'Cho phép đọc sao kê 12 tháng', 'Mục đích: kiểm hồ sơ gọi vốn'],
+            ['2026-12-01 07:51', 'Cho phép đọc hóa đơn điện tử', 'Mục đích: đối chiếu doanh thu'],
+            ['2026-12-01 07:53', 'Chia sẻ tầng 2 cho nhà đầu tư đã định danh', 'Có thể thu hồi bất cứ lúc nào']],
+  /* Khám phá: cập nhật mới hôm nay [giờ, mã doanh nghiệp, nội dung, sắc thái] */
+  news: [['14:30', 'aur', 'Thêm nhà đầu tư đặt cọc', 'ok'], ['11:05', 'sen', 'Sao kê tháng 12 đã khớp', 'ok'],
+         ['09:40', 'key', 'Nộp thêm hóa đơn điện tử', ''], ['08:15', 'led', 'Tạm dừng: số liệu lệch 38%', 'bad']],
+  mech: [['Kiểm', 'Số liệu lấy từ gốc, đối chiếu 3 nguồn'], ['Bậc', 'Mỗi đợt vốn gắn một mốc đo được'],
+         ['Giữ', 'Tiền nằm trong tài khoản phong tỏa'], ['Ghi', 'Kết quả từng mốc vào hồ sơ uy tín']],
+  aiDo: ['Đọc, so sánh, lọc dữ liệu đã kiểm', 'Tìm chỗ lệch giữa 3 nguồn', 'Tóm tắt bằng tiếng Anh', 'Cảnh báo khi tiền dùng lệch kế hoạch'],
+  b2: { cre: 250000 },   // tiền bậc 2 còn giữ trong tài khoản phong tỏa sau khi đợt 1 đã chốt (khớp mục Giải ngân)
+  b1: { sil: 400000 },   // vốn đợt 1 khi khác số vốn đang gọi (Silkroute FX đang ở đợt 2)
+  aiDont: ['Khuyên mua hoặc bán', 'Định giá doanh nghiệp', 'Đọc dữ liệu ở tầng chưa được mở'],
+};
+
+/* ---------- 2. TIỆN ÍCH ---------- */
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const d1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+const d2 = v => v.toFixed(2).replace('.', ',');
+const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + d2(Math.abs(v));
+const firm = id => C.find(c => c.id === id);
+const F = 'font-family="Lexend, system-ui, sans-serif"';
+const dataTxt = c => c.data === 'ok' ? 'khớp 3 nguồn' : c.data === 'warn' ? 'đang kiểm' : 'có chỗ lệch chưa giải thích';
+const h2 = (t, r = '') => `<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">${t}</h2>${r ? `<span class="sc-muted" style="font-size:13.5px">${r}</span>` : ''}</div>`;
+const card = (inner, extra = '') => `<div class="sc-card" style="padding:24px;display:flex;flex-direction:column;gap:12px;${extra}">${inner}</div>`;
+const route = () => { const a = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/'); return { k: a[0] || 'dang-nhap', args: a.slice(1) } };
+const tone = { ok: T.sageInk, bad: T.brandInk, warn: T.amberInk, '': T.ink2 };
+
+/* ---------- 3. HỒ SƠ › TỔNG QUAN ---------- */
+function cashFlow() {          // Aurora Pay: tiền vào, tiền ra, số dư
+  const IN = AUR_IN, OUT = AUR_OUT, w = 760, h = 240, pl = 40, pb = 26, pt = 14, bw = (w - pl) / 12, mx = 0.9;
+  const yy = v => pt + (h - pt - pb) * (1 - v / mx);
+  let bal = OLD.auStart; const B = IN.map((v, i) => (bal += v - OUT[i]));
+  const bmn = Math.min(OLD.auStart, ...B) - 0.1, bmx = Math.max(...B) + 0.1, by = b => pt + 6 + (h - pt - pb - 12) * (1 - (b - bmn) / (bmx - bmn));
+  const pos = IN.filter((v, i) => v > OUT[i]).length;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Tiền vào, tiền ra và số dư 12 tháng của Aurora Pay">`;
+  [0, 0.3, 0.6, 0.9].forEach(t => { s += `<path d="M${pl} ${yy(t)} H${w}" stroke="rgba(236,234,244,.07)"/><text x="${pl - 8}" y="${yy(t) + 4}" text-anchor="end" fill="${T.faint}" ${F} font-size="11">${t.toFixed(1).replace('.', ',')}</text>` });
+  IN.forEach((v, i) => { const x = pl + i * bw + bw * 0.16, bx = bw * 0.32;
+    s += `<rect x="${x}" y="${yy(v)}" width="${bx}" height="${yy(0) - yy(v)}" rx="3" fill="${T.sage}" fill-opacity=".8"/><rect x="${x + bx + 2}" y="${yy(OUT[i])}" width="${bx}" height="${yy(0) - yy(OUT[i])}" rx="3" fill="${T.lav}" fill-opacity=".45"/>`;
+    if (i % 2 === 0 || i === 11) s += `<text x="${pl + i * bw + bw / 2}" y="${h - 6}" text-anchor="middle" fill="${T.faint}" ${F} font-size="11">T${i + 1}</text>` });
+  s += `<path d="M${B.map((b, i) => `${(pl + i * bw + bw / 2).toFixed(1)} ${by(b).toFixed(1)}`).join(' L')}" fill="none" stroke="${T.amber}" stroke-width="2"/>`;
+  s += `</svg>`;
+  const lg = (col, t, line) => `<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:${line ? 2 : 10}px;border-radius:2px;background:${col}"></i>${t}</span>`;
+  return { svg: s, pos, end: B[11], legend: `<p class="sc-muted" style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px">${lg(T.sage, 'Tiền vào')}${lg('rgba(181,168,232,.6)', 'Tiền ra')}${lg(T.amber, `Số dư cuối tháng (cuối kỳ ${d1(B[11])} tỷ)`, 1)}<span>Tỷ đồng, theo sao kê qua Open API</span></p>` };
+}
+function auFinance() {
+  const cf = cashFlow(), [r0, r1] = [OLD.bctc[0], OLD.bctc[1]];
+  const chg = r => r[1] < 0 && r[2] > 0 ? 'Có lãi' : (r[2] >= r[1] ? '+' : '−') + Math.round(Math.abs(r[2] / r[1] - 1) * 100) + '%';
+  return `<section class="sc-row" data-tc>
+   <div class="sc-grow" style="flex-basis:560px">${h2('Dòng tiền 12 tháng gần nhất', `${cf.pos} trên 12 tháng tiền vào nhiều hơn tiền ra`)}${cf.svg}${cf.legend}</div>
+   <div class="sc-side" style="flex-basis:400px">${h2('Báo cáo tài chính tóm tắt', 'Tỷ đồng')}
+    <div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col">Chỉ tiêu</th><th scope="col" class="n">2025</th><th scope="col" class="n">2026</th><th scope="col" class="n">Thay đổi</th></tr></thead><tbody>
+    ${OLD.bctc.map(r => `<tr><th scope="row">${r[0]}<br><span class="sc-muted" style="font-size:12.5px">${r[3]}</span></th><td class="n">${r[1] < 0 ? '−' + d2(-r[1]).replace(/0$/, '') : d2(r[1]).replace(/0$/, '')}</td><td class="n">${d2(r[2]).replace(/0$/, '')}</td><td class="n sc-muted">${chg(r)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="sc-muted" style="font-size:13px;line-height:1.6;margin-top:10px">Biên lợi nhuận ${(r1[2] / r0[2] * 100).toFixed(1).replace('.', ',')}%. Nhà đầu tư đã định danh được xem bảng này (dữ liệu tầng 2).</p></div></section>`;
+}
+function ledQuarter() {
+  const q = OLD.ledQ, sum = j => q.reduce((s, r) => s + r[j], 0), gap = sum(1) - sum(3);
+  return `<section data-tc>${h2('Trợ lý chỉ ra chỗ lệch theo từng quý', 'Doanh thu 2026, tỷ đồng')}
+   <div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col">Quý</th><th scope="col" class="n">Báo cáo tài chính</th><th scope="col" class="n">Hóa đơn điện tử</th><th scope="col" class="n">Sao kê</th><th scope="col" class="n">Báo cáo trừ sao kê</th><th scope="col">Nhận xét</th></tr></thead><tbody>
+   ${q.map(r => { const g = r[1] - r[3], big = Math.abs(g) >= 0.1; return `<tr class="${big ? 'hl' : ''}"><th scope="row">${r[0]}</th><td class="n">${d2(r[1])}</td><td class="n">${d2(r[2])}</td><td class="n">${d2(r[3])}</td><td class="n ${big ? 'sc-bad' : ''}">${sg(g)}</td><td class="${big ? 'sc-bad' : 'sc-ok'}">${big ? `Báo cáo cao gấp ${d1(r[1] / r[3])} lần tiền thực thu` : 'Khớp'}</td></tr>` }).join('')}
+   </tbody></table></div>
+   <p class="sc-muted" style="font-size:13.5px;line-height:1.6;margin-top:10px">Cả năm: báo cáo ${d2(sum(1))} tỷ, sao kê ${d2(sum(3))} tỷ, lệch ${d2(gap)} tỷ (${Math.round(gap / sum(3) * 100)}%). Ba quý đầu khớp; chỗ lệch dồn vào quý 4. Nguồn: ba nguồn dữ liệu đã kết nối của LedgerLite.</p></section>`;
+}
+function rankBox(c) {
+  const M = [['Doanh thu 12 tháng', 'rev', x => d1(x.rev) + ' tỷ'], ['Tăng trưởng', 'g', x => '+' + x.g + '%'], ['Đủ chi', 'run', x => x.run + ' tháng']];
+  return `<section data-tc>${h2(`Vị trí trên sàn so với ${C.length} doanh nghiệp`, 'Các hạng đầu và doanh nghiệp này · bấm tên để mở hồ sơ')}
+   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">${M.map(m => {
+     const l = [...C].sort((p, q) => q[m[1]] - p[m[1]]), r = l.indexOf(c), show = r < 5 ? l.slice(0, 5) : [...l.slice(0, 4), c];
+     return card(`<p style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${m[0]}</span><span style="color:${T.lavInk}">Hạng ${r + 1}/${l.length}</span></p>
+      <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">${show.map(x => `<li style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 8px;border-radius:10px;${x === c ? `background:rgba(181,168,232,.14)` : ''}"><a href="#/ho-so/${x.id}" style="color:${x === c ? T.ink : T.ink2}">${l.indexOf(x) + 1}. ${x.nm}</a><span class="sc-muted">${m[2](x)}</span></li>`).join('')}</ol>`, 'padding:20px')
+   }).join('')}</div></section>`;
+}
+
+/* ---------- 4. HỒ SƠ › ĐỢT GỌI VỐN ---------- */
+function stage(c) {            // bước hiện tại trong lịch Điều 57: -1 chưa vào lịch, 5 là xong
+  const s = (c.stc || c.st || '');
+  if (/Đang mở/.test(s) && (c.sub || 0) < 100) return 1;   // đợt 2 đang mở (Silkroute FX) vẫn là đợt đang nhận đăng ký
+  if (/giải ngân|Dừng ở bậc 1/.test(c.st) || (c.sub >= 100)) return 5;
+  if (/Sắp mở|Chờ duyệt/.test(s)) return 0;
+  return -1;
+}
+function roundExtra(c) {
+  const st = stage(c), got = Math.round(c.raise * (c.sub || 0) / 100), b2 = st === 5 ? (OLD.b2[c.id] || 0) : 0, held = st === 1 ? got * 0.1 : b2;
+  const stepCol = i => i < st ? T.sageInk : i === st ? T.lavInk : T.faint;
+  const lab = i => i < st ? 'Xong' : i === st ? 'Đang diễn ra' : 'Bước ' + (i + 1);
+  const steps = `<ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${OLD.dieu57.map((x, i) => `<li style="border-radius:16px;padding:14px;border:1px solid ${i === st ? T.lav : 'rgba(236,234,244,.1)'};background:${i < st ? 'rgba(140,207,192,.08)' : i === st ? 'rgba(181,168,232,.1)' : 'transparent'}"><span style="font-size:12.5px;color:${stepCol(i)}">${lab(i)}</span><p style="font-size:14.5px;margin-top:4px">${x[0]}</p><p class="sc-muted" style="font-size:12.5px;margin-top:2px">${x[1]}</p></li>`).join('')}</ol>`;
+  const note = st === -1 ? `<p class="sc-muted" style="font-size:13.5px">Đợt đang ${String(c.stc || c.st).toLowerCase()}, nên chưa chạy theo lịch này.</p>` : '';
+  return `<section data-tc>${h2('Lịch đợt gọi vốn theo Điều 57', 'Nghị định 324/2025/NĐ-CP')}${steps}${note}</section>
+  <section class="sc-row" data-tc>
+   <div class="sc-grow" style="flex-basis:560px">${h2('Điều khoản chính của đợt', 'Điều khoản mẫu StepCap')}
+    <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${OLD.terms.map(t => card(`<p style="font-size:15px">${t[0]}</p><p class="sc-muted" style="font-size:13.5px;line-height:1.55">${t[1]}</p>`, 'padding:18px;gap:6px')).join('')}</div></div>
+   <div class="sc-side">${card(`<h2 class="sc-h2">Tài khoản phong tỏa</h2><p style="font-size:30px;font-weight:400">${fmt(held)} USD</p>
+     <p class="sc-muted" style="font-size:13.5px;line-height:1.6">${st === 1 ? `Tiền cọc 10% của ${fmt(got)} USD đã đăng ký, đang giữ tại ngân hàng thành viên VIFC. StepCap không được dùng số tiền này. Đủ 80% thì chuyển cho ${c.nm}; không đủ thì trả lại.` : st === 5 ? (b2 ? `Bậc 1 đã chuyển cho ${c.nm}. Tiền bậc 2 vẫn giữ ở đây và chỉ chuyển khi doanh nghiệp đạt mốc.` : 'Đợt đã chốt và tiền bậc 1 đã chuyển cho doanh nghiệp, nên không còn tiền cọc của đợt này.') : 'Chưa nhận tiền cọc vì đợt chưa mở đăng ký.'}</p>`, 'background:#262B44')}</div></section>`;
+}
+
+/* ---------- 5. HỒ SƠ › HỒ SƠ UY TÍN ---------- */
+function consentLog() {
+  return `<section data-tc>${h2('Nhật ký đồng ý dữ liệu', 'Doanh nghiệp cấp quyền theo từng mục đích')}
+   <ol style="list-style:none;margin:0;padding:0" class="sc-list">${OLD.consent.map(l => `<li style="display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;border-bottom:1px solid ${T.hair};font-size:14px"><span class="sc-muted" style="min-width:140px">${l[0]}</span><span style="flex:1 1 240px">${l[1]}</span><span class="sc-muted">${l[2]}</span></li>`).join('')}</ol>
+   <p class="sc-faint" style="margin-top:10px">Khi doanh nghiệp thu hồi quyền tầng 2, nhà đầu tư không còn xem được báo cáo tài chính và dòng tiền chi tiết.</p></section>`;
+}
+
+/* ---------- 6. SO SÁNH ---------- */
+function cmpExtra(a, b) {
+  const big = a.rev >= b.rev ? a : b, sm = big === a ? b : a, fast = a.g >= b.g ? a : b, slow = fast === a ? b : a, long = a.run >= b.run ? a : b, short = long === a ? b : a;
+  const ratio = d1(big.rev / sm.rev), dr = Math.abs(a.run - b.run), dRaise = Math.abs(a.raise - b.raise), less = a.raise <= b.raise ? a : b;
+  const both = a.data === 'ok' && b.data === 'ok';
+  const txt = `${big.nm} lớn hơn (doanh thu gấp ${ratio} lần)${fast === big ? ' và tăng nhanh hơn' : `, còn ${fast.nm} tăng nhanh hơn`} (+${fast.g}% so với +${slow.g}%). `
+    + (dr ? `${long.nm} đủ chi lâu hơn ${dr} tháng. ` : 'Hai bên đủ chi bằng nhau. ')
+    + (dRaise ? `${less.nm} gọi ít vốn hơn ${fmt(dRaise)} USD. ` : '')
+    + (both ? 'Cả hai đều khớp 3 nguồn dữ liệu.' : `${a.nm}: số liệu ${dataTxt(a)}; ${b.nm}: số liệu ${dataTxt(b)}.`);
+  const rows = [['Quy mô', big, `Doanh thu gấp ${ratio} lần`], ['Tốc độ tăng', a.g === b.g ? null : fast, `+${fast.g}% so với +${slow.g}%`],
+                ['Tiền đủ chi', dr ? long : null, dr ? `Lâu hơn ${dr} tháng` : 'Bằng nhau'], ['Số vốn cần', dRaise ? less : null, dRaise ? `Gọi ít hơn ${fmt(dRaise)} USD` : 'Bằng nhau']];
+  const qs = f => (QS[f.id] || []).slice(0, 3);
+  return `<section class="sc-row" data-tc>
+   <div class="sc-grow" style="flex-basis:560px">${card(`<h2 class="sc-h2" style="color:#D8D0FA">Trợ lý tóm tắt so sánh</h2><p style="font-size:15px;line-height:1.65;color:${T.ink2}">${txt}</p>
+     <p class="sc-faint">Nguồn: sao kê qua Open API, hóa đơn điện tử, báo cáo tài chính 2026 của hai doanh nghiệp. Trợ lý không đưa ra khuyến nghị đầu tư.</p>
+     <div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Bên hơn</th><th scope="col">Chênh lệch</th></tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1] ? r[1].nm : 'Ngang nhau'}</td><td class="sc-muted">${r[2]}</td></tr>`).join('')}</tbody></table></div>`, 'background:#262B44')}</div>
+   <div class="sc-side" style="display:flex;flex-direction:column;gap:20px">${[a, b].map(f => `<div class="sc-list"><h2 style="font-size:17px;font-weight:500;margin-bottom:4px">Nên hỏi thêm ${f.nm}</h2>${qs(f).length ? qs(f).map(q => `<p>${q}</p>`).join('') : '<p class="sc-muted">Chưa có câu gợi ý.</p>'}</div>`).join('')}</div></section>`;
+}
+
+/* ---------- 7. KHÁM PHÁ ---------- */
+function mechStrip() {
+  return `<section data-tc>${h2('Cơ chế vận hành của StepCap', '')}
+   <ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">${OLD.mech.map((m, i) => `<li class="sc-card" style="padding:18px;display:flex;gap:14px;align-items:flex-start"><span class="sc-dot ${i === 0 ? 'done' : ''}" style="flex:none">${i + 1}</span><span><span style="font-size:16px;font-weight:500">${m[0]}</span><br><span class="sc-muted" style="font-size:13.5px;line-height:1.5">${m[1]}</span></span></li>`).join('')}</ol>
+   <p style="margin-top:10px;font-size:14px"><a href="#/ve-stepcap">Xem cách StepCap hoạt động</a></p></section>`;
+}
+function asideExtra() {
+  const pick = C.filter(c => c.data === 'ok' && c.run >= 12 && !/Tạm dừng|Đã hủy/.test(c.stc || '')).sort((p, q) => q.run - p.run).slice(0, 3);
+  return `<div class="sc-card" data-tc style="background:#262B44;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px;font-weight:500;color:#D8D0FA">Trợ lý gợi ý lọc: đủ chi từ 12 tháng</h2>
+    ${pick.map(c => `<p style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><a href="#/ho-so/${c.id}">${c.nm}</a><span class="sc-muted">${c.run} tháng</span></p>`).join('')}
+    <button class="sc-btn soft sm" data-tc-act="sortrun" style="align-self:flex-start">Xếp cả bảng theo đủ chi</button>
+    <p class="sc-faint">Chỉ tính doanh nghiệp còn gọi vốn và khớp 3 nguồn; đợt đã hủy hoặc tạm dừng không được xếp. Nguồn: sao kê qua Open API. Trợ lý chỉ lọc, không khuyên mua.</p></div>`;
+}
+function newsBlock() {       // đặt dưới bảng doanh nghiệp, lấp khoảng trống cạnh cột phải
+  return `<div data-tc style="margin-top:28px">${h2('Cập nhật mới hôm nay', 'Bấm tên để mở hồ sơ')}
+   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${OLD.news.map(n => { const c = firm(n[1]); return c ? `<a href="#/ho-so/${c.id}" class="sc-card" style="padding:16px 18px;display:flex;gap:12px;align-items:center;color:${T.ink}"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span style="min-width:0"><span style="font-size:14.5px">${c.nm}</span> <span class="sc-muted" style="font-size:12.5px">${n[0]}</span><br><span style="color:${tone[n[3]]};font-size:13.5px">${n[2]}</span></span></a>` : '' }).join('')}</div></div>`;
+}
+
+/* ---------- 8. GIẢI NGÂN ---------- */
+function gnExtra() {
+  const P = UI.DATA.portfolio, p = P.find(x => x.id === S.pf) || P[0], c = firm(p.id) || { nm: p.nm, raise: 0 };
+  const last = p.now != null ? p.now : 12, m = Math.min(S.month, last), v = p.rev[m], pct = Math.round(v / p.tg * 100), at8 = m >= 8, ok = at8 && v >= p.tg;
+  const over = p.use.filter(u => u[1] && (u[2] - u[1]) / u[1] > 0.15), mths = Math.min(m, 8);
+  const warn = over.length ? over.map(u => `Chi phí ${u[0].toLowerCase()} vượt kế hoạch ${Math.round((u[2] - u[1]) / u[1] * 100)}% (${u[2]} so với ${u[1]} nghìn USD).`).join(' ') + ' Các hạng mục khác nằm trong kế hoạch.'
+    : 'Các hạng mục dùng vốn đều nằm trong kế hoạch, không mục nào vượt quá 15%.';
+  const mil = at8 ? (ok ? [`Mốc doanh thu ${p.mul}: đạt ${pct}%`, 'ok'] : [`Mốc doanh thu ${p.mul}: đạt ${pct}%, không đạt`, 'bad']) : [`Mốc doanh thu ${p.mul}: chưa tới kỳ kiểm (đang ${pct}%)`, 'info'];
+  const next = at8 ? (ok ? (p.id === 'sil' ? ['Bậc 2 đã mở thành đợt 2', 'ok'] : ['Bậc 2 chờ chuyên viên xác nhận', 'info']) : ['Bậc 2 khóa, tiền chưa rời tài khoản phong tỏa', 'bad']) : ['Bậc 2 chờ kết quả kiểm mốc', 'gray'];
+  const L = [['Tháng 0', 'Lên sàn, khớp 3 nguồn', 'ok'], ['Đợt 1', `Đủ ${fmt(OLD.b1[p.id] || c.raise)} USD, giải ngân bậc 1`, 'ok'], [`Tháng 1 đến ${mths || 1}`, `Báo cáo dùng vốn đủ ${mths}/${mths} tháng`, 'ok'], ['Tháng 8', mil[0], mil[1]], ['Sau tháng 8', next[0], next[1]]];
+  const dc = { ok: T.sage, info: T.lav, bad: T.brand, gray: 'rgba(236,234,244,.25)' };
+  return `<section class="sc-row" data-tc>
+   <div class="sc-side" style="flex-basis:360px">${card(`<h2 class="sc-h2" style="color:#D8D0FA">Cảnh báo của trợ lý</h2><p style="font-size:14.5px;line-height:1.65;color:${T.ink2}">${warn}</p><p class="sc-faint">Nguồn: báo cáo dùng vốn hằng tháng đối chiếu với sao kê của ${p.nm}.</p>`, 'background:#262B44')}</div>
+   <div class="sc-grow" style="flex-basis:520px">${h2(`Hồ sơ uy tín của ${p.nm}`, 'Mỗi mốc ghi kèm dữ liệu chứng minh, dùng lại cho vòng sau')}
+    <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">${L.map((x, i) => `<li style="display:flex;gap:14px;padding-bottom:${i < L.length - 1 ? 16 : 0}px;position:relative"><span style="width:12px;height:12px;border-radius:50%;background:${dc[x[2]]};flex:none;margin-top:5px"></span>${i < L.length - 1 ? `<span style="position:absolute;left:5.5px;top:19px;bottom:0;width:1px;background:${T.line}"></span>` : ''}<span style="font-size:14px;line-height:1.5"><span class="sc-muted" style="font-size:13px">${x[0]}</span><br>${x[1]}</span></li>`).join('')}</ol></div></section>`;
+}
+
+/* ---------- 9. TRỢ LÝ AI ---------- */
+function aiExtra() {
+  /* ngữ cảnh đi theo doanh nghiệp trong câu hỏi gần nhất (cùng doanh nghiệp với biểu đồ bên trên) */
+  const hh = [...document.querySelectorAll('.sc-root main h2')].map(h => h.textContent.trim()).find(t => /: tiền vào 12 tháng/.test(t)) || '';
+  const a = C.find(c => hh.indexOf(c.nm + ':') === 0) || firm('aur'), xa = (typeof X !== 'undefined' && X[a.id]) || {};
+  const mil = String(a.mil || xa.mil || 'Chưa công bố').replace(/ sau .*$/, '');
+  const tick =(t, ok) => `<li style="display:flex;gap:10px;font-size:14px;padding:6px 0"><span style="color:${ok ? T.sageInk : T.brandInk};flex:none">${ok ? 'Có' : 'Không'}</span><span>${t}</span></li>`;
+  const live = !!(window.claude && window.claude.complete);
+  return `<section class="sc-row" data-tc>
+   <div class="sc-grow" style="flex-basis:480px">${h2('Ngữ cảnh đang mở', 'Tầng dữ liệu: 1 và 2')}
+    <div class="sc-firm" style="margin-bottom:14px"><span class="sc-lg" style="background:${a.col}">${a.nm[0]}</span><span>${a.nm}<br><span class="sc-muted" style="font-size:13px">${a.cat || ''}</span></span></div>
+    <dl class="sc-g2" style="margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${[['Doanh thu 12 tháng', d1(a.rev) + ' tỷ'], ['Đủ chi', a.run + ' tháng'], ['Đã đăng ký mua', a.sub + '%'], ['Mốc bậc 2', mil]].map(x => card(`<dt class="sc-muted" style="font-size:12.5px">${x[0]}</dt><dd style="margin:0;font-size:${String(x[1]).length > 12 ? 14.5 : 18}px;line-height:1.35">${x[1]}</dd>`, 'padding:14px;gap:4px')).join('')}</dl></div>
+   <div class="sc-side" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+    <div>${h2('Trợ lý làm')}<ul style="list-style:none;margin:0;padding:0">${OLD.aiDo.map(t => tick(t, 1)).join('')}</ul></div>
+    <div>${h2('Trợ lý không làm')}<ul style="list-style:none;margin:0;padding:0">${OLD.aiDont.map(t => tick(t, 0)).join('')}</ul>
+     <p class="sc-faint" style="margin-top:10px;line-height:1.6">${live ? 'Mô hình AI: đang chạy AI thật, câu hỏi tự do được trả lời từ dữ liệu trên trang.' : 'Mô hình AI: bản trên web chạy không mạng, câu trả lời được soạn sẵn từ dữ liệu trên sàn.'}</p></div></div></section>`;
+}
+
+/* ---------- 10. CHÈN VÀO ĐÚNG CHỖ SAU MỖI LẦN VẼ LẠI ---------- */
+const ROOT = document.getElementById('stepcap') || document.querySelector('.sc-root');
+const frag = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content };
+const secBy = (main, text) => [...main.children].find(e => { const h = e.querySelector('h1,h2'); return h && h.textContent.trim().indexOf(text) === 0 });
+function put(main, html, afterText, beforeText) {
+  const a = afterText && secBy(main, afterText), b = beforeText && secBy(main, beforeText);
+  if (a) a.after(frag(html)); else if (b) b.before(frag(html));
+  else { const f = [...main.children].reverse().find(e => e.matches('p.sc-faint')); f ? f.before(frag(html)) : main.append(frag(html)) }
+}
+function decorate() {
+  const main = ROOT && ROOT.querySelector('main'); if (!main || main.querySelector('[data-tc]')) return;
+  const { k, args } = route();
+  try {
+    if (k === 'ho-so') {
+      const c = firm(args[0]) || firm('aur'), tab = S.ptab || 'tq';
+      if (tab === 'tq') {
+        if (c.id === 'aur') put(main, auFinance(), 'Doanh thu lấy từ gốc');
+        if (c.id === 'led') put(main, ledQuarter(), 'Số liệu đã kiểm');
+        put(main, rankBox(c), null, 'Câu hỏi nên đặt');
+      } else if (tab === 'dot') { const p = [...main.children].find(e => e.matches('section.sc-panel')); p ? p.after(frag(roundExtra(c))) : put(main, roundExtra(c)) }
+      else if (tab === 'uytin' && c.id === 'aur') put(main, consentLog(), 'Lịch sử sửa số liệu');
+    }
+    else if (k === 'so-sanh') { const a = firm(args[0]) || firm('aur'), b = firm(args[1]) || firm('sen'); put(main, cmpExtra(a, b), null, a.nm + ':') }
+    else if (k === 'kham-pha') {
+      put(main, mechStrip(), 'Doanh nghiệp trên sàn', 'Đợt đang mở');
+      const aside = main.querySelector('section.sc-row aside, section.sc-row .sc-side'); if (aside) aside.append(frag(asideExtra()));
+      const rows = document.getElementById('sc-rows'); if (rows) rows.after(frag(newsBlock())); else if (aside) aside.append(frag(newsBlock()));
+    }
+    else if (k === 'giai-ngan') put(main, gnExtra(), 'Bậc 1 đã dùng vào đâu');
+    else if (k === 'tro-ly') put(main, aiExtra(), 'Trợ lý đọc dữ liệu thế nào');
+  } catch (e) { console.warn('StepCap tính năng cũ:', e) }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tc-act]'); if (!b) return;
+  if (b.dataset.tcAct === 'sortrun') { S.sort = 'run'; S.view = 'bang'; UI.render(); const t = document.getElementById('sc-rows'); t && t.scrollIntoView({ block: 'start' }) } });
+if (ROOT) { new MutationObserver(decorate).observe(ROOT, { childList: true }); decorate() }
+window.StepCapOld = { OLD, decorate };
+})();
 </script>
 </body>
 </html>
