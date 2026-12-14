@@ -102,6 +102,7 @@ td{border-bottom:1px solid #EDF0F3}
 .badge{border-radius:5px;font-weight:500}
 .aifab{border-radius:12px;width:44px;height:44px;background:linear-gradient(135deg,#7C5CF6,#2C73E8);box-shadow:0 6px 18px rgba(124,92,246,.35)}
 .bubble.q{background:#2C73E8}
+.tp{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.5;padding:0 7px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:#fff;cursor:pointer;white-space:nowrap;font-weight:400}.tp b{font-weight:600}.tc th,.tc td{padding:6px 10px;font-size:12px;text-align:left}.tc th.n,.tc td.n{text-align:right;white-space:nowrap}.tc2 th,.tc2 td{padding:2px 10px;font-size:11px;white-space:nowrap}.tc2 .badge{line-height:1.35}.tc2.wr td{white-space:normal}.card.gx{background:radial-gradient(900px 620px at 36% 50%,#1B2550 0%,#0C1230 55%,#070B1E 100%);border-color:#1E2A55}.gx .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}.gx .btn.p{background:var(--brand);border-color:var(--brand)}
 .tick{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 50px)/6);gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px 2px 10px;margin:-2px -2px -10px}.tick::-webkit-scrollbar{display:none}.tk{scroll-snap-align:start;cursor:pointer}.team{margin:-4px 0 8px;padding:5px 8px;border-radius:7px;background:var(--brand-50);color:var(--brand-ink);font-size:11px;line-height:1.3;text-align:center;white-space:nowrap}.pgr{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:500;cursor:pointer}.pgr.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .tk{background:#fff;border:1px solid #D5DAE1;border-radius:8px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:8px 10px;display:grid;grid-template-columns:1fr auto;align-items:center}
 .tk .n{white-space:nowrap;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.2px}.tk .p{font-size:17px;font-weight:600;margin-top:1px}.tk .c{font-size:12px;font-weight:600}.tk .m{grid-column:1/3;font-size:11px;color:#5F6F82;margin-top:3px;display:flex;justify-content:space-between}
@@ -155,10 +156,10 @@ body{line-height:1.35}.m3>div{padding:7px 9px}.m3 div div{padding:0;background:n
     <div class="wl"><h5>Thông báo</h5>
      <div class="it small hov" data-go="7"><span class="badge ok">Mốc</span> Aurora Pay đạt 102% mốc doanh thu</div>
      <div class="it small hov" data-go="8"><span class="badge bad">Lệch</span> LedgerLite chưa giải thích số liệu</div>
-     <div class="it small hov" data-firm="key"><span class="badge warn">Kiểm</span> Keystone Credit thiếu 1 nguồn</div></div>
-    <div class="wl"><h5>Hồ sơ trên sàn</h5><div class="it hov" data-go="2" style="display:flex;align-items:center;gap:12px;padding:10px"><svg width="62" height="62" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#009D5B" stroke-width="6" stroke-dasharray="64.5 88" transform="rotate(-90 18 18)"/><circle cx="18" cy="18" r="14" fill="none" stroke="#E0A100" stroke-width="6" stroke-dasharray="13.2 88" stroke-dashoffset="-66" transform="rotate(-90 18 18)"/><circle cx="18" cy="18" r="14" fill="none" stroke="#D93025" stroke-width="6" stroke-dasharray="5.8 88" stroke-dashoffset="-80.7" transform="rotate(-90 18 18)"/><text x="18" y="17.5" text-anchor="middle" font-size="9" font-weight="600" fill="#1F2023">24</text><text x="18" y="24" text-anchor="middle" font-size="4.6" fill="#556478">hồ sơ</text></svg><div class="small" style="display:grid;gap:4px"><div><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#009D5B;margin-right:6px"></span><b>18</b> đã khớp</div><div><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#E0A100;margin-right:6px"></span><b>4</b> đang kiểm</div><div><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#D93025;margin-right:6px"></span><b>2</b> có lệch</div></div></div></div>
+     <div class="it small hov" data-go="11" data-set="sh=1"><span class="badge bad">Radar</span> 3 vụ đang tạm giữ tiền cọc</div></div>
+    <div class="wl"><h5>Hồ sơ trên sàn</h5><div class="it hov" data-go="2" style="display:flex;align-items:center;gap:10px;padding:5px 10px"><svg width="42" height="42" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#009D5B" stroke-width="6" stroke-dasharray="64.5 88" transform="rotate(-90 18 18)"/><circle cx="18" cy="18" r="14" fill="none" stroke="#E0A100" stroke-width="6" stroke-dasharray="13.2 88" stroke-dashoffset="-66" transform="rotate(-90 18 18)"/><circle cx="18" cy="18" r="14" fill="none" stroke="#D93025" stroke-width="6" stroke-dasharray="5.8 88" stroke-dashoffset="-80.7" transform="rotate(-90 18 18)"/><text x="18" y="17.5" text-anchor="middle" font-size="9" font-weight="600" fill="#1F2023">24</text><text x="18" y="24" text-anchor="middle" font-size="4.6" fill="#556478">hồ sơ</text></svg><div class="note" style="display:grid;gap:0;color:var(--ink)"><div><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#009D5B;margin-right:6px"></span><b>18</b> đã khớp</div><div><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#E0A100;margin-right:6px"></span><b>4</b> đang kiểm</div><div><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#D93025;margin-right:6px"></span><b>2</b> có lệch</div></div></div></div>
     <div class="sp"></div>
-    <div class="mock">Dữ liệu mô phỏng: mọi tên doanh nghiệp và con số là giả định. Phím 1–5 để chuyển mục.</div>
+    <div class="mock">Dữ liệu mô phỏng: mọi tên doanh nghiệp và con số là giả định. Phím 1–6 để chuyển mục.</div>
     <div class="row" style="justify-content:space-between"><span class="btn s" id="pm" data-act="pm">▶ Chế độ trình bày</span><span class="chip" id="tm" data-act="pmreset" title="Bấm để đặt lại 7 phút">07:00</span></div>
   </aside>
   <div class="main">
@@ -194,10 +195,10 @@ const donut=(parts,s=40)=>{let o=0;return `<svg width="${s}" height="${s}" viewB
 function kviz(i){return [`<div style="display:flex;padding-left:6px;align-items:center">${C.slice(0,6).map(c=>`<span title="${c.nm}" style="width:22px;height:22px;border-radius:6px;background:${c.col};margin-left:-6px;border:2px solid #fff;color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center">${c.nm[0]}</span>`).join('')}<span class="note" style="margin-left:5px;font-weight:600">+${C.length-6}</span></div>`,`<div class="row" style="gap:6px">${ring(C[0].sub,'#2C73E8')}${ring(C[1].sub,'#0F7C7A')}</div>`,`<svg width="40" height="34" viewBox="0 0 40 34"><ellipse cx="20" cy="26" rx="13" ry="5" fill="#C98F00"/><ellipse cx="20" cy="22" rx="13" ry="5" fill="#E0A100"/><ellipse cx="20" cy="18" rx="13" ry="5" fill="#C98F00"/><ellipse cx="20" cy="14" rx="13" ry="5" fill="#E0A100"/><ellipse cx="20" cy="10" rx="13" ry="5" fill="#F3C440"/><text x="20" y="13" text-anchor="middle" font-size="8" font-weight="600" fill="#7A5A00">$</text></svg>`,donut([['ok','#009D5B'],['warn','#E0A100'],['bad','#D93025']].map(p=>[C.filter(c=>c.data===p[0]).length,p[1]]))][i]}
 function bar(p,col='var(--blue)'){return `<div class="prog"><i style="width:${p}%;background:${col}"></i><span class="m80"></span></div>`}
 const IC=p=>`<svg class="ic" viewBox="0 0 24 24">${p}</svg>`;
-const NAV=[['Tổng quan',IC('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/>'),'1'],['Doanh nghiệp',IC('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'),'2'],['Trợ lý AI',IC('<path d="M11 3.5 13 9l5.5 2-5.5 2-2 5.5L9 13l-5.5-2L9 9z"/><path d="M18.5 15.5v4M16.5 17.5h4"/>'),'3'],['Giải ngân',IC('<path d="M3 20h5v-5h5v-5h5V5h3"/>'),'4'],['Về StepCap',IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>'),'5']];
+const NAV=[['Tổng quan',IC('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/>'),'1'],['Doanh nghiệp',IC('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'),'2'],['Trợ lý AI',IC('<path d="M11 3.5 13 9l5.5 2-5.5 2-2 5.5L9 13l-5.5-2L9 9z"/><path d="M18.5 15.5v4M16.5 17.5h4"/>'),'3'],['Giải ngân',IC('<path d="M3 20h5v-5h5v-5h5V5h3"/>'),'4'],['Về StepCap',IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>'),'5'],['Lá chắn',IC('<path d="M12 3l7.5 3v6c0 4.5-3.2 7.6-7.5 9-4.3-1.4-7.5-4.5-7.5-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),'6']];
 function nav(i){document.getElementById('nav').innerHTML=NAV.map((n,k)=>`<a class="${k===i?'on':''}"><span style="width:16px;text-align:center">${n[1]}</span>${n[0]}<span class="k">${n[2]}</span></a>`).join('')}
 function card(c){return `<div class="cc"><div class="row"><div class="lg" style="background:${c.col}">${c.nm[0]}</div><div style="flex:1;min-width:0"><div class="nm">${c.nm}</div><div class="sec">${c.sec}</div></div>${badge(c.data)}</div>
- <div style="margin-top:8px"><div class="small muted">Dòng tiền vào 12 tháng</div>${spark(SER[c.id],300,52,c.col).replace('<svg width="300" height="52"','<svg style="width:100%;height:auto;display:block;margin-top:2px"')}</div>
+ <div style="margin-top:8px"><div class="row small muted" style="justify-content:space-between">Dòng tiền vào 12 tháng${typeof tpill==='function'?tpill(c):''}</div>${spark(SER[c.id],300,52,c.col).replace('<svg width="300" height="52"','<svg style="width:100%;height:auto;display:block;margin-top:2px"')}</div>
  <div class="m3"><div><div class="l">Doanh thu 12T</div><div class="v">${c.rev.toFixed(1).replace('.',',')} tỷ</div></div><div><div class="l">Tăng trưởng</div><div class="v up">+${c.g}%</div></div><div><div class="l">Đủ chi</div><div class="v">${c.run} tháng</div></div></div>
  <div class="row small" style="justify-content:space-between;margin-bottom:5px;white-space:nowrap"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis" title="${c.st}"><b>${fmtU(c.raise)}</b> <span class="muted">· ${c.st}</span></span><span class="muted">${c.sub?c.sub+'% đã đăng ký':''}</span></div>${bar(c.sub,c.data==='bad'?'var(--red)':c.st.startsWith('Dừng')?'var(--ink3)':'var(--blue)')}
  <div class="row small" style="margin-top:8px;justify-content:space-between"><span class="muted">Dẫn dắt: <b style="color:var(--ink)">${c.lead}</b></span><span class="row" style="gap:5px"><span class="cb ${c.id==='aur'||c.id==='sen'?'on':''}"></span>So sánh</span></div></div>`}
@@ -558,7 +559,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 /* ---- thẻ doanh nghiệp ---- */
 card=function(c){const on=ST.cmp.includes(c.id);return `<div class="cc" data-firm="${c.id}"><div class="row"><div class="lg" style="background:${c.col}">${c.nm[0]}</div><div style="flex:1;min-width:0"><div class="nm">${c.nm}</div><div class="sec">${c.sec}</div></div>${badge(c.data)}</div>
- <div style="margin-top:8px"><div class="small muted">Dòng tiền vào 12 tháng</div>${spark(SER[c.id],300,52,c.col).replace('<svg width="300" height="52"','<svg style="width:100%;height:auto;display:block;margin-top:2px"')}</div>
+ <div style="margin-top:8px"><div class="row small muted" style="justify-content:space-between">Dòng tiền vào 12 tháng${typeof tpill==='function'?tpill(c):''}</div>${spark(SER[c.id],300,52,c.col).replace('<svg width="300" height="52"','<svg style="width:100%;height:auto;display:block;margin-top:2px"')}</div>
  <div class="m3"><div><div class="l">Doanh thu 12T</div><div class="v">${ty(c.rev)}</div></div><div><div class="l">Tăng trưởng</div><div class="v up">+${c.g}%</div></div><div><div class="l">Đủ chi</div><div class="v">${c.run} tháng</div></div></div>
  <div class="row small" style="justify-content:space-between;margin-bottom:5px;white-space:nowrap"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis" title="${c.st}"><b>${fmtU(c.raise)}</b> <span class="muted">· ${c.st}</span></span><span class="muted">${c.sub?c.sub+'% đã đăng ký':''}</span></div>${bar(c.sub,c.data==='bad'?'var(--red)':c.st.startsWith('Dừng')?'var(--ink3)':'var(--blue)')}
  <div class="row small" style="margin-top:8px;justify-content:space-between"><span class="muted">Dẫn dắt: <b style="color:var(--ink)">${c.lead}</b></span><span class="row cmpb" data-cmp="${c.id}" style="gap:5px"><span class="cb ${on?'on':''}"></span>So sánh</span></div></div>`};
@@ -582,7 +583,7 @@ S[2]=()=>{nav(1);const ck=(k,v)=>ST[k].includes(v);const cnt=(f)=>C.filter(f).le
   <h4>Tổng vốn gọi trên sàn</h4><div style="font-size:18px;font-weight:600;line-height:1.2">${(C.reduce((a,c)=>a+c.raise,0)/1e6).toFixed(2).replace('.',',')} triệu USD</div><div style="display:flex;height:8px;border-radius:9px;overflow:hidden;margin:6px 0 4px;gap:1px">${STS.map((s,i)=>`<i title="${s}" style="flex:${C.filter(c=>c.stc===s).reduce((a,c)=>a+c.raise,0)};background:${['var(--blue)','var(--teal)','var(--gold)','var(--green)','var(--red)','#9AA4B2'][i]}"></i>`).join('')}</div><div class="note">${C.length} doanh nghiệp, chia theo trạng thái đợt · trần 700.000 USD/12 tháng mỗi doanh nghiệp</div>
  </div>
  <div style="display:grid;gap:12px;align-content:start">
-  <div class="row"><div style="font-size:18px;font-weight:600">Doanh nghiệp</div><span class="muted">${l.length} / ${C.length} doanh nghiệp · ${C.filter(c=>c.stc==='Đang mở').length} đợt đang mở</span>${ST.q?`<span class="chip b" data-act="clearq">Tìm: “${esc(ST.q)}” ✕</span>`:''}${pager()||'<span style="margin-left:auto"></span>'}<span class="btn p" data-go="8">＋ Doanh nghiệp đăng hồ sơ</span></div>
+  <div class="row"><div style="font-size:18px;font-weight:600">Doanh nghiệp</div><span class="muted">${l.length} / ${C.length} doanh nghiệp · ${C.filter(c=>c.stc==='Đang mở').length} đợt đang mở</span>${ST.q?`<span class="chip b" data-act="clearq">Tìm: “${esc(ST.q)}” ✕</span>`:''}${pager()||'<span style="margin-left:auto"></span>'}<span class="btn" data-go="12">✦ Bản đồ thiên hà</span><span class="btn p" data-go="8">＋ Doanh nghiệp đăng hồ sơ</span></div>
   <div class="co" id="cards">${cards()}</div>
   ${cmpBar()}
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
@@ -594,10 +595,10 @@ S[2]=()=>{nav(1);const ck=(k,v)=>ST[k].includes(v);const cnt=(f)=>C.filter(f).le
 </div>`};
 
 /* ---- đầu hồ sơ dùng chung ---- */
-header=function(){const c=F();const aur=c.id==='aur';const tabs=aur?[['Dòng tiền và báo cáo',3],['Đợt gọi vốn',4],['Giải ngân và hồ sơ uy tín',7]]:[['Tổng quan hồ sơ',10]];const fol=ST.follow.includes(c.id);
+header=function(){const c=F();const aur=c.id==='aur';const tabs=aur?[['Dòng tiền và báo cáo',3],['Đợt gọi vốn',4],['Giải ngân và hồ sơ uy tín',7],['Nhìn xuyên và định giá',13]]:[['Tổng quan hồ sơ',10]];const fol=ST.follow.includes(c.id);
  const dep=aur?`<span class="btn p" data-go="4">Đặt cọc tham gia</span>`:c.stc==='Đang mở'?`<span class="btn p" data-act="demo">Đặt cọc tham gia</span>`:`<span class="btn" style="opacity:.5">Chưa mở đăng ký</span>`;
  return `<div class="card" style="padding:12px 14px">
- <div class="row"><div class="lg" style="background:${c.col};width:44px;height:44px;font-size:18px">${c.nm[0]}</div><div><div class="row" style="gap:8px"><span style="font-size:20px;font-weight:600">${c.nm}</span>${badge(c.data)}${bdg(c.stc==='Đang mở'?'info':c.stc==='Tạm dừng'?'bad':'gray',c.st)}${aur?bdg('gray','Chứng nhận khởi nghiệp sáng tạo VIFC'):''}</div><div class="muted">${c.d}</div></div>
+ <div class="row"><div class="lg" style="background:${c.col};width:44px;height:44px;font-size:18px">${c.nm[0]}</div><div><div class="row" style="gap:8px"><span style="font-size:20px;font-weight:600">${c.nm}</span>${badge(c.data)}${tpill(c)}${amlOf(c.id).map(a=>`<span class="badge bad" data-go="11" data-set="sh=1;aml=${a.id}" style="cursor:pointer" title="${a.sign}">⚑ Radar ${a.id}</span>`).join('')}${bdg(c.stc==='Đang mở'?'info':c.stc==='Tạm dừng'?'bad':'gray',c.st)}${aur?bdg('gray','Chứng nhận khởi nghiệp sáng tạo VIFC'):''}</div><div class="muted">${c.d}</div></div>
  <div style="margin-left:auto" class="row"><span class="btn" data-act="ai">✦ Hỏi AI về công ty này</span><span class="btn" data-act="follow" style="${fol?'color:var(--blue);border-color:#B9D0F7':''}">${fol?'★ Đang theo dõi':'☆ Theo dõi'}</span>${dep}</div></div>
  <div class="tabs" style="margin-top:12px">${tabs.map(t=>`<span class="${t[1]===ST.s?'on':''}" data-go="${t[1]}" style="cursor:pointer">${t[0]}</span>`).join('')}${DIS[c.id]&&c.id!=='aur'?`<span data-dis="${c.id}" style="cursor:pointer">Giải ngân theo bậc</span>`:''}</div>
 </div>`};
@@ -619,7 +620,7 @@ S[10]=()=>{const c=F();if(!c.tr){ST.s=c.id==='led'?8:3;return S[ST.s]()}nav(1);c
 <div class="g12">
  <div class="card" style="grid-column:span 4"><h3>Đợt gọi vốn <span class="r">${fmtU(c.raise)}</span></h3><div class="small" style="margin-bottom:5px">${c.note}</div>${c.sub?`<div class="row small" style="justify-content:space-between;margin-bottom:5px"><b>${c.sub}% đã đăng ký</b><span class="muted">vạch: ngưỡng 80%</span></div>${bar(c.sub,c.st.startsWith('Dừng')?'var(--ink3)':'var(--blue)')}`:''}<div class="kv" style="margin-top:6px"><span>Nhà đầu tư dẫn dắt</span><span>${c.lead}</span></div><div class="small" style="margin-top:3px"><span class="muted">Mốc mở bậc 2:</span> <b>${c.mil}</b></div></div>
  <div class="card" style="grid-column:span 5"><h3>Hồ sơ uy tín <span class="r">dùng lại cho vòng sau</span></h3><div style="display:grid;grid-template-columns:repeat(${c.tr.length},1fr);gap:8px">${c.tr.map(m=>`<div style="border-radius:8px;border:1px solid var(--line);padding:8px 10px"><span class="badge ${m[2]}">${m[2]==='ok'?'✓':m[2]==='bad'?'✕':m[2]==='warn'?'◔':m[2]==='info'?'●':'○'} ${m[0]}</span><div class="small" style="margin-top:5px;font-weight:500">${m[1]}</div></div>`).join('')}</div></div>
- <div class="card" style="grid-column:span 3"><h3>✦ AI tóm tắt</h3><div class="small">${c.ai}</div><div class="srcline">Nguồn: dữ liệu đã kiểm trên StepCap. AI không khuyên mua hay bán. <span class="lnk" data-act="ai">Hỏi thêm AI →</span></div></div>
+ <div class="card" style="grid-column:span 3"><h3>✦ AI tóm tắt</h3><div class="small">${c.ai}</div><div class="srcline">Nguồn: dữ liệu đã kiểm trên StepCap. AI không khuyên mua hay bán. <span class="lnk" data-act="ai">Hỏi AI →</span> · <span class="lnk" data-ask="bear" data-goai="1">AI phản biện →</span></div></div>
 </div>
 <div class="card" style="padding:10px 14px"><h3 style="margin-bottom:6px">Vị trí trên sàn <span class="r">so với ${C.length} doanh nghiệp · các hạng đầu và doanh nghiệp này · bấm tên để mở hồ sơ</span></h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">${[['Doanh thu 12 tháng','rev',x=>ty(x.rev)],['Tăng trưởng','g',x=>'+'+x.g+'%'],['Đủ chi','run',x=>x.run+' tháng']].map(k=>{const l=[...C].sort((p,q)=>q[k[1]]-p[k[1]]);const mx2=l[0][k[1]];return `<div><div class="row small" style="justify-content:space-between;margin-bottom:4px"><b>${k[0]}</b><span class="badge info">Hạng ${l.indexOf(c)+1}/${C.length}</span></div>${(l.indexOf(c)<5?l.slice(0,5):[...l.slice(0,4),c]).map(x=>`<div class="row small hov" data-firm="${x.id}" style="gap:8px;margin:0;line-height:1.25;${x===c?'font-weight:600':''}"><span style="width:18px;color:var(--ink3)">${l.indexOf(x)+1}</span><span style="width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.nm}</span><div style="flex:1;height:7px;background:#EEF0F3;border-radius:9px"><div style="width:${x[k[1]]/mx2*100}%;height:7px;border-radius:9px;background:${x===c?c.col:'#C5CCD6'}"></div></div><span style="width:54px;text-align:right">${k[2](x)}</span></div>`).join('')}</div>`}).join('')}</div></div>`};
 
@@ -655,8 +656,8 @@ S[4]=()=>{nav(1);const p=Math.round(ST.sub/3500);const k=depCalc();const st=[['X
 const QS={aur:['Vì sao chi phí quảng cáo tăng nhanh hơn doanh thu?','Khách hàng lớn nhất chiếm bao nhiêu % doanh thu?','Kế hoạch nếu không đạt mốc doanh thu ×2?'],sen:['Tỷ lệ bồi thường trên phí bảo hiểm là bao nhiêu?','Đối tác bảo hiểm gốc là ai, hợp đồng còn bao lâu?','Vì sao đủ chi ngắn hơn Aurora Pay 3 tháng?'],har:['Vì sao tăng trưởng chỉ 21%?','Ai sẽ là nhà đầu tư dẫn dắt?','Phí quản lý tài sản được thu thế nào?'],key:['Tài khoản ngân hàng nào chưa kết nối?','Tỷ lệ nợ quá hạn là bao nhiêu?','Vì sao đủ chi chỉ 9 tháng?'],led:['Vì sao báo cáo quý 4 cao hơn tiền thu về?','Hợp đồng nào được ghi nhận trước?','Khi nào nộp giải thích?'],cre:['Vì sao mốc chỉ đạt 84%?','Kế hoạch mới để đạt mốc là gì?','Chi phí đối tác chuyển tiền thay đổi ra sao?']};
 Object.assign(QS,NEW_QS);
 S[5]=()=>{nav(1);if(ST.cmp.length<2)ST.cmp=['aur','sen'];const a=F(ST.cmp[0]),b=F(ST.cmp[1]);const dl=d=>d==='ok'?'✓ Khớp 3 nguồn':d==='warn'?'◔ Đang kiểm':'! Có chỗ lệch';
- const rows=[['Lĩnh vực',a.cat,b.cat],['Doanh thu 12 tháng',ty(a.rev),ty(b.rev)],['Tăng trưởng','+'+a.g+'%','+'+b.g+'%'],['Đủ chi',a.run+' tháng',b.run+' tháng'],['Biên lợi nhuận',a.mg,b.mg],['Dữ liệu',dl(a.data),dl(b.data)],['Đang gọi',fmtU(a.raise),fmtU(b.raise)],['Đã đăng ký mua',a.sub?a.sub+'%':a.st,b.sub?b.sub+'%':b.st],['Nhà đầu tư dẫn dắt',a.lead,b.lead],['Mốc cam kết',a.mil,b.mil]];
- const w=640,h=272,pl=36,pb=22;const mx=Math.ceil(Math.max(...SER[a.id],...SER[b.id])*11)/10;const x=i=>pl+i*(w-pl-10)/11;const y=v=>8+(h-8-pb)*(1-v/mx);
+ const rows=[['Lĩnh vực',a.cat,b.cat],['Doanh thu 12 tháng',ty(a.rev),ty(b.rev)],['Tăng trưởng','+'+a.g+'%','+'+b.g+'%'],['Đủ chi',a.run+' tháng',b.run+' tháng'],['Biên lợi nhuận',a.mg,b.mg],['Dữ liệu',dl(a.data),dl(b.data)],['Điểm tin cậy dữ liệu',TS(a).score+' / 100',TS(b).score+' / 100'],['Đang gọi',fmtU(a.raise),fmtU(b.raise)],['Đã đăng ký mua',a.sub?a.sub+'%':a.st,b.sub?b.sub+'%':b.st],['Nhà đầu tư dẫn dắt',a.lead,b.lead],['Mốc cam kết',a.mil,b.mil]];
+ const w=640,h=240,pl=36,pb=22;const mx=Math.ceil(Math.max(...SER[a.id],...SER[b.id])*11)/10;const x=i=>pl+i*(w-pl-10)/11;const y=v=>8+(h-8-pb)*(1-v/mx);
  const line=(v,c)=>`<path d="M${v.map((q,i)=>x(i)+' '+y(q)).join(' L')}" fill="none" stroke="${c}" stroke-width="2.4"/>`+v.map((q,i)=>`<circle cx="${x(i)}" cy="${y(q)}" r="2.6" fill="${c}"/>`).join('');
  const big=a.rev>=b.rev?a:b,sm=big===a?b:a,fast=a.g>=b.g?a:b,safe=a.run>=b.run?a:b,cheap=a.raise<=b.raise?a:b;
  const sum=`${big.nm} lớn hơn (doanh thu ${ty(big.rev)} so với ${ty(sm.rev)})${fast===big?' và tăng nhanh hơn':', còn '+fast.nm+' tăng nhanh hơn'} (+${fast.g}% so với +${(fast===a?b:a).g}%). ${safe.nm} đủ chi lâu hơn ${Math.abs(a.run-b.run)} tháng. ${a.data==='ok'&&b.data==='ok'?'Cả hai đều khớp 3 nguồn dữ liệu.':'Lưu ý: '+[a,b].filter(c=>c.data!=='ok').map(c=>c.nm).join(', ')+' chưa khớp đủ 3 nguồn.'}`;
@@ -686,8 +687,8 @@ const QA={
  keym:{q:'Keystone Credit còn thiếu nguồn nào?',a:()=>`Keystone Credit đã kết nối hóa đơn điện tử và báo cáo tài chính, nhưng <b>sao kê của 1 tài khoản ngân hàng phụ</b> chưa được kết nối. Khi đủ, AI sẽ đối chiếu lại và hồ sơ mới được mở đợt gọi vốn.<div class="srcline">Nguồn: nhật ký kết nối dữ liệu của Keystone Credit.</div>`},
  cres:{q:'Crescent Remit vì sao dừng ở bậc 1?',a:()=>`Mốc để mở bậc 2 là doanh thu tăng 1,5 lần sau 6 tháng, nhưng Crescent Remit chỉ đạt <b>84%</b> mục tiêu. Chuyên viên ghi nhận không đạt, nên bậc 2 bị khóa: nhà đầu tư không phải góp thêm, và kết quả này được ghi vào hồ sơ uy tín.<div class="srcline">Nguồn: sao kê và hóa đơn tháng 8 của Crescent Remit.</div>`}};
 ST.chat=['cf','en','adv'].map(k=>({q:QA[k].q,h:QA[k].a()}));
-function match(t){t=t.toLowerCase();const r=[[/ledger|lệch/,'led'],[/keystone|thiếu nguồn/,'keym'],[/crescent|dừng/,'cres'],[/english|summar|tiếng anh/,'en'],[/nên đầu tư|có nên|nên mua|should i/,'adv'],[/so sánh|compare/,'cmp'],[/đủ tiền|đủ chi|12 tháng|runway/,'run'],[/nhanh nhất|tăng trưởng/,'fast'],[/dòng tiền|cash/,'cf']];for(const x of r)if(x[0].test(t))return x[1];return null}
-function facts(){return JSON.stringify({ghi_chu:'Bản demo cuộc thi; mọi tên doanh nghiệp và số liệu là giả định.',san:'StepCap: sàn gọi vốn cổ phần tại Trung tâm Tài chính quốc tế Việt Nam (VIFC) theo Nghị định 324/2025/NĐ-CP Điều 51-59; tối đa 700.000 USD/12 tháng mỗi doanh nghiệp; đợt cách nhau ≥6 tháng; cọc 10% vào tài khoản phong tỏa; dưới 80% thì hủy, hoàn tiền 7 ngày làm việc; giải ngân theo bậc gắn mốc; phí 5%, tối thiểu 10.000 USD/đợt (giả định).',doanh_nghiep:C.map(c=>({ten:c.nm,linh_vuc:c.sec,doanh_thu_12_thang_ty_dong:c.rev,tang_truong_pct:c.g,du_chi_thang:c.run,bien_loi_nhuan:c.mg,du_lieu:c.data==='ok'?'khớp 3 nguồn':c.data==='warn'?'đang kiểm':'có chỗ lệch',dang_goi_usd:c.raise,trang_thai:c.st,da_dang_ky_pct:c.sub,dan_dat:c.lead,moc:c.mil,mo_ta:c.d,ghi_chu:c.note||''})),aurora:{tien_vao_ty:AUR_IN,tien_ra_ty:AUR_OUT,so_du:'7,7 -> 8,0 tỷ',doi_chieu:'BCTC 10 tỷ, hóa đơn 7 tỷ, sao kê 7,2 tỷ; lệch đã giải thích, dùng 7,2',dot1:'350.000 USD cho 20%, đã đăng ký '+fmt(ST.sub)+' USD, còn 18 ngày; Quỹ A dẫn dắt 200.000 USD (11,4%)',moc_bac2:'doanh thu tháng 0,50 -> 1,00 tỷ sau 6 tháng; tháng 8 đạt 1,02 tỷ (102%)',dung_von:'quảng cáo 94/80 nghìn USD (vượt 18%), công nghệ 112/120, nhân sự 98/100'},ledgerlite:'BCTC 3,3 tỷ, hóa đơn 2,4, sao kê 2,4; lệch 0,9 tỷ (38%) dồn vào quý 4 (1,53 so với 0,63)'})}
+function match(t){t=t.toLowerCase();const r=[[/thất bại|phản biện|rủi ro gì/,'bear'],[/ledger|lệch/,'led'],[/keystone|thiếu nguồn/,'keym'],[/crescent|dừng/,'cres'],[/english|summar|tiếng anh/,'en'],[/nên đầu tư|có nên|nên mua|should i/,'adv'],[/so sánh|compare/,'cmp'],[/đủ tiền|đủ chi|12 tháng|runway/,'run'],[/nhanh nhất|tăng trưởng/,'fast'],[/dòng tiền|cash/,'cf']];for(const x of r)if(x[0].test(t))return x[1];return null}
+function facts(){return JSON.stringify({ghi_chu:'Bản demo cuộc thi; mọi tên doanh nghiệp và số liệu là giả định.',san:'StepCap: sàn gọi vốn cổ phần tại Trung tâm Tài chính quốc tế Việt Nam (VIFC) theo Nghị định 324/2025/NĐ-CP Điều 51-59; tối đa 700.000 USD/12 tháng mỗi doanh nghiệp; đợt cách nhau ≥6 tháng; cọc 10% vào tài khoản phong tỏa; dưới 80% thì hủy, hoàn tiền 7 ngày làm việc; giải ngân theo bậc gắn mốc; phí 5%, tối thiểu 10.000 USD/đợt (giả định).',doanh_nghiep:C.map(c=>({ten:c.nm,linh_vuc:c.sec,doanh_thu_12_thang_ty_dong:c.rev,tang_truong_pct:c.g,du_chi_thang:c.run,bien_loi_nhuan:c.mg,du_lieu:c.data==='ok'?'khớp 3 nguồn':c.data==='warn'?'đang kiểm':'có chỗ lệch',dang_goi_usd:c.raise,trang_thai:c.st,da_dang_ky_pct:c.sub,dan_dat:c.lead,moc:c.mil,mo_ta:c.d,ghi_chu:c.note||'',diem_tin_cay_du_lieu:TS(c).score})),radar_dong_tien:AML.map(a=>({ma:a.id,dau_hieu:a.sign,doanh_nghiep:F(a.firm).nm,gia_tri_mua_usd:a.total,anh_huong:a.impact})),phan_bien_doanh_nghiep_dang_xem:BEAR[F().id],aurora:{tien_vao_ty:AUR_IN,tien_ra_ty:AUR_OUT,so_du:'7,7 -> 8,0 tỷ',doi_chieu:'BCTC 10 tỷ, hóa đơn 7 tỷ, sao kê 7,2 tỷ; lệch đã giải thích, dùng 7,2',dot1:'350.000 USD cho 20%, đã đăng ký '+fmt(ST.sub)+' USD, còn 18 ngày; Quỹ A dẫn dắt 200.000 USD (11,4%)',moc_bac2:'doanh thu tháng 0,50 -> 1,00 tỷ sau 6 tháng; tháng 8 đạt 1,02 tỷ (102%)',dung_von:'quảng cáo 94/80 nghìn USD (vượt 18%), công nghệ 112/120, nhân sự 98/100'},ledgerlite:'BCTC 3,3 tỷ, hóa đơn 2,4, sao kê 2,4; lệch 0,9 tỷ (38%) dồn vào quý 4 (1,53 so với 0,63)'})}
 async function ask(text){text=String(text||'').trim();if(!text)return;const k=Object.keys(QA).find(x=>QA[x].q===text);
  const m={q:text,h:'<span class="muted">✦ Đang đọc dữ liệu…</span>',src:''};ST.chat.push(m);paintChat();
  if(k){setTimeout(()=>{m.h=QA[k].a();paintChat()},500);return}
@@ -697,7 +698,7 @@ async function ask(text){text=String(text||'').trim();if(!text)return;const k=Ob
  const g=match(text);setTimeout(()=>{const fc=C.find(x=>text.toLowerCase().includes(x.nm.split(' ')[0].toLowerCase()));m.h=g?QA[g].a():fc?`<b>${fc.nm}</b> (${fc.sec.toLowerCase()}): doanh thu 12 tháng <b>${ty(fc.rev)}</b>, tăng <b>+${fc.g}%</b>, đủ chi <b>${fc.run} tháng</b>. Dữ liệu: ${badge(fc.data)}. Đợt gọi vốn ${fmtU(fc.raise)}: ${fc.st.toLowerCase()}.<div class="srcline">Nguồn: dữ liệu đã kiểm trên StepCap. Bản không mạng chỉ tóm tắt số liệu; mở trang bằng link để hỏi tự do. <span class="lnk" data-firm="${fc.id}">Mở hồ sơ →</span></div>`:`Bản chạy không có mạng chỉ trả lời các câu gợi ý. Hãy chọn một câu bên trái, hoặc mở trang bằng link để hỏi tự do.<div class="srcline">AI không khuyên mua hay bán.</div>`;paintChat()},400)}
 function msgs(){return ST.chat.map((c,i)=>`<div class="bubble q">${esc(c.q)}</div><div class="bubble a" id="am${i}">${c.h!=null?c.h:`<div style="white-space:pre-wrap">${esc(c.txt||'')}</div>`}</div>`).join('')}
 function paintChat(){['chatbox','drbox'].forEach(id=>{const e=$(id);if(e){e.innerHTML=msgs();e.scrollTop=e.scrollHeight}})}
-const SUG=['cf','cmp','led','run','en','adv'],REC=['fast','keym','cres'];
+const SUG=['cf','cmp','led','run','en','adv'],REC=['bear','fast','cres'];
 S[6]=()=>{nav(2);const c=F();return `
 <div style="display:grid;grid-template-columns:250px 1fr 280px;gap:14px;height:808px">
  <div class="card" style="overflow:auto"><h3>Câu hỏi gợi ý</h3>${SUG.map((k,i)=>`<div class="sug" data-ask="${k}">${QA[k].q}</div>`).join('')}
@@ -771,7 +772,7 @@ S[7]=()=>{nav(3);const c=F(DIS[ST.firm]?ST.firm:'aur'),cre=c.id==='cre',D=DIS[c.
 </div>`};
 
 /* ---- 1, 8, 9: thêm tương tác vào màn hình có sẵn ---- */
-const S1=S[1];S[1]=()=>{C[0].sub=Math.round(ST.sub/3500);const tot=ST.sub+95000;return S1().replace('<span class="btn p">Xem 24 doanh nghiệp</span><span class="btn">✦ Hỏi trợ lý AI</span><span class="btn">Doanh nghiệp đăng hồ sơ</span>','<span class="btn p" data-go="2">Xem 24 doanh nghiệp</span><span class="btn" data-go="6">✦ Hỏi trợ lý AI</span><span class="btn" data-go="8">Doanh nghiệp đăng hồ sơ</span><span class="btn" data-go="7">⏩ Xem giải ngân theo bậc</span>')
+const S1=S[1];S[1]=()=>{C[0].sub=Math.round(ST.sub/3500);const tot=ST.sub+95000;return S1().replace('<span class="btn p">Xem 24 doanh nghiệp</span><span class="btn">✦ Hỏi trợ lý AI</span><span class="btn">Doanh nghiệp đăng hồ sơ</span>','<span class="btn p" data-go="2">Xem 24 doanh nghiệp</span><span class="btn" data-go="6">✦ Hỏi trợ lý AI</span><span class="btn" data-go="8">Doanh nghiệp đăng hồ sơ</span><span class="btn" data-go="7">⏩ Giải ngân theo bậc</span><span class="btn" data-go="12">✦ Thiên hà</span>')
 .replace('312.000 USD đã đăng ký mua',fmt(tot)+' USD đã đăng ký mua').replace('width:52%','width:'+Math.round(tot/6000)+'%')
  .replace('<div class="inp" style="font-weight:400;color:var(--ink3)">Ví dụ: doanh nghiệp nào còn đủ tiền trên 12 tháng?</div>','<form data-form="qa1" style="margin:0"><input id="qa1" class="inp" style="width:100%;font-weight:400" placeholder="Ví dụ: doanh nghiệp nào còn đủ tiền trên 12 tháng?" autocomplete="off"></form>')
  .replace('<span class="chip b">Dòng tiền Aurora Pay có ổn không?</span><span class="chip b">So sánh Aurora và Sentinel</span><span class="chip b">LedgerLite lệch ở đâu?</span>','<span class="chip b" data-ask="cf" data-goai="1">Dòng tiền Aurora Pay có ổn không?</span><span class="chip b" data-ask="cmp" data-goai="1">So sánh Aurora và Sentinel</span><span class="chip b" data-ask="led" data-goai="1">LedgerLite lệch ở đâu?</span><span class="chip b" data-ask="run" data-goai="1">Ai đủ chi từ 12 tháng?</span>')
@@ -813,14 +814,15 @@ function render(){const tk0=document.querySelector('.tick');if(tk0)TKX=tk0.scrol
  $('ctx').textContent=ST.s===7?`Tháng ${ST.m}`+(ST.m==8?' · kỳ kiểm mốc':ST.m>8?' · sau kỳ kiểm':''):'Tháng 0 · Hôm nay';
  document.querySelectorAll('#content .card h3').forEach(h=>{if(h.textContent.trim().startsWith('✦'))h.closest('.card').classList.add('ai')});
  side();drawer();$('fab').style.display=ST.s===6?'none':'grid';paintChat();reveal()}
-function go(s){ST.s=+s;if(s==3||s==4||s==7)ST.firm='aur';ST.dr=false;render();try{const hs='#'+H[s]+(s==10?'-'+ST.firm:'');if(location.hash!==hs)history.replaceState(null,'',hs)}catch(e){}}
+function go(s){ST.s=+s;if(s==3||s==4||s==7||s==13)ST.firm='aur';ST.dr=false;render();try{const hs='#'+H[s]+(s==10?'-'+ST.firm:'');if(location.hash!==hs)history.replaceState(null,'',hs)}catch(e){}}
 function openFirm(id){ST.firm=id;go(id==='aur'?3:id==='led'?8:10)}
-const NAVS=[1,2,6,7,9];
+const NAVS=[1,2,6,7,9,11];
 nav=function(i){$('nav').innerHTML=NAV.map((n,k)=>`<a class="${k===i?'on':''}" data-go="${NAVS[k]}"><span style="width:16px;text-align:center">${n[1]}</span>${n[0]}<span class="k">${n[2]}</span></a>`).join('')};
 function ffwd(){clearInterval(ffwd.h);const end=Math.min((DIS[ST.firm]||{}).now||12,ST.m+6);ffwd.h=setInterval(()=>{if(ST.m>=end){clearInterval(ffwd.h);return}ST.m++;render()},260)}
 function tick(){const t=Math.max(0,ST.t),e=$('tm');e.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');e.style.color=ST.tOn&&t<60?'#D93025':'';e.style.background=ST.tOn?'#EAF1FD':''}
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-firm],[data-ask],[data-f],[data-cmp],[data-uncmp],[data-act],[data-m],[data-law],[data-dep],[data-nt],[data-dis],[data-pick],[data-pg]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-firm],[data-ask],[data-f],[data-cmp],[data-uncmp],[data-act],[data-m],[data-law],[data-dep],[data-nt],[data-dis],[data-pick],[data-pg],[data-set]');if(!t)return;const d=t.dataset;
+ if(d.set!=null){d.set.split(';').forEach(p=>{const i=p.indexOf('='),k=p.slice(0,i),v=p.slice(i+1);ST[k]=v===''?null:isNaN(v)?v:+v});if(!d.go&&!d.firm&&!d.ask&&!d.act){render();return}}
  if(d.pg){ST.pg=+d.pg-1;render();return}
  if(d.pick&&!d.firm){ST.pick=ST.pick===d.pick?null:d.pick;if(ST.pick)ST.firm=ST.pick;render();return}
  if(d.dis){if(ST.s!==7)go(7);ST.firm=d.dis;render();return}
@@ -860,7 +862,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='fee'){ST.fee=+t.value;$('feev').textContent=fmt(feeOf(ST.fee))+' USD'}
  if(t.id==='q'){ST.q=t.value;ST.pg=0;if(ST.s!==2)go(2);else render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.cmpsel){ST.cmp[+t.dataset.cmpsel]=t.value;render()}if(t.dataset.firmsel){ST.firm=t.value;render()}});
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus();$('q').select();return}if(e.key==='Escape'&&e.target.id==='q'){e.target.blur();return}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea'))return;if(/^[1-5]$/.test(e.key))go(NAVS[+e.key-1]);if(e.key==='Escape'&&ST.dr){ST.dr=false;drawer()}if(ST.s===7&&e.key==='ArrowRight'&&ST.m<12){ST.m++;render()}if(ST.s===7&&e.key==='ArrowLeft'&&ST.m>0){ST.m--;render()}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus();$('q').select();return}if(e.key==='Escape'&&e.target.id==='q'){e.target.blur();return}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select,textarea'))return;if(/^[1-6]$/.test(e.key))go(NAVS[+e.key-1]);if(e.key==='Escape'&&ST.dr){ST.dr=false;drawer()}if(ST.s===7&&e.key==='ArrowRight'&&ST.m<12){ST.m++;render()}if(ST.s===7&&e.key==='ArrowLeft'&&ST.m>0){ST.m--;render()}});
 $('fab').addEventListener('click',()=>{ST.dr=!ST.dr;drawer()});
 function fit(){const w=innerWidth,h=innerHeight;let s=w<1000?w/1440:Math.min(w/1440,h/900);const el=document.querySelector('.wrap');el.style.transform=`scale(${s})`;el.style.left=Math.max(0,(w-1440*s)/2)+'px';document.body.style.height=(w<1000?900*s:h)+'px'}
 addEventListener('resize',fit);
@@ -869,9 +871,387 @@ addEventListener('hashchange',fromHash);
 const qs=+(new URLSearchParams(location.search).get('s')||0);
 if(qs)ST.s=qs;else{const k=Object.keys(H).find(k=>'#'+H[k]===location.hash);if(k){ST.s=+k;if(k==10)ST.firm='sen'}}
 const qf=new URLSearchParams(location.search).get('f');if(qf)ST.firm=qf;
+/* ---------- 1. ĐIỂM TIN CẬY DỮ LIỆU ----------
+   Đo độ THẬT và độ ĐẦY ĐỦ của dữ liệu, không đo doanh nghiệp tốt hay xấu.
+   Ví dụ: Crescent Remit trượt mốc nhưng dữ liệu vẫn thật, nên điểm vẫn cao.
+
+   Điểm = Khớp nguồn (40) + Đầy đủ (20) + Độ mới (15) + Chỉnh sửa (10) + Hồ sơ mốc (15)
+   - Khớp nguồn  = 40 × tỷ lệ doanh thu khớp đủ 3 nguồn (ver)
+   - Đầy đủ      = 20 × số tháng có đủ dữ liệu / 12 (mon)
+   - Độ mới      = 15 nếu cập nhật trong 24 giờ, 10 nếu trong 72 giờ, 5 nếu trong 7 ngày, 0 nếu lâu hơn (hrs)
+   - Chỉnh sửa   = 10 − 4 × lần sửa CHƯA giải thích (ue) − 1 × lần sửa đã giải thích (ee), tối thiểu 0
+   - Hồ sơ mốc   = 7 + 4 × mốc doanh thu đã đạt (hit) − 6 × mốc trượt (miss) − 4 × đợt bị hủy (can), giới hạn 0–15
+   - Có chỗ lệch chưa giải thích (data 'bad') thì điểm tối đa là 49.
+   Vùng màu: từ 85 xanh · 60–84 vàng · dưới 60 đỏ                                   */
+const TRUST_P = {
+ aur:{ver:1.00,mon:12,hrs:3,  ue:0,ee:1,hit:0,miss:0,can:0},
+ sen:{ver:1.00,mon:12,hrs:30, ue:0,ee:0,hit:0,miss:0,can:0},
+ har:{ver:1.00,mon:12,hrs:30, ue:0,ee:0,hit:0,miss:0,can:0},
+ key:{ver:0.62,mon:12,hrs:12, ue:0,ee:0,hit:0,miss:0,can:0},
+ led:{ver:0.73,mon:12,hrs:48, ue:1,ee:0,hit:0,miss:0,can:0},
+ cre:{ver:1.00,mon:12,hrs:10, ue:0,ee:0,hit:0,miss:1,can:0},
+ tes:{ver:1.00,mon:12,hrs:2,  ue:0,ee:0,hit:0,miss:0,can:0},
+ qui:{ver:0.98,mon:12,hrs:5,  ue:0,ee:0,hit:0,miss:0,can:0},
+ cob:{ver:1.00,mon:12,hrs:1,  ue:0,ee:0,hit:0,miss:0,can:0},
+ riv:{ver:1.00,mon:12,hrs:4,  ue:0,ee:0,hit:0,miss:0,can:0},
+ kes:{ver:0.99,mon:12,hrs:8,  ue:0,ee:1,hit:0,miss:0,can:0},
+ pad:{ver:0.80,mon:9, hrs:26, ue:0,ee:0,hit:0,miss:0,can:0},
+ wag:{ver:1.00,mon:12,hrs:1,  ue:0,ee:0,hit:0,miss:0,can:0},
+ tid:{ver:1.00,mon:12,hrs:80, ue:0,ee:0,hit:0,miss:0,can:0},
+ sil:{ver:1.00,mon:12,hrs:2,  ue:0,ee:1,hit:1,miss:0,can:0},
+ vig:{ver:1.00,mon:12,hrs:70, ue:0,ee:0,hit:0,miss:0,can:0},
+ saf:{ver:0.82,mon:12,hrs:20, ue:1,ee:0,hit:0,miss:0,can:0},
+ nes:{ver:1.00,mon:12,hrs:200,ue:0,ee:0,hit:0,miss:0,can:1},
+ kee:{ver:1.00,mon:12,hrs:3,  ue:0,ee:0,hit:0,miss:0,can:0},
+ see:{ver:0.70,mon:12,hrs:30, ue:0,ee:0,hit:0,miss:0,can:0},
+ cam:{ver:1.00,mon:12,hrs:12, ue:0,ee:0,hit:0,miss:0,can:0},
+ grb:{ver:0.98,mon:12,hrs:4,  ue:0,ee:0,hit:0,miss:0,can:0},
+ bri:{ver:1.00,mon:12,hrs:50, ue:0,ee:0,hit:0,miss:0,can:0},
+ orb:{ver:0.75,mon:10,hrs:40, ue:0,ee:0,hit:0,miss:0,can:0},
+};
+function trustScore(id, data){
+  const p = TRUST_P[id];
+  const parts = {
+    khop:  40*p.ver,
+    day:   20*p.mon/12,
+    moi:   p.hrs<=24?15:p.hrs<=72?10:p.hrs<=168?5:0,
+    sua:   Math.max(0,10-4*p.ue-1*p.ee),
+    moc:   Math.min(15,Math.max(0,7+4*p.hit-6*p.miss-4*p.can)),
+  };
+  let s = Math.round(parts.khop+parts.day+parts.moi+parts.sua+parts.moc);
+  if (data==='bad') s = Math.min(s,49);
+  const zone = s>=85?'xanh':s>=60?'vàng':'đỏ';
+  const fresh = p.hrs<24?p.hrs+' giờ trước':Math.round(p.hrs/24)+' ngày trước';
+  return {score:s, zone, parts, fresh};
+}
+
+/* ---------- 2. NHÀ ĐẦU TƯ ----------
+   kyc: 'ok' đã định danh · 'review' đang xét · 'hold' tạm giữ
+   ubo: chủ sở hữu thật cuối cùng (cá nhân thực sự đứng sau)
+   risk: thấp | vừa | cao                                                   */
+const INVESTORS = [
+ {id:'QA',nm:'Quỹ A',ct:'Singapore',type:'Quỹ',ubo:'3 thành viên góp vốn, không ai trên 25%',kyc:'ok',risk:'thấp',deals:['aur']},
+ {id:'QB',nm:'Quỹ B',ct:'Nhật Bản',type:'Quỹ',ubo:'Công ty mẹ niêm yết tại Tokyo',kyc:'ok',risk:'thấp',deals:['sen']},
+ {id:'QC',nm:'Quỹ C',ct:'Hàn Quốc',type:'Quỹ',ubo:'2 nhà sáng lập, mỗi người 50%',kyc:'ok',risk:'thấp',deals:['cre']},
+ {id:'QD',nm:'Quỹ D',ct:'Malaysia',type:'Quỹ',ubo:'Ông R. (đối tác điều hành)',kyc:'ok',risk:'vừa',deals:['tes','bri'],note:'Liên quan vụ AML-03'},
+ {id:'QE',nm:'Quỹ E',ct:'Úc',type:'Quỹ',ubo:'Quỹ hưu trí ngành giáo dục',kyc:'ok',risk:'thấp',deals:['cob']},
+ {id:'QF',nm:'Quỹ F',ct:'Hồng Kông',type:'Quỹ',ubo:'Tập đoàn gia đình, 4 thành viên',kyc:'ok',risk:'thấp',deals:['riv']},
+ {id:'QG',nm:'Quỹ G',ct:'Thái Lan',type:'Quỹ',ubo:'Bà P. (sáng lập)',kyc:'review',risk:'cao',deals:['kes'],note:'Vụ AML-05: tiền đến từ nơi khác với hồ sơ'},
+ {id:'QH',nm:'Quỹ H',ct:'Đức',type:'Quỹ',ubo:'Ngân hàng hợp tác xã khu vực',kyc:'ok',risk:'thấp',deals:['wag']},
+ {id:'QI',nm:'Quỹ I',ct:'Mỹ',type:'Quỹ',ubo:'Công ty quản lý quỹ đăng ký với cơ quan quản lý Mỹ',kyc:'ok',risk:'thấp',deals:['tid']},
+ {id:'QK',nm:'Quỹ K',ct:'Singapore',type:'Quỹ',ubo:'Văn phòng gia đình, 1 cá nhân',kyc:'ok',risk:'thấp',deals:['sil']},
+ {id:'QL',nm:'Quỹ L',ct:'Đài Loan',type:'Quỹ',ubo:'Công ty phần mềm niêm yết',kyc:'ok',risk:'thấp',deals:['kee']},
+ {id:'QM',nm:'Quỹ M',ct:'Hà Lan',type:'Quỹ',ubo:'Quỹ phát triển năng lượng sạch',kyc:'ok',risk:'thấp',deals:['grb']},
+ /* 3 công ty cho vụ AML-02 (cùng một chủ sở hữu thật) */
+ {id:'X1',nm:'Northbay Holdings',ct:'Quần đảo Virgin thuộc Anh',type:'Công ty',ubo:'Ông T.',kyc:'hold',risk:'cao',deals:['wag'],note:'Vụ AML-02'},
+ {id:'X2',nm:'Lumen Peak Ltd',ct:'Seychelles',type:'Công ty',ubo:'Ông T.',kyc:'hold',risk:'cao',deals:['wag'],note:'Vụ AML-02'},
+ {id:'X3',nm:'Coral Gate Co.',ct:'Labuan (Malaysia)',type:'Công ty',ubo:'Ông T.',kyc:'hold',risk:'cao',deals:['wag'],note:'Vụ AML-02'},
+ /* 6 tài khoản cho vụ AML-01 (chia nhỏ) */
+ {id:'Y1',nm:'Nhà đầu tư cá nhân Y1',ct:'Úc',type:'Cá nhân',ubo:'Chính chủ',kyc:'review',risk:'vừa',deals:['cob'],note:'Vụ AML-01'},
+ {id:'Y2',nm:'Nhà đầu tư cá nhân Y2',ct:'Úc',type:'Cá nhân',ubo:'Chính chủ',kyc:'review',risk:'vừa',deals:['cob'],note:'Vụ AML-01'},
+ {id:'Y3',nm:'Nhà đầu tư cá nhân Y3',ct:'Úc',type:'Cá nhân',ubo:'Chính chủ',kyc:'review',risk:'vừa',deals:['cob'],note:'Vụ AML-01'},
+ {id:'Y4',nm:'Nhà đầu tư cá nhân Y4',ct:'Úc',type:'Cá nhân',ubo:'Chính chủ',kyc:'review',risk:'vừa',deals:['cob'],note:'Vụ AML-01'},
+ {id:'Y5',nm:'Nhà đầu tư cá nhân Y5',ct:'Úc',type:'Cá nhân',ubo:'Chính chủ',kyc:'review',risk:'vừa',deals:['cob'],note:'Vụ AML-01'},
+ {id:'Y6',nm:'Nhà đầu tư cá nhân Y6',ct:'Úc',type:'Cá nhân',ubo:'Chính chủ',kyc:'review',risk:'vừa',deals:['cob'],note:'Vụ AML-01'},
+ {id:'Z1',nm:'Công ty Z',ct:'Không công bố',type:'Công ty',ubo:'Chưa xác định được',kyc:'hold',risk:'cao',deals:['grb'],note:'Vụ AML-04'},
+];
+
+/* ---------- 3. RADAR DÒNG TIỀN (chống rửa tiền) ----------
+   Ngưỡng báo cáo giao dịch giá trị lớn: từ 400 triệu đồng
+   (Quyết định 11/2023/QĐ-TTg, khoản 2 Điều 25 Luật Phòng, chống rửa tiền 2022)
+   ≈ 15.385 USD theo tỷ giá giả định.
+   status: 'open' đang xử lý · 'held' tạm giữ tiền · 'cleared' cho qua có giải thích · 'reported' đã báo cáo */
+const AML_THRESHOLD_VND = 400000000, FX = 26000;
+const AML = [
+ {id:'AML-01',sign:'Chia nhỏ để né ngưỡng báo cáo',firm:'cob',risk:'cao',status:'held',
+  who:['Y1','Y2','Y3','Y4','Y5','Y6'],
+  facts:'6 khoản mua, mỗi khoản 14.900 USD (≈ 387 triệu đồng, ngay dưới ngưỡng 400 triệu), trong 36 giờ, từ cùng một thiết bị và cùng địa chỉ mạng.',
+  total:89400,
+  action:'Tạm giữ 6 khoản cọc (8.940 USD). Yêu cầu 6 nhà đầu tư xác minh lại danh tính qua cuộc gọi video. Lập báo cáo giao dịch đáng ngờ nháp cho chuyên viên.',
+  impact:'Nếu loại 89.400 USD này, đợt 1 của Cobalt Factor còn 265.600 USD, tức 53% thay vì 71%.'},
+ {id:'AML-02',sign:'Một chủ sở hữu thật đứng sau nhiều nhà đầu tư, tự đẩy đợt qua ngưỡng 80%',firm:'wag',risk:'cao',status:'held',
+  who:['X1','X2','X3'],
+  facts:'3 công ty đăng ký ở 3 nơi khác nhau, mỗi công ty mua 20.000 USD, đều do Ông T. làm chủ sở hữu thật. Ông T. là anh rể của nhà sáng lập Wagewell, tức người liên quan của chính doanh nghiệp.',
+  total:60000,
+  action:'Tạm giữ 60.000 USD. Không tính vào ngưỡng 80%. Yêu cầu Wagewell công bố người liên quan.',
+  impact:'Bỏ 60.000 USD này, Wagewell còn 189.000 / 300.000 USD, tức 63%: đợt 1 KHÔNG qua ngưỡng 80% như đang hiển thị (83%). Nhu cầu thật thấp hơn nhu cầu nhìn thấy.'},
+ {id:'AML-03',sign:'Tiền quay vòng sau giải ngân',firm:'bri',risk:'vừa',status:'open',
+  who:['QD'],
+  facts:'Sau khi nhận bậc 1 (200.000 USD), Brightrate chuyển 45.000 USD “phí tư vấn” cho Công ty M. Giám đốc Công ty M là đối tác của Ông R., chủ sở hữu thật của Quỹ D, nhà đầu tư dẫn dắt của Brightrate.',
+  total:45000,
+  action:'Yêu cầu Brightrate nộp hợp đồng tư vấn và bằng chứng dịch vụ. Chặn ký xác nhận mốc bậc 2 cho đến khi giải trình xong.',
+  impact:'22,5% vốn bậc 1 có thể đã quay về phía nhà đầu tư dẫn dắt. Quỹ D cũng dẫn dắt Tessera Score: hai doanh nghiệp nối thành một chòm sao cần theo dõi.'},
+ {id:'AML-04',sign:'Đặt cọc rồi xin hoàn về tài khoản khác',firm:'grb',risk:'cao',status:'held',
+  who:['Z1'],
+  facts:'Công ty Z đặt cọc 3.000 USD cho khoản mua 30.000 USD, 2 ngày sau xin hủy và đề nghị hoàn tiền về một tài khoản ở nước thứ ba, khác tài khoản đã chuyển. Chưa xác định được chủ sở hữu thật.',
+  total:30000,
+  action:'Quy tắc của StepCap: tiền chỉ hoàn về đúng tài khoản gốc. Từ chối yêu cầu đổi tài khoản, tạm giữ, lập báo cáo giao dịch đáng ngờ nháp.',
+  impact:'Mẫu “đặt rồi rút” là cách phổ biến để biến tiền bẩn thành tiền hoàn trả trông hợp pháp.'},
+ {id:'AML-05',sign:'Nguồn tiền không khớp hồ sơ',firm:'kes',risk:'vừa',status:'open',
+  who:['QG'],
+  facts:'Quỹ G khai đăng ký ở Thái Lan, nhưng khoản cọc 7.000 USD (mua 70.000 USD) chuyển từ tài khoản đứng tên một công ty khác, ở một nước khác.',
+  total:70000,
+  action:'Yêu cầu Quỹ G giải trình nguồn tiền và quan hệ với công ty chuyển tiền. Chưa tính khoản này vào tiến độ đợt.',
+  impact:'Kestrel Invest đang ở 27%; nếu loại khoản này, tiến độ còn 7%.'},
+ {id:'LTR-01',sign:'Giao dịch giá trị lớn: tự báo cáo (bình thường)',firm:'aur',risk:'thấp',status:'reported',
+  who:['QA'],
+  facts:'Quỹ A mua 200.000 USD (≈ 5,2 tỷ đồng), vượt ngưỡng 400 triệu đồng.',
+  total:200000,
+  action:'Hệ thống tự lập báo cáo giao dịch giá trị lớn, chuyên viên ký gửi. Không có dấu hiệu bất thường.',
+  impact:'Cho thấy sàn tuân thủ cả với giao dịch sạch, không chỉ khi có nghi ngờ.'},
+];
+/* Kiểm tra nhanh các con số impact:
+   Cobalt: 500.000×71% = 355.000; 355.000 − 89.400 = 265.600 → 53,1%
+   Wagewell: 300.000×83% = 249.000; 249.000 − 60.000 = 189.000 → 63%
+   Kestrel: 350.000×27% = 94.500; 94.500 − 70.000 = 24.500 → 7%                 */
+
+/* ---------- 4. SỔ GHI KHÔNG SỬA ĐƯỢC (Aurora Pay) ----------
+   Mỗi dòng có mã của chính nó và mã của dòng trước. Sửa một dòng cũ thì
+   mã của nó đổi, mắt xích sau bị đứt → nút "Kiểm chứng" báo đỏ.              */
+const LEDGER = [
+ {t:'2026-12-01 08:00',what:'Lên sàn, kết nối 3 nguồn dữ liệu',hash:'a41f09c2',prev:'00000000'},
+ {t:'2026-12-01 08:05',what:'Đối chiếu: BCTC 10 tỷ, hóa đơn 7 tỷ, sao kê 7,2 tỷ',hash:'7c2e51b8',prev:'a41f09c2'},
+ {t:'2026-12-03 14:20',what:'Doanh nghiệp giải thích chỗ lệch 2,8 tỷ; chuyên viên chấp nhận',hash:'e90b3d17',prev:'7c2e51b8'},
+ {t:'2026-12-05 09:00',what:'Mở đợt 1: 350.000 USD cho 20%',hash:'3f6ac840',prev:'e90b3d17'},
+ {t:'2026-12-05 09:12',what:'Quỹ A cam kết dẫn dắt 200.000 USD; báo cáo giao dịch lớn LTR-01',hash:'b5d1e29a',prev:'3f6ac840'},
+ {t:'2026-12-14 07:30',what:'Cập nhật sao kê tháng 12; đã đăng ký 217.000 USD',hash:'1c8f7a63',prev:'b5d1e29a'},
+];
+
+/* ---------- 5. LỊCH SỬ CHỈNH SỬA SỐ LIỆU ---------- */
+const EDITS = [
+ {firm:'led',t:'2026-11-15',field:'Doanh thu quý 4 (BCTC)',from:'1,53 tỷ',to:'—',why:'Chưa giải thích',ok:false},
+ {firm:'saf',t:'2026-11-28',field:'Doanh thu phí bảo hiểm năm 2026',from:'2,8 tỷ',to:'3,4 tỷ',why:'Ghi nhận cả phí chưa thu; chưa nộp giải thích',ok:false},
+ {firm:'aur',t:'2026-12-03',field:'Ghi chú doanh thu 2026',from:'10 tỷ (BCTC)',to:'7,2 tỷ (dùng số sao kê)',why:'Doanh thu ghi nhận trước khi xuất hóa đơn; chuyên viên chấp nhận',ok:true},
+ {firm:'sil',t:'2026-08-10',field:'Giá trị giao dịch tháng 7',from:'38,1 tỷ',to:'37,6 tỷ',why:'Trừ giao dịch bị hoàn của khách; có chứng từ',ok:true},
+ {firm:'kes',t:'2026-10-02',field:'Số tài khoản hoạt động',from:'41.000',to:'38.000',why:'Loại tài khoản không hoạt động 90 ngày',ok:true},
+];
+
+/* ---------- 6. NHẬT KÝ AI ĐÃ XEM HỒ SƠ (Aurora Pay) ----------
+   Doanh nghiệp thấy được, và có thể thu hồi quyền tầng 2.                    */
+const ACCESS = [
+ {t:'2026-12-14 07:41',who:'Quỹ A (Singapore)',tier:2,what:'Báo cáo tài chính 2 năm'},
+ {t:'2026-12-13 22:10',who:'Quỹ K (Singapore)',tier:2,what:'Dòng tiền 12 tháng'},
+ {t:'2026-12-13 16:05',who:'Nhà đầu tư cá nhân, Úc',tier:1,what:'Thẻ tóm tắt'},
+ {t:'2026-12-12 10:30',who:'Trợ lý AI (theo câu hỏi của Quỹ M)',tier:1,what:'Tóm tắt tiếng Anh'},
+ {t:'2026-12-11 09:00',who:'Chuyên viên công ty chứng khoán',tier:3,what:'Sao kê gốc, hợp đồng'},
+];
+
+/* ---------- 7. BÁO CÁO MINH BẠCH QUÝ 4/2026 CỦA SÀN ----------
+   Tính từ dữ liệu 24 doanh nghiệp: đợt thành công = Crescent, Riverstone,
+   Brightrate, Silkroute (đợt 1). Phí 5%, tối thiểu 10.000 USD.               */
+const REPORT = {
+ quy:'Quý 4/2026',
+ doanhNghiep:24, dotDangMo:9, dotThanhCong:4, dotBiHuy:1,
+ vonDaGiaiNgan:1350000,            // Crescent 300.000 + Riverstone 450.000 + Brightrate 200.000 + Silkroute đợt 1 400.000
+ tienDaHoan:192000, nguoiNhanHoan:41, ngayLamViecHoan:6,   // Nestegg Retire (Điều 58: tối đa 7 ngày)
+ phiDaThu:67500,                   // 15.000 + 22.500 + 10.000 (mức tối thiểu) + 20.000
+ mocDat:1, mocTruot:1,             // đạt: Silkroute FX (108%) · trượt: Crescent Remit (84%)
+ canhBaoAML:5, baoCaoGiaoDichLon:1,
+ coc_dangTamGiu:17940,             // cọc 10% thực nộp: 8.940 (AML-01) + 6.000 (AML-02) + 3.000 (AML-04)
+ giaTriMua_biTamGiu:179400,        // 89.400 + 60.000 + 30.000
+};
+
+/* ---------- 8. AI PHẢN BIỆN: 3 LÝ DO CÓ THỂ THẤT BẠI ---------- */
+const BEAR = {
+ aur:['Chi phí quảng cáo đã vượt kế hoạch 18%: tăng trưởng có thể đang được “mua” bằng tiền quảng cáo.','Báo cáo tài chính từng ghi doanh thu 10 tỷ so với tiền thật 7,2 tỷ: cách ghi nhận doanh thu cần theo dõi.','Mốc yêu cầu doanh thu tháng gấp đôi trong 6 tháng: chỉ cần chậm 1–2 tháng là trượt.'],
+ sen:['Biên lợi nhuận chỉ 2,8%: một đợt bồi thường lớn có thể làm lỗ ngay.','Phụ thuộc đối tác bảo hiểm gốc; mất đối tác là mất sản phẩm.','Đợt 1 mới 38% với 25 ngày còn lại: có nguy cơ không đủ 80%.'],
+ har:['Tăng trưởng 21%, thấp thứ hai trong nhóm dữ liệu sạch (chỉ hơn Crescent Remit).','Chưa có nhà đầu tư dẫn dắt: chưa ai chịu đặt cược lớn.','Doanh thu từ phí quản lý dễ giảm mạnh khi thị trường đi xuống.'],
+ key:['Dữ liệu chưa đủ 3 nguồn: tăng trưởng 55% chưa được chứng minh hết.','Đủ chi chỉ 9 tháng trong khi đang cho vay ra: áp lực vốn lớn.','Cho vay tiểu thương có rủi ro nợ xấu tăng nhanh khi kinh tế chậm lại.'],
+ led:['Báo cáo cao hơn tiền thật 38%, dồn vào quý 4: dấu hiệu làm đẹp số cuối năm.','Đủ chi chỉ 7 tháng, thấp thứ hai sàn (cùng Orbit Wallet).','Chưa giải thích sau 1 tháng: thái độ minh bạch đáng lo hơn con số.'],
+ cre:['Đã trượt mốc một lần: kế hoạch tăng trưởng từng quá lạc quan.','Tăng trưởng 12%, thấp nhất sàn.','Biên lợi nhuận 1,9% trong ngành chuyển tiền cạnh tranh bằng phí.'],
+ tes:['Mô hình chấm điểm chưa có kiểm định độc lập.','Phụ thuộc dữ liệu thay thế: quy định về bảo vệ dữ liệu cá nhân có thể siết lại.','Mốc đòi số tổ chức dùng tăng gấp đôi trong 6 tháng: chu kỳ bán hàng cho tổ chức tín dụng thường dài.'],
+ qui:['Chưa có nhà đầu tư dẫn dắt.','Thị trường định danh điện tử đông đối thủ lớn, dễ bị ép giá.','Biên lợi nhuận 3,2% mỏng so với chi phí bảo mật dữ liệu sinh trắc học.'],
+ cob:['Đủ chi chỉ 8 tháng vì vốn quay vòng nhanh: một đợt khách chậm trả là thiếu tiền.','Mốc có điều kiện nợ quá hạn dưới 3%: rất khó giữ khi mở rộng nhanh.','Radar phát hiện 89.400 USD đặt mua có dấu hiệu chia nhỏ (AML-01): tiến độ thật chỉ 53%.'],
+ riv:['Mốc đang ở 72% sau 4 tháng, còn 2 tháng.','Phụ thuộc nhóm nhà phân phối hàng tiêu dùng, nhạy với sức mua.','Tăng trưởng 29%, thấp hơn trung bình sàn.'],
+ kes:['Đang lỗ (biên −8,0%), chưa rõ thời điểm hòa vốn.','Đợt 1 mới 27%; Radar còn nghi khoản 70.000 USD của Quỹ G (AML-05).','Tư vấn đầu tư tự động dễ mất khách khi thị trường giảm.'],
+ pad:['Doanh thu theo mùa vụ, dòng tiền lên xuống mạnh.','Một năm hạn mặn nặng có thể khiến chi trả vượt phí thu.','Thiếu báo cáo tài chính quý 4.'],
+ wag:['Radar phát hiện 60.000 USD từ người liên quan của nhà sáng lập (AML-02): tiến độ thật chỉ 63%, không phải 83%.','Đủ chi 9 tháng trong khi phải ứng tiền trước cho công nhân.','Phụ thuộc vào số ít doanh nghiệp đối tác lớn.'],
+ tid:['Dữ liệu cập nhật cách đây hơn 3 ngày: điểm tin cậy tụt xuống vùng vàng.','Thanh toán QR cạnh tranh gay gắt, phí giao dịch bị ép.','Quán ăn nhỏ đóng cửa nhiều, khách dễ rời đi.'],
+ sil:['Tăng trưởng 26%, thấp hơn trung bình sàn.','Nhạy với tỷ giá và nhu cầu xuất khẩu.','Tổng 2 đợt 650.000 USD, sát trần 700.000 USD: không còn chỗ gọi thêm trong 12 tháng.'],
+ vig:['Chưa có nhà đầu tư dẫn dắt.','Quy mô nhỏ: doanh thu 2,6 tỷ từ 65 tổ chức.','Dữ liệu cập nhật đã gần 3 ngày.'],
+ saf:['Ghi doanh thu phí cao hơn tiền thu thật 21%.','Đủ chi chỉ 6 tháng, thấp nhất sàn.','Bảo hiểm sức khỏe cho lao động tự do có tỷ lệ bồi thường khó dự báo.'],
+ nes:['Đợt 1 đã thất bại ở 64%.','Đang lỗ (biên −4,5%).','Dữ liệu đã hơn 8 ngày chưa cập nhật.'],
+ kee:['Đợt 1 mới 46%.','Phần mềm cho doanh nghiệp nhỏ dễ bị khách bỏ khi khó khăn.','Phụ thuộc kết nối dữ liệu ngân hàng của bên thứ ba.'],
+ see:['Nguồn thứ ba là hợp đồng thu mua, kém chắc chắn hơn hóa đơn điện tử.','Một vụ mất mùa có thể làm nợ quá hạn tăng vọt.','Thu nợ phụ thuộc giá lúa và thương lái.'],
+ cam:['Chưa có nhà đầu tư dẫn dắt.','Sinh viên ra trường chưa có việc dễ trả chậm.','Phụ thuộc thỏa thuận với từng trường.'],
+ grb:['Radar đang tạm giữ khoản 30.000 USD của Công ty Z (AML-04).','Tăng nhanh nhất sàn (+66%) nhưng mới 3 năm hoạt động.','Phụ thuộc chính sách giá điện mặt trời.'],
+ bri:['Radar nghi 45.000 USD “phí tư vấn” quay về phía Quỹ D (AML-03).','Biên lợi nhuận 1,5%, đủ chi 8 tháng.','Doanh thu phụ thuộc phí giới thiệu của các đối tác tài chính.'],
+ orb:['Thiếu hóa đơn 2 tháng và giấy phép trung gian thanh toán.','Đủ chi 7 tháng.','Tăng trưởng 19%, chậm so với số vốn muốn gọi (600.000 USD, lớn nhất sàn).'],
+};
+
+/* ---------- 9. ĐỊNH GIÁ THEO BẬC (Aurora Pay) ----------
+   Bậc 1: 350.000 USD cho 20% → giá trị sau vốn 1.750.000 USD.
+   Thỏa thuận trước: đạt mốc thì giá trị trước vốn bậc 2 = 1.750.000 × 1,3;
+   trượt mốc thì bậc 2 không tự mở; nếu cổ đông biểu quyết vẫn rót thì × 0,85
+   (bảo vệ nhà đầu tư). Bậc 2 gọi 300.000 USD.          */
+const PRICE = (()=>{
+  const post1 = 350000/0.20;                       // 1.750.000
+  const pre2Hit = post1*1.30, pre2Miss = post1*0.85;
+  const r = v => Math.round(v);
+  return {
+    bac1:{von:350000, coPhan:'20%', giaTriSauVon:r(post1)},
+    datMoc:{giaTriTruocVon:r(pre2Hit), coPhanBac2:(300000/(pre2Hit+300000)*100).toFixed(1)+'%'},
+    truotMoc:{giaTriTruocVon:r(pre2Miss), coPhanBac2:(300000/(pre2Miss+300000)*100).toFixed(1)+'%'},
+    loiNoi:'Đạt mốc: 300.000 USD bậc 2 chỉ mua 11,7% (doanh nghiệp được thưởng). Trượt mốc: bậc 2 không tự mở; nếu cổ đông vẫn biểu quyết rót, cùng số tiền mua được 16,8% (nhà đầu tư được bù rủi ro). Dữ liệu quyết định giá, không cần đàm phán lại.',
+  };
+})();
+
+/* ---------- 10. THỬ SỨC CHỊU ĐỰNG (Aurora Pay) ----------
+   Doanh thu tháng 8 dự kiến 1,02 tỷ; mục tiêu mốc 1,00 tỷ.
+   Doanh thu giảm x% → doanh thu tháng 8 = 1,02 × (1 − x) → % mốc.           */
+const STRESS = [0,10,20,30].map(x=>{
+  const rev8 = 1.02*(1-x/100);
+  return {giam:x+'%', doanhThuThang8:rev8.toFixed(2).replace('.',',')+' tỷ', datMoc:Math.round(rev8*100)+'%', ketQua: rev8>=1?'Đạt mốc':'Trượt mốc → bậc 2 không tự mở; nếu cổ đông biểu quyết mở thì giá giảm 15%'};
+});
+/* 0% → 1,02 tỷ, 102%, Đạt · 10% → 0,92 tỷ, 92%, Trượt · 20% → 0,82 tỷ, 82%, Trượt · 30% → 0,71 tỷ, 71%, Trượt
+   Thông điệp: Aurora Pay chỉ có 2% “đệm an toàn” cho mốc.                    */
+
+/* ---------- 11. LỆNH ĐẦU TƯ CÓ ĐIỀU KIỆN ---------- */
+const ORDERS = [
+ {id:'L-001',who:'Quỹ M (Hà Lan)',lenh:'Rót 20.000 USD vào doanh nghiệp có điểm tin cậy từ 90, tăng trưởng từ 40% và đã có nhà đầu tư dẫn dắt',
+  status:'Đã khớp',ketQua:'Khớp với Tessera Score (tin cậy 92, +48%, dẫn dắt: Quỹ D) lúc 2026-12-10 09:14'},
+ {id:'L-002',who:'Quỹ A (Singapore)',lenh:'Nếu Aurora Pay đạt mốc tháng 8, tự rót thêm 50.000 USD vào bậc 2',
+  status:'Đang chờ',ketQua:'Chờ kỳ kiểm mốc tháng 8 và đủ 3 chữ ký'},
+ {id:'L-003',who:'Nhà đầu tư cá nhân, Úc',lenh:'Rót 5.000 USD vào doanh nghiệp bảo hiểm có đủ chi từ 12 tháng',
+  status:'Đang chờ',ketQua:'Chưa có doanh nghiệp nào khớp: PaddyShield 11 tháng, Sentinel Insure 11 tháng, Saffron 6 tháng'},
+];
+
+/* ---------- 12. NHÌN XUYÊN: 7,2 tỷ của Aurora Pay ----------
+   Tầng 1: 7,2 tỷ = tổng 12 tháng (AUR_IN có sẵn trên web)
+   Tầng 2: bấm một tháng → các giao dịch lớn nhất + số còn lại
+   Tầng 3: bấm một giao dịch → khớp với hóa đơn điện tử nào                     */
+const LINEAGE = {
+ tong:7.2,
+ thang12:{tong:0.82, soGiaoDich:2431, mau:[
+  {ngay:'2026-12-02',tu:'Chuỗi cà phê Mây (412 cửa hàng)',so:'84.200.000 đ',hoaDon:'1C26TAP 0004127',khop:true},
+  {ngay:'2026-12-05',tu:'Siêu thị mini Hòa Bình',so:'31.500.000 đ',hoaDon:'1C26TAP 0004166',khop:true},
+  {ngay:'2026-12-09',tu:'Nhà thuốc Phúc An (27 điểm)',so:'22.800.000 đ',hoaDon:'1C26TAP 0004203',khop:true},
+  {ngay:'2026-12-11',tu:'Cửa hàng tiện lợi 24h Sao Việt',so:'18.900.000 đ',hoaDon:'1C26TAP 0004231',khop:true},
+  {ngay:'2026-12-12',tu:'Hoàn phí cho khách (trừ)',so:'−2.100.000 đ',hoaDon:'Hóa đơn điều chỉnh 0004240',khop:true},
+ ], conLai:'và 2.426 giao dịch khác, tổng khớp 100% với hóa đơn có mã của cơ quan thuế'},
+};
+
+/* ---------- 13. BẢN ĐỒ THIÊN HÀ: cách vẽ ----------
+   - Mỗi doanh nghiệp là một ngôi sao.
+   - Bán kính sao  = 6 + raise/40.000 (px)  → 200.000 USD: 11px · 600.000 USD: 21px
+   - Độ sáng       = trustScore/100 (sao điểm thấp mờ đi)
+   - Màu sao       = theo trạng thái: Đang mở #22D3EE · Sắp mở #A78BFA · Chờ duyệt #FBBF24 ·
+                     Đã giải ngân #34D399 · Tạm dừng / Đã hủy #FB7185
+   - Sao có data 'bad' nhấp nháy; sao có vụ AML 'held' có vòng đỏ quanh
+   - Quỹ đạo: số vòng tròn mờ quanh sao = số bậc đã nhận (0, 1 hoặc 2)
+   - Chòm sao: nối các sao có chung nhà đầu tư dẫn dắt (Quỹ D: Tessera Score – Brightrate)
+     và nối đỏ các nhà đầu tư có chung chủ sở hữu thật (X1–X2–X3 của AML-02)
+   - Vị trí: chia 8 “cánh tay thiên hà” theo 8 lĩnh vực; càng gần tâm càng đã đi nhiều bậc
+   ========================================================================== */
+const GALAXY_ARMS = ['Thanh toán','Bảo hiểm','Quản lý tài sản','Cho vay','Kế toán số','Chuyển tiền','Dữ liệu và nền tảng','Tài trợ thương mại'];
+const GALAXY_COLOR = {'Đang mở':'#22D3EE','Sắp mở':'#A78BFA','Chờ duyệt':'#FBBF24','Đã giải ngân':'#34D399','Tạm dừng':'#FB7185','Đã hủy':'#FB7185'};
+/* ==== Lá chắn, bản đồ thiên hà, nhìn xuyên và định giá ==== */
+Object.assign(ST,{sh:0,aml:'AML-02',tf:'aur',star:'wag',lm:0,ltx:null,tam:0,ver:0,rvk:0,strs:0});
+Object.assign(H,{11:'la-chan',12:'thien-ha',13:'nhin-xuyen'});
+const TS=c=>trustScore(c.id,c.data),TCOL=s=>s>=85?'#009D5B':s>=60?'#C98F00':'#D93025';
+const tpill=c=>{const t=TS(c);return `<span class="tp" data-go="11" data-set="sh=0;tf=${c.id}" title="Điểm tin cậy dữ liệu: đo độ thật và độ đầy đủ của số liệu. Cập nhật ${t.fresh}." style="--c:${TCOL(t.score)}">Tin cậy <b>${t.score}</b></span>`};
+const amlOf=id=>AML.filter(a=>a.firm===id&&a.id.startsWith('AML'));
+const IV=id=>INVESTORS.find(i=>i.id===id);
+const stB={open:['warn','Đang xử lý'],held:['bad','Tạm giữ tiền'],cleared:['ok','Cho qua'],reported:['info','Đã báo cáo']};
+const rkB={'thấp':'ok','vừa':'warn','cao':'bad'};
+const kyB={ok:['ok','✓ Đã định danh'],review:['warn','◔ Đang xét'],hold:['bad','✕ Tạm giữ']};
+const SHIELD_IC='<path d="M12 3l7.5 3v6c0 4.500-3.2 7.6-7.5 9-4.3-1.4-7.5-4.500-7.5-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>';
+const SHT=['Điểm tin cậy','Radar dòng tiền','Nhà đầu tư','Sổ ghi và nhật ký','Báo cáo minh bạch'];
+function shHead(){return `<div class="card" style="padding:12px 14px"><div class="row"><div class="lg" style="background:var(--brand);width:40px;height:40px;color:#fff">${IC(SHIELD_IC)}</div><div><div style="font-size:20px;font-weight:600">Lá chắn</div><div class="muted">Năm lớp bảo vệ nhà đầu tư: dữ liệu thật, tiền sạch, người thật, sổ không sửa được, sàn tự công khai</div></div><span style="margin-left:auto" class="row">${bdg('bad',AML.filter(a=>a.status==='held').length+' vụ đang tạm giữ tiền')}${bdg('warn',AML.filter(a=>a.status==='open').length+' vụ đang xử lý')}</span></div><div class="tabs" style="margin-top:12px">${SHT.map((t,i)=>`<span class="${i===ST.sh?'on':''}" data-set="sh=${i}" style="cursor:pointer">${t}</span>`).join('')}</div></div>`}
+
+function shTrust(){const l=[...C].sort((a,b)=>TS(b).score-TS(a).score),sel=F(ST.tf)||C[0],t=TS(sel),P=[['khop','Khớp nguồn',40,'#2C73E8'],['day','Đầy đủ',20,'#0E9AA7'],['moi','Độ mới',15,'#7C5CF6'],['sua','Chỉnh sửa',10,'#E0A100'],['moc','Hồ sơ mốc',15,'#E25563']],raw=Math.round(P.reduce((a,p)=>a+t.parts[p[0]],0));
+ const row=(c,i)=>{const s=TS(c);return `<div class="row small hov" data-set="tf=${c.id}" style="gap:8px;padding:4px 6px;border-radius:6px;${c===sel?'background:var(--brand-50);font-weight:600':''}"><span style="width:16px;color:var(--ink3)">${i+1}</span><span style="width:132px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.nm}</span><div style="flex:1;display:flex;height:9px;background:#EEF0F3;border-radius:9px;overflow:hidden;${c.data==='bad'?'opacity:.4':''}">${P.map(p=>`<i style="width:${s.parts[p[0]]}%;background:${p[3]}"></i>`).join('')}</div><b style="width:26px;text-align:right;color:${TCOL(s.score)}">${s.score}</b></div>`};
+ return `<div class="g12"><div class="card" style="grid-column:span 8"><h3>Điểm tin cậy dữ liệu của ${C.length} doanh nghiệp <span class="r">thang 0–100 · bấm một dòng để xem cách tính</span></h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 22px">${[0,1].map(k=>`<div>${l.slice(k*12,k*12+12).map((c,i)=>row(c,k*12+i)).join('')}</div>`).join('')}</div><div class="row small" style="gap:14px;margin-top:12px;flex-wrap:wrap">${P.map(p=>`<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${p[3]};margin-right:5px"></span>${p[1]} (${p[2]})</span>`).join('')}<span class="muted" style="margin-left:auto">Thanh mờ: có chỗ lệch chưa giải thích, điểm tối đa 49</span></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">${[['Từ 85','Vùng xanh','#009D5B','var(--green-50)',l.filter(c=>TS(c).score>=85).length],['60 đến 84','Vùng vàng','#C98F00','var(--gold-50)',l.filter(c=>TS(c).score>=60&&TS(c).score<85).length],['Dưới 60','Vùng đỏ','#D93025','var(--red-50)',l.filter(c=>TS(c).score<60).length]].map(z=>`<div style="background:${z[3]};border-radius:8px;padding:10px 12px"><div class="note">${z[1]} · ${z[0]}</div><div style="font-size:22px;font-weight:600;color:${z[2]};line-height:1.2">${z[4]} <span class="small" style="font-weight:400;color:var(--ink2)">doanh nghiệp</span></div></div>`).join('')}</div></div>
+ <div style="grid-column:span 4;display:grid;gap:14px;align-content:start">
+  <div class="card"><h3>${sel.nm} <span class="r">cập nhật ${t.fresh}</span></h3><div class="row" style="gap:14px;margin-bottom:10px"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEF0F3" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="${TCOL(t.score)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(t.score*2.136).toFixed(1)} 214" transform="rotate(-90 42 42)"/><text x="42" y="49" text-anchor="middle" font-size="24" font-weight="600" fill="#1F2023">${t.score}</text></svg><div class="small">${badge(sel.data)}<div style="margin-top:6px">Vùng <b style="color:${TCOL(t.score)}">${t.zone}</b>. ${sel.data==='bad'?`Tổng năm phần là ${raw}, nhưng có chỗ lệch chưa giải thích nên điểm bị chặn ở 49.`:'Điểm là tổng của năm phần dưới đây.'}</div><span class="lnk" data-firm="${sel.id}">Mở hồ sơ →</span></div></div>
+  ${P.map(p=>`<div class="row small" style="gap:8px;margin-bottom:5px"><span style="width:84px">${p[1]}</span><div style="flex:1;height:8px;background:#EEF0F3;border-radius:9px"><div style="width:${t.parts[p[0]]/p[2]*100}%;height:8px;border-radius:9px;background:${p[3]}"></div></div><b style="width:64px;text-align:right">${(Math.round(t.parts[p[0]]*10)/10).toString().replace('.',',')} / ${p[2]}</b></div>`).join('')}</div>
+  <div class="card"><h3>Điểm này đo gì</h3><div class="small">Điểm đo <b>độ thật và độ đầy đủ của dữ liệu</b>, không đo doanh nghiệp tốt hay xấu. Crescent Remit trượt mốc nhưng số liệu vẫn thật, nên vẫn được ${TS(F('cre')).score} điểm.</div>
+  <div class="kv small" style="margin-top:8px;grid-template-columns:84px 1fr;gap:4px 8px"><span class="muted">Khớp nguồn</span><span style="text-align:left">40 × phần doanh thu khớp đủ 3 nguồn</span><span class="muted">Đầy đủ</span><span style="text-align:left">20 × số tháng đủ dữ liệu / 12</span><span class="muted">Độ mới</span><span style="text-align:left">15 nếu cập nhật trong 24 giờ, giảm dần</span><span class="muted">Chỉnh sửa</span><span style="text-align:left">10, trừ 4 mỗi lần sửa chưa giải thích</span><span class="muted">Hồ sơ mốc</span><span style="text-align:left">7, cộng mốc đạt, trừ mốc trượt và đợt hủy</span></div></div>
+ </div></div>`}
+
+function shRadar(){const a=AML.find(x=>x.id===ST.aml)||AML[0],f=F(a.firm),pos=[[62,-40],[-70,-58],[84,52],[-36,70],[-96,24],[24,-104]],rc={'cao':'#FB7185','vừa':'#FBBF24','thấp':'#34D399'},sub=['AML-01','AML-02','AML-05'].includes(a.id),real=sub?Math.round((f.raise*f.sub/100-a.total)/f.raise*100):0;
+ const rad=`<svg viewBox="-150 -150 300 300" style="width:100%;max-width:290px;display:block;margin:0 auto"><defs><radialGradient id="rdg"><stop offset="0" stop-color="#12324A"/><stop offset="1" stop-color="#0B1B2B"/></radialGradient><linearGradient id="rsw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22D3EE" stop-opacity="0"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".5"/></linearGradient></defs><circle r="146" fill="url(#rdg)"/>${[36,72,108,144].map(r=>`<circle r="${r}" fill="none" stroke="#22D3EE" stroke-opacity=".22"/>`).join('')}<path d="M-144 0H144M0 -144V144" stroke="#22D3EE" stroke-opacity=".18"/><path d="M0 0 L144 0 A144 144 0 0 0 101.8 -101.8Z" fill="url(#rsw)"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/></path>${AML.map((x,i)=>`<g data-set="aml=${x.id}" style="cursor:pointer"><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${x.id===a.id?14:9}" fill="${rc[x.risk]}" fill-opacity=".25" stroke="${rc[x.risk]}" stroke-width="${x.id===a.id?2.2:1}"/><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="4" fill="${rc[x.risk]}"/><text x="${pos[i][0]}" y="${pos[i][1]+25}" text-anchor="middle" font-size="10" fill="#CFE8F5" font-weight="${x.id===a.id?600:400}">${x.id}</text></g>`).join('')}</svg>`;
+ return `<div class="g12"><div style="grid-column:span 4;display:grid;gap:14px;align-content:start"><div class="card"><h3>Radar dòng tiền <span class="r">bấm một chấm để xem vụ</span></h3>${rad}<div class="row small" style="justify-content:center;gap:14px;margin-top:8px">${[['cao','Rủi ro cao'],['vừa','Rủi ro vừa'],['thấp','Bình thường']].map(k=>`<span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${rc[k[0]]};margin-right:5px"></span>${k[1]}</span>`).join('')}</div></div>
+  <div class="card"><h3>Ngưỡng báo cáo giao dịch lớn</h3><div class="kpi"><div class="v">400 triệu đồng</div><div class="d muted">khoảng ${fmt(AML_THRESHOLD_VND/FX)} USD theo tỷ giá giả định ${fmt(FX)} đồng/USD</div></div><div class="note" style="margin-top:6px">Quyết định 11/2023/QĐ-TTg; khoản 2 Điều 25 Luật Phòng, chống rửa tiền 2022. Từ ngưỡng này hệ thống tự lập báo cáo để chuyên viên ký gửi.</div></div></div>
+ <div style="grid-column:span 8;display:grid;gap:14px;align-content:start"><div class="card" style="padding:0"><div style="padding:12px 14px 4px"><h3>${AML.filter(x=>x.id.startsWith('AML')).length} vụ cảnh báo và ${AML.filter(x=>x.id.startsWith('LTR')).length} báo cáo giao dịch lớn <span class="r">quý 4/2026</span></h3></div><table class="tc"><tr><th>Mã</th><th>Dấu hiệu</th><th>Doanh nghiệp</th><th class="n">Giá trị mua</th><th>Rủi ro</th><th>Trạng thái</th></tr>${AML.map(x=>`<tr data-set="aml=${x.id}" class="${x.id===a.id?'pk':''}" style="cursor:pointer"><td><b>${x.id}</b></td><td>${x.sign}</td><td>${F(x.firm).nm}</td><td class="n">${fmtU(x.total)}</td><td>${bdg(rkB[x.risk],x.risk)}</td><td>${bdg(stB[x.status][0],stB[x.status][1])}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>${a.id} · ${a.sign} <span class="r"><span class="lnk" data-firm="${f.id}">Hồ sơ ${f.nm} →</span></span></h3>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px"><div><div class="note">Hệ thống thấy gì</div><div class="small">${a.facts}</div></div><div><div class="note">Hệ thống đã làm gì</div><div class="small">${a.action}</div></div></div>
+   <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px"><span class="note">Ai liên quan:</span>${a.who.map(w=>{const v=IV(w);return `<span class="chip" title="Chủ sở hữu thật: ${v.ubo}">${v.nm} · ${v.ct}</span>`}).join('')}</div>
+   ${sub?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px"><div><div class="row small" style="justify-content:space-between;margin-bottom:4px"><span>Tiến độ đang hiển thị</span><b>${f.sub}%</b></div>${bar(f.sub)}</div><div><div class="row small" style="justify-content:space-between;margin-bottom:4px"><span>Sau khi loại khoản nghi vấn</span><b class="dn">${real}%</b></div>${bar(real,'var(--red)')}</div></div>`:''}
+   <div class="alert ${a.risk==='thấp'?'gr':'r'} small" style="margin-top:10px"><b>Ảnh hưởng:</b> ${a.impact}</div></div></div></div>`}
+
+function shInv(){return `<div class="card" style="padding:0"><div style="padding:12px 14px 4px"><h3>${INVESTORS.length} nhà đầu tư đã qua định danh <span class="r">chủ sở hữu thật = cá nhân hoặc tổ chức thực sự đứng sau · di chuột vào ghi chú để xem vụ</span></h3></div><table class="tc tc2"><tr><th>Nhà đầu tư</th><th>Nơi đăng ký</th><th>Loại</th><th>Chủ sở hữu thật</th><th>Định danh</th><th>Rủi ro</th><th>Đã rót vào</th><th>Ghi chú</th></tr>${INVESTORS.map(v=>{const m=(v.note||'').match(/AML-\d+/);return `<tr><td><b>${v.nm}</b></td><td>${v.ct}</td><td>${v.type}</td><td>${v.ubo}</td><td>${bdg(kyB[v.kyc][0],kyB[v.kyc][1])}</td><td>${bdg(rkB[v.risk],v.risk)}</td><td>${v.deals.map(d=>`<span class="lnk" data-firm="${d}">${F(d).nm}</span>`).join(', ')}</td><td>${m?`<span class="lnk" data-set="sh=1;aml=${m[0]}">${v.note}</span>`:''}</td></tr>`}).join('')}</table></div>`}
+
+function shLedger(){const rows=LEDGER.map((r,i)=>ST.tam&&i===2?{...r,what:'Doanh nghiệp giải thích chỗ lệch <s>2,8 tỷ</s> <b class="dn">0,8 tỷ</b>; chuyên viên chấp nhận',hash:'5d07c1ee',bad:1}:r),brk=rows.findIndex((r,i)=>i&&r.prev!==rows[i-1].hash);
+ return `<div class="g12"><div style="grid-column:span 7;display:grid;gap:14px;align-content:start;min-width:0"><div class="card"><h3>Sổ ghi không sửa được · Aurora Pay <span class="r">mỗi dòng mang mã của dòng trước</span></h3>
+  ${rows.map((r,i)=>{const cut=ST.ver&&brk===i;return `<div style="display:grid;grid-template-columns:118px 1fr 190px;gap:10px;align-items:center;padding:3px 8px;border-radius:7px;border:1px solid ${cut||r.bad?'#F3B4AE':'var(--line)'};background:${cut||r.bad?'var(--red-50)':'#fff'};margin-bottom:${i<rows.length-1?0:4}px"><span class="note">${r.t}</span><span class="small">${r.what}</span><span class="note" style="font-family:monospace;text-align:right">mã ${r.hash} ← trước ${r.prev}</span></div>${i<rows.length-1?`<div style="height:7px;margin-left:58px;border-left:2px ${ST.ver&&brk===i+1?'dashed var(--red)':'solid '+(ST.ver?'var(--green)':'#C5CCD6')}"></div>`:''}`}).join('')}
+  <div class="row" style="margin-top:8px"><span class="btn p" data-set="ver=1">Kiểm chứng chuỗi</span>${ST.tam?`<span class="btn" data-set="tam=0;ver=0">↺ Khôi phục dòng 3</span>`:`<span class="btn" data-set="tam=1;ver=0">Thử sửa dòng 3</span>`}<span class="small" style="flex:1">${ST.ver?(brk>0?`<span class="alert r small" style="padding:6px 10px">Phát hiện sửa: mã của dòng 3 đã đổi, mắt xích nối sang dòng 4 bị đứt.</span>`:`<span class="alert gr small" style="padding:6px 10px">Chuỗi nguyên vẹn: ${rows.length}/${rows.length} dòng khớp mã của dòng trước.</span>`):`<span class="muted">${ST.tam?'Dòng 3 vừa bị sửa. Bấm “Kiểm chứng chuỗi” để xem hệ thống phát hiện.':'Bấm để hệ thống tính lại mã của từng dòng.'}</span>`}</span></div></div>
+  <div class="card" style="padding:0"><div style="padding:12px 14px 4px"><h3>Lịch sử chỉnh sửa số liệu <span class="r">lần sửa chưa giải thích bị trừ điểm tin cậy</span></h3></div><table class="tc tc2 wr"><tr><th>Doanh nghiệp</th><th>Ngày</th><th>Số liệu</th><th>Từ</th><th>Thành</th><th>Lý do</th><th></th></tr>${EDITS.map(e=>`<tr><td><span class="lnk" data-firm="${e.firm}">${F(e.firm).nm}</span></td><td>${e.t}</td><td>${e.field}</td><td>${e.from}</td><td>${e.to}</td><td>${e.why}</td><td>${e.ok?bdg('ok','✓ Đã giải thích'):bdg('bad','! Chưa')}</td></tr>`).join('')}</table></div></div>
+ <div style="grid-column:span 5;display:grid;gap:14px;align-content:start"><div class="card"><h3>Ai đã xem hồ sơ Aurora Pay <span class="r">doanh nghiệp tự xem được</span></h3>${ACCESS.map(x=>{const off=ST.rvk&&x.tier===2;return `<div style="display:grid;grid-template-columns:104px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #EDF0F3;${off?'opacity:.5':''}"><span class="note">${x.t}</span><span class="small"><b>${x.who}</b><br><span class="muted">${x.what}</span></span>${off?bdg('gray','Đã thu hồi'):bdg(x.tier===3?'warn':x.tier===2?'info':'gray','Tầng '+x.tier)}</div>`}).join('')}<div class="row" style="margin-top:10px">${ST.rvk?`<span class="btn" data-set="rvk=0">↺ Cấp lại quyền tầng 2</span>`:`<span class="btn" data-set="rvk=1">Thu hồi quyền tầng 2</span>`}<span class="note" style="flex:1">${ST.rvk?'Quỹ A và Quỹ K không còn xem được báo cáo tài chính và dòng tiền chi tiết.':'Doanh nghiệp có thể thu hồi quyền xem dữ liệu tầng 2 bất cứ lúc nào.'}</span></div></div>
+  <div class="card"><h3>Ba tầng dữ liệu</h3>${[['Tầng 1','Thẻ tóm tắt, ai cũng xem được','gray'],['Tầng 2','Báo cáo tài chính, dòng tiền: nhà đầu tư đã định danh','info'],['Tầng 3','Sao kê gốc, hợp đồng: chỉ chuyên viên công ty chứng khoán','warn']].map(x=>`<div class="row small" style="margin-bottom:6px">${bdg(x[2],x[0])}<span>${x[1]}</span></div>`).join('')}<div class="note" style="margin-top:4px">Mỗi lượt xem đều được ghi lại, kể cả lượt của Trợ lý AI.</div></div></div></div>`}
+
+function shReport(){const R=REPORT,T=(l,v,d,col)=>`<div class="card kpi" style="box-shadow:inset 3px 0 0 ${col},0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding-left:17px"><div class="l">${l}</div><div class="v">${v}</div><div class="d muted">${d}</div></div>`;
+ return `<div class="card" style="padding:10px 14px"><div class="row"><b>Báo cáo minh bạch ${R.quy}</b><span class="muted">Sàn tự công khai kết quả của chính mình, kể cả đợt hủy và mốc trượt</span><span class="badge gray" style="margin-left:auto">Dữ liệu mô phỏng</span></div></div>
+ <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+ ${T('Doanh nghiệp trên sàn',R.doanhNghiep,R.dotDangMo+' đợt đang mở','var(--blue)')}${T('Đợt gọi vốn đã kết thúc',R.dotThanhCong+R.dotBiHuy,R.dotThanhCong+' thành công · '+R.dotBiHuy+' bị hủy','var(--teal)')}${T('Vốn đã giải ngân',fmtU(R.vonDaGiaiNgan),'Crescent, Riverstone, Brightrate, Silkroute (đợt 1)','var(--green)')}${T('Phí sàn đã thu',fmtU(R.phiDaThu),'5% mỗi đợt, tối thiểu 10.000 USD','var(--gold)')}
+ ${T('Tiền đã hoàn',fmtU(R.tienDaHoan),R.nguoiNhanHoan+' nhà đầu tư · trong '+R.ngayLamViecHoan+' ngày làm việc (hạn 7 ngày)','var(--brand)')}${T('Mốc đã kiểm',R.mocDat+R.mocTruot,R.mocDat+' đạt (Silkroute FX) · '+R.mocTruot+' trượt (Crescent Remit)','var(--violet)')}${T('Cảnh báo dòng tiền',R.canhBaoAML,R.baoCaoGiaoDichLon+' báo cáo giao dịch giá trị lớn','var(--red)')}${T('Tiền cọc đang tạm giữ',fmtU(R.coc_dangTamGiu),'ứng với '+fmtU(R.giaTriMua_biTamGiu)+' giá trị mua','var(--ink3)')}
+ </div>
+ <div class="g12"><div class="card" style="grid-column:span 5"><h3>Kết quả các đợt đã kết thúc</h3><div style="display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px">${[['riv','Riverstone','#009D5B'],['bri','Brightrate','#009D5B'],['sil','Silkroute','#009D5B'],['cre','Crescent','#009D5B'],['nes','Nestegg','#D93025']].map(x=>`<div class="hov" data-firm="${x[0]}" style="flex:1;background:${x[2]};color:#fff;font-size:11px;display:grid;place-items:center">${x[1]}</div>`).join('')}</div><div class="small" style="margin-top:8px">4 đợt đủ từ 80% và đã giải ngân bậc 1. Đợt của Nestegg Retire dừng ở 64% nên bị hủy, 192.000 USD được hoàn đủ cho 41 nhà đầu tư.</div></div>
+ <div class="card" style="grid-column:span 4"><h3>Phí sàn theo đợt <span class="r">USD</span></h3>${[['Crescent Remit',15000],['Riverstone Trade',22500],['Brightrate',10000],['Silkroute FX',20000]].map(x=>`<div class="row small" style="gap:8px;margin-bottom:5px"><span style="width:112px">${x[0]}</span><div style="flex:1;height:8px;background:#EEF0F3;border-radius:9px"><div style="width:${x[1]/250}%;height:8px;border-radius:9px;background:var(--gold)"></div></div><b style="width:52px;text-align:right">${fmt(x[1])}</b></div>`).join('')}<div class="note">Brightrate gọi 200.000 USD nên áp mức tối thiểu 10.000 USD.</div></div>
+ <div class="card" style="grid-column:span 3"><h3>Tiền đang tạm giữ</h3>${AML.filter(a=>a.status==='held').map(a=>`<div class="row small hov" data-set="sh=1;aml=${a.id}" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid #EDF0F3"><span><b>${a.id}</b> · ${F(a.firm).nm}</span><b class="dn">${fmt(a.total*.1)}</b></div>`).join('')}<div class="note" style="margin-top:6px">Cọc 10% thực nộp, USD. Bấm để mở vụ.</div></div></div>
+ <div class="card"><h3>Dòng tiền qua sàn trong quý <span class="r">USD · mọi khoản đều đi qua tài khoản phong tỏa</span></h3>${[['Vốn đã giải ngân cho doanh nghiệp',R.vonDaGiaiNgan,'var(--green)'],['Tiền đã hoàn cho nhà đầu tư',R.tienDaHoan,'var(--brand)'],['Giá trị mua đang bị Radar tạm giữ',R.giaTriMua_biTamGiu,'var(--red)'],['Phí sàn đã thu',R.phiDaThu,'var(--gold)']].map(x=>`<div class="row" style="gap:12px;margin-bottom:9px"><span style="width:250px">${x[0]}</span><div style="flex:1;height:14px;background:#EEF0F3;border-radius:9px"><div style="width:${Math.max(1,x[1]/R.vonDaGiaiNgan*100)}%;height:14px;border-radius:9px;background:${x[2]}"></div></div><b style="width:110px;text-align:right">${fmtU(x[1])}</b></div>`).join('')}<div class="note">Phí sàn bằng ${(R.phiDaThu/R.vonDaGiaiNgan*100).toFixed(1).replace('.',',')}% số vốn đã giải ngân. Tiền hoàn và tiền tạm giữ không tính phí.</div></div>`}
+
+S[11]=()=>{nav(5);$('ctx').textContent='Lá chắn · quý 4/2026';return shHead()+[shTrust,shRadar,shInv,shLedger,shReport][ST.sh||0]()};
+
+/* ---- 12. Bản đồ thiên hà ---- */
+function galaxy(){const W=880,Hh=780,cx=430,cy=392,tr={riv:1,bri:1,cre:1,sil:2},held=new Set(AML.filter(a=>a.status==='held').map(a=>a.firm)),pts={};
+ GALAXY_ARMS.forEach((arm,k)=>{let j=0;C.filter(c=>c.cat===arm).forEach(c=>{const t=tr[c.id]||0,r=t===2?74:t===1?132+(k%3)*14:196+(j++)*42,ang=k*Math.PI/4+r*0.0040+(t?0.3:0);pts[c.id]=[cx+r*Math.cos(ang)*1.1,cy+r*Math.sin(ang)*.9,t]})});
+ const rnd=i=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)},bg=Array.from({length:150},(_,i)=>`<circle cx="${(rnd(i)*W).toFixed(0)}" cy="${(rnd(i+500)*Hh).toFixed(0)}" r="${(rnd(i+900)*1.1+.3).toFixed(1)}" fill="#fff" opacity="${(rnd(i+300)*.5+.15).toFixed(2)}"/>`).join('');
+ const arms=GALAXY_ARMS.map((arm,k)=>{let d='';for(let r=40;r<=372;r+=12){const a=k*Math.PI/4+r*0.0040;d+=(d?'L':'M')+(cx+r*Math.cos(a)*1.1).toFixed(0)+' '+(cy+r*Math.sin(a)*.9).toFixed(0)}const a2=k*Math.PI/4+392*0.0040,lx=Math.min(W-70,Math.max(70,cx+392*Math.cos(a2)*1.1)),ly=Math.min(Hh-12,Math.max(18,cy+392*Math.sin(a2)*.9));return `<path d="${d}" fill="none" stroke="#7DD3FC" stroke-opacity=".13" stroke-width="16" stroke-linecap="round"/><text x="${lx.toFixed(0)}" y="${ly.toFixed(0)}" text-anchor="middle" font-size="11" fill="#93A8C7" letter-spacing=".4">${arm.toUpperCase()}</text>`}).join('');
+ const leads={};C.forEach(c=>{if(c.lead.startsWith('Quỹ'))(leads[c.lead]=leads[c.lead]||[]).push(c.id)});
+ const cons=Object.keys(leads).filter(k=>leads[k].length>1).map(k=>{const a=pts[leads[k][0]],b=pts[leads[k][1]];return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#A5B4FC" stroke-width="1.3" stroke-dasharray="5 4"/><text x="${(a[0]+b[0])/2+8}" y="${(a[1]+b[1])/2-6}" font-size="10" fill="#A5B4FC">chung ${k.split(' (')[0]}</text>`}).join('');
+ const w=pts.wag,xs=[[-58,-34],[-70,8],[-46,40]],red=xs.map((o,i)=>{const n=xs[(i+1)%3];return `<line x1="${w[0]+o[0]}" y1="${w[1]+o[1]}" x2="${w[0]+n[0]}" y2="${w[1]+n[1]}" stroke="#FB7185" stroke-width="1.2"/><line x1="${w[0]+o[0]}" y1="${w[1]+o[1]}" x2="${w[0]}" y2="${w[1]}" stroke="#FB7185" stroke-width=".8" stroke-dasharray="3 3"/><circle cx="${w[0]+o[0]}" cy="${w[1]+o[1]}" r="3.5" fill="#FB7185"/>`}).join('')+`<text x="${w[0]-66}" y="${w[1]-44}" text-anchor="middle" font-size="10" fill="#FB7185">3 công ty, chung Ông T.</text>`;
+ const stars=C.map(c=>{const p=pts[c.id],r=6+c.raise/40000,sc=TS(c).score,col=GALAXY_COLOR[c.stc],on=ST.star===c.id;return `<g data-set="star=${c.id}" style="cursor:pointer" opacity="${Math.max(.32,sc/100).toFixed(2)}">${c.data==='bad'?'<animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/>':''}<circle cx="${p[0]}" cy="${p[1]}" r="${r*2.3}" fill="${col}" opacity=".16"/>${Array.from({length:p[2]},(_,n)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r+6+n*5}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`).join('')}${held.has(c.id)?`<circle cx="${p[0]}" cy="${p[1]}" r="${r+5}" fill="none" stroke="#FB7185" stroke-width="2" stroke-dasharray="4 3"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}"/><circle cx="${p[0]-r*.3}" cy="${p[1]-r*.3}" r="${r*.35}" fill="#fff" opacity=".55"/>${on?`<circle cx="${p[0]}" cy="${p[1]}" r="${r+12+p[2]*5}" fill="none" stroke="#fff" stroke-width="1.6"/>`:''}<text x="${p[0]}" y="${p[1]+r+14+p[2]*5}" text-anchor="middle" font-size="10.5" fill="#E6EEF9" font-weight="${on?600:400}">${c.nm}</text></g>`}).join('');
+ return `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:100%;display:block"><defs><radialGradient id="gxc"><stop offset="0" stop-color="#FDE68A" stop-opacity=".95"/><stop offset=".35" stop-color="#F59E0B" stop-opacity=".35"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient></defs>${bg}${arms}<circle cx="${cx}" cy="${cy}" r="58" fill="url(#gxc)"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="12" font-weight="600" fill="#3B2A00">VIFC</text>${cons}${red}${stars}</svg>`}
+S[12]=()=>{nav(1);$('ctx').textContent='Bản đồ thiên hà';const c=F(ST.star)||C[0],t=TS(c),am=amlOf(c.id),L=(col,txt)=>`<div class="row" style="gap:8px;margin-bottom:5px"><span style="width:12px;height:12px;border-radius:50%;background:${col};flex:none"></span><span>${txt}</span></div>`;
+ return `<div class="card gx" style="padding:0;height:808px;display:grid;grid-template-columns:1fr 296px;overflow:hidden"><div style="min-width:0;min-height:0">${galaxy()}</div>
+ <div style="padding:16px 16px 14px;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:12px;font-size:13px;color:#DCE6F5">
+  <div><div style="font-size:18px;font-weight:600;color:#fff">Bản đồ thiên hà</div><div style="color:#93A8C7">${C.length} doanh nghiệp, mỗi doanh nghiệp là một ngôi sao. Bấm một sao để xem.</div></div>
+  <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px"><div class="row"><div class="lg" style="background:${c.col}">${c.nm[0]}</div><div style="min-width:0"><b style="color:#fff">${c.nm}</b><div style="color:#93A8C7;font-size:12px">${c.sec}</div></div></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div><div style="color:#93A8C7;font-size:11px">Điểm tin cậy</div><div style="font-size:20px;font-weight:600;color:${t.score>=85?'#34D399':t.score>=60?'#FBBF24':'#FB7185'}">${t.score}</div></div><div><div style="color:#93A8C7;font-size:11px">Đang gọi</div><div style="font-size:20px;font-weight:600;color:#fff">${c.raise/1000}K</div></div><div><div style="color:#93A8C7;font-size:11px">Tăng trưởng</div><div style="font-weight:600;color:#fff">+${c.g}%</div></div><div><div style="color:#93A8C7;font-size:11px">Đủ chi</div><div style="font-weight:600;color:#fff">${c.run} tháng</div></div></div>
+   <div style="margin-top:8px;color:#C7D5EA;font-size:12px"><span style="color:${GALAXY_COLOR[c.stc]}">●</span> ${c.st}${c.sub?' · '+c.sub+'% đã đăng ký':''} · dẫn dắt: ${c.lead}</div>
+   ${am.map(a=>`<div data-go="11" data-set="sh=1;aml=${a.id}" style="margin-top:8px;background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.5);border-radius:8px;padding:7px 9px;font-size:12px;color:#FECDD3;cursor:pointer"><b>⚑ ${a.id}</b> · ${a.sign}</div>`).join('')}
+   <div class="row" style="margin-top:10px"><span class="btn p" data-firm="${c.id}">Mở hồ sơ →</span><span class="btn" data-go="2">Danh sách</span></div></div>
+  <div style="font-size:12px;color:#C7D5EA"><div style="color:#93A8C7;text-transform:uppercase;font-size:11px;letter-spacing:.4px;margin-bottom:6px">Cách đọc</div>
+   ${L('#22D3EE','Đang mở')}${L('#A78BFA','Sắp mở')}${L('#FBBF24','Chờ duyệt')}${L('#34D399','Đã giải ngân')}${L('#FB7185','Tạm dừng hoặc đã hủy')}
+   <div style="margin-top:6px;line-height:1.5"><b style="color:#fff">Sao to</b>: gọi nhiều vốn. <b style="color:#fff">Sao sáng</b>: điểm tin cậy cao. <b style="color:#fff">Vòng trắng</b>: số bậc đã đi, càng nhiều càng gần tâm. <b style="color:#FB7185">Vòng đỏ đứt</b>: Radar đang tạm giữ tiền. <b style="color:#fff">Nhấp nháy</b>: số liệu có chỗ lệch. <b style="color:#A5B4FC">Nét tím</b>: chung nhà đầu tư dẫn dắt.</div></div>
+  <div style="margin-top:auto;color:#7F93B3;font-size:11px">Tám cánh tay là tám lĩnh vực. Dữ liệu mô phỏng.</div></div></div>`};
+
+/* ---- 13. Aurora Pay: nhìn xuyên, định giá theo bậc, thử sức, lệnh có điều kiện ---- */
+S[13]=()=>{nav(1);ST.firm='aur';const lm=ST.lm||0,w=640,h=124,bw=w/12,mx=0.9,L=LINEAGE.thang12,tx=ST.ltx!=null&&lm===12?L.mau[ST.ltx]:null,sx=STRESS[ST.strs||0],pc=parseInt(sx.datMoc),n1=v=>String(v).replace('.',',');
+ const bars=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${AUR_IN.map((v,i)=>{const bh=v/mx*(h-34),on=lm===i+1;return `<g data-set="lm=${i+1};ltx=" style="cursor:pointer"><rect x="${i*bw}" y="0" width="${bw}" height="${h}" fill="transparent"/><rect x="${i*bw+9}" y="${h-20-bh}" width="${bw-18}" height="${bh}" rx="4" fill="${on?'#E25563':'#2C73E8'}" opacity="${on||!lm?1:.45}"/><text x="${i*bw+bw/2}" y="${h-24-bh}" text-anchor="middle" font-size="10" fill="#1F2023" font-weight="${on?600:400}">${v.toFixed(2).replace('.',',')}</text><text x="${i*bw+bw/2}" y="${h-5}" text-anchor="middle" font-size="11" fill="${on?'#C8394B':'#5F6F82'}" font-weight="${on?600:400}">T${i+1}</text></g>`}).join('')}</svg>`;
+ return header()+`
+<div class="g12">
+ <div class="card" style="grid-column:span 7"><h3>Nhìn xuyên: 7,2 tỷ đến từ đâu <span class="r">${bdg(lm?'gray':'info','1 · 12 tháng')} › ${bdg(lm&&!tx?'info':'gray','2 · giao dịch')} › ${bdg(tx?'info':'gray','3 · hóa đơn')}</span></h3>
+  <div class="small muted" style="margin-bottom:4px">Tiền vào theo tháng, tỷ đồng (sao kê qua Open API). Bấm một cột để tách đến từng giao dịch.</div>${bars}
+  ${lm===12?`<table class="tc" style="margin-top:6px"><tr><th>Ngày</th><th>Tiền vào từ</th><th class="n">Số tiền</th><th>Hóa đơn điện tử</th><th></th></tr>${L.mau.map((m,i)=>`<tr data-set="ltx=${i}" class="${ST.ltx===i?'pk':''}" style="cursor:pointer"><td>${m.ngay}</td><td>${m.tu}</td><td class="n">${m.so}</td><td>${m.hoaDon}</td><td>${bdg('ok','✓ Khớp')}</td></tr>`).join('')}</table><div class="note" style="margin-top:5px">Tháng 12: ${n1(L.tong)} tỷ từ ${fmt(L.soGiaoDich)} giao dịch. Trên đây là 5 giao dịch mẫu, ${L.conLai}.</div>
+  ${tx?`<div class="alert gr small" style="margin-top:8px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center"><span><b>Sao kê ngân hàng</b><br>${tx.ngay} · ${tx.tu}<br>${tx.so}</span><span style="font-size:18px">⇄</span><span><b>Hóa đơn điện tử</b><br>${tx.hoaDon}<br>cùng số tiền, có mã của cơ quan thuế</span></div>`:`<div class="note" style="margin-top:8px">Bấm một giao dịch để xem hóa đơn điện tử khớp với nó.</div>`}`:lm?`<div class="alert y small" style="margin-top:10px">Tháng ${lm}: ${AUR_IN[lm-1].toFixed(2).replace('.',',')} tỷ. Bản demo mở chi tiết giao dịch cho tháng 12; bấm cột T12 để xem.</div>`:`<div class="alert gr small" style="margin-top:10px">Tổng 12 cột là đúng 7,2 tỷ doanh thu đang hiển thị ở hồ sơ. Không có con số nào do doanh nghiệp tự khai.</div>`}</div>
+ <div style="grid-column:span 5;display:grid;gap:14px;align-content:start">
+  <div class="card"><h3>Định giá theo bậc <span class="r">thỏa thuận trước, dữ liệu quyết định</span></h3><div class="small" style="margin-bottom:8px">Bậc 1: <b>${fmtU(PRICE.bac1.von)}</b> cho <b>${PRICE.bac1.coPhan}</b>, tức doanh nghiệp được định giá <b>${fmtU(PRICE.bac1.giaTriSauVon)}</b>. Bậc 2 gọi 300.000 USD:</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[['Đạt mốc','gr','×1,30',PRICE.datMoc,'doanh nghiệp được thưởng'],['Trượt mốc','r','×0,85',PRICE.truotMoc,'chỉ khi cổ đông biểu quyết vẫn rót']].map(x=>`<div class="alert ${x[1]} small"><b>${x[0]}</b> · giá ${x[2]}<div style="font-size:20px;font-weight:600;line-height:1.3">${x[3].coPhanBac2.replace('.',',')}</div>cổ phần cho 300.000 USD<br><span style="opacity:.8">định giá trước vốn ${fmt(x[3].giaTriTruocVon)} USD · ${x[4]}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>Thử sức chịu đựng <span class="r">nếu doanh thu giảm</span></h3><div class="row" style="gap:6px;margin-bottom:10px">${STRESS.map((s,i)=>`<span class="chip ${i===(ST.strs||0)?'b':''}" data-set="strs=${i}" style="cursor:pointer">${i?'Giảm '+s.giam:'Kế hoạch'}</span>`).join('')}</div>
+   <div class="row small" style="justify-content:space-between;margin-bottom:4px"><span>Doanh thu tháng 8: <b>${sx.doanhThuThang8}</b> / mục tiêu 1,00 tỷ</span><b class="${pc>=100?'up':'dn'}">${sx.datMoc}</b></div>
+   <div style="position:relative;height:10px;background:#EEF0F3;border-radius:9px"><div style="width:${pc/1.1}%;height:10px;border-radius:9px;background:${pc>=100?'var(--green)':'var(--red)'};transition:width .3s"></div><span style="position:absolute;left:${100/1.1}%;top:-3px;width:2px;height:16px;background:#1F2023"></span></div>
+   <div class="alert ${pc>=100?'gr':'r'} small" style="margin-top:10px">${pc>=100?'Đạt mốc, nhưng chỉ dư 2%: Aurora Pay gần như không có đệm an toàn.':sx.ketQua.replace('→','nên')+'.'}</div></div>
+ </div>
+</div>
+<div class="card" style="padding:12px 14px"><h3>Lệnh đầu tư có điều kiện <span class="r">nhà đầu tư đặt điều kiện trước, hệ thống tự khớp khi dữ liệu thỏa</span></h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${ORDERS.map(o=>`<div style="border:1px solid var(--line);border-radius:8px;padding:9px 11px"><div class="row" style="justify-content:space-between"><b>${o.id} · ${o.who}</b>${bdg(o.status==='Đã khớp'?'ok':'warn',o.status)}</div><div class="small" style="margin:5px 0">${o.lenh}</div><div class="note">${o.ketQua}</div></div>`).join('')}</div></div>`};
+
+QA.bear={get q(){return 'Phản biện: vì sao '+F().nm+' có thể thất bại?'},a:()=>{const c=F();return `Ba lý do <b>${c.nm}</b> có thể không đạt kỳ vọng:<ol style="margin:6px 0 0 18px;padding:0">${BEAR[c.id].map(x=>`<li style="margin-bottom:4px">${x}</li>`).join('')}</ol><div class="srcline">AI phản biện từ dữ liệu đã kiểm trên StepCap. Đây là điểm nên hỏi thêm, không phải khuyến nghị mua hay bán.</div>`}};
 /* ---- hiện dần: các ô lần lượt hiện ra mỗi khi chuyển màn hình ---- */
 let RVK='';
-function reveal(){const key=ST.s+':'+(ST.s==10||ST.s==7?ST.firm:'');if(key===RVK)return;RVK=key;const els=[];document.querySelectorAll('#content .tick,#content .co,#content .card').forEach(el=>{if(el.parentElement.closest('.card,.co,.tick'))return;if(el.matches('.tick,.co'))els.push(...[...el.children].slice(0,el.matches('.tick')?6:99));else els.push(el)});const step=Math.min(160,2000/Math.max(1,els.length));els.forEach((el,i)=>{el.classList.add('rvin');el.style.setProperty('--d',Math.round(i*step)+'ms')})}
+function reveal(){const key=ST.s+':'+(ST.s==10||ST.s==7?ST.firm:'')+(ST.s==11?ST.sh:'');if(key===RVK)return;RVK=key;const els=[];document.querySelectorAll('#content .tick,#content .co,#content .card').forEach(el=>{if(el.parentElement.closest('.card,.co,.tick'))return;if(el.matches('.tick,.co'))els.push(...[...el.children].slice(0,el.matches('.tick')?6:99));else els.push(el)});const step=Math.min(160,2000/Math.max(1,els.length));els.forEach((el,i)=>{el.classList.add('rvin');el.style.setProperty('--d',Math.round(i*step)+'ms')})}
 if(/Mac|iPhone|iPad/.test(navigator.platform))document.documentElement.classList.add('mac');
 fit();fromHash();render();tick();
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const s=await window.claude.use('sample');if(s){SAMPLE=s;render()}}}catch(e){}})();
