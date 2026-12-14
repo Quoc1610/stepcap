@@ -2130,6 +2130,20 @@ const CSS5=`
 .sc-pill{border:1px solid color-mix(in srgb,currentColor 40%,transparent)}
 .sc-nav a.on{box-shadow:inset 0 0 0 1px rgba(201,190,242,.45)}
 .sc-btn.ghost{border-color:rgba(201,190,242,.4)}`;
+
+/* ---------- 14. "BẬC 1 ĐÃ DÙNG VÀO ĐÂU" CHẠY SỐ THEO THÁNG ---------- */
+function useTable(){ const p=DATA.portfolio.find(x=>x.id===S.pf)||DATA.portfolio[0], last=monLast(), m=Math.min(S.month,last), E=Math.min(8,last), mm=Math.min(m,E), f=mm/E;
+  let tp=0,tt=0,ta=0;
+  const rows=p.use.map(u=>{ const act=Math.round(u[2]*f), to=Math.round(u[1]*mm/8), d=u[1]?Math.round((u[2]/E*8-u[1])/u[1]*100):0, over=d>15&&act>0; tp+=u[1]; tt+=to; ta+=act;
+    const w=u[1]?Math.min(100,act/u[1]*100):0, mk=Math.min(100,mm/8*100);
+    const txt=m===0?'Chưa dùng':u[2]===0?'Chưa dùng':over?`Vượt ${d}%, cần giải thích`:Math.abs(d)<=3?'Đúng kế hoạch':d<0?`Thấp hơn ${-d}%`:`Cao hơn ${d}%`;
+    return `<tr class="${over?'hl':''}"><th scope="row">${u[0]}</th><td class="n">${u[1]}</td><td class="n">${to}</td><td class="n" style="font-weight:500">${act}</td><td><div class="sc-bar" style="min-width:90px"><i style="width:${w.toFixed(1)}%;background:${over?T.brand:T.sage};transition:width .35s ease"></i><span style="position:absolute;left:${mk.toFixed(1)}%;top:-4px;width:2px;height:14px;background:${T.ink2};transition:left .35s ease"></span></div></td><td class="${over?'sc-bad':'sc-muted'}">${txt}</td></tr>` }).join('');
+  return `<thead><tr><th scope="col" style="width:22%">Hạng mục</th><th scope="col" class="n" style="width:12%">Kế hoạch cả bậc</th><th scope="col" class="n" style="width:13%">Kế hoạch tới tháng ${mm}</th><th scope="col" class="n" style="width:13%">Đã dùng tới tháng ${mm}</th><th scope="col" style="width:18%">Tiến độ</th><th scope="col" style="width:22%">So với kế hoạch</th></tr></thead><tbody>${rows}
+   <tr><th scope="row" style="font-weight:500">Tổng</th><td class="n">${tp}</td><td class="n">${tt}</td><td class="n" style="font-weight:500">${ta}</td><td colspan="2" class="sc-muted">${m===0?'Bậc 1 vừa giải ngân':`Đã dùng ${Math.round(ta/tp*100)}% vốn bậc 1`}${m>E?` · số chốt ở tháng ${E}`:''}</td></tr></tbody>` }
+const gn4=V['giai-ngan'];
+V['giai-ngan'] = () => { let h=gn4(); const i=h.indexOf('Bậc 1 đã dùng vào đâu'); if(i<0) return h; const a=h.indexOf('<thead>',i), b=h.indexOf('</tbody>',i); if(a<0||b<0) return h;
+  const t0=h.lastIndexOf('<table',a), t1=h.indexOf('</table>',b); if(t0<0||t1<0) return h.slice(0,a)+useTable()+h.slice(b+8);
+  return h.slice(0,t0)+'<div style="overflow-x:auto">'+h.slice(t0,a).replace('<table class="sc-t"','<table class="sc-t" style="min-width:560px"')+useTable()+'</table></div>'+h.slice(t1+8) };
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
@@ -2322,7 +2336,9 @@ function gnExtra() {
   const P = UI.DATA.portfolio, p = P.find(x => x.id === S.pf) || P[0], c = firm(p.id) || { nm: p.nm, raise: 0 };
   const last = p.now != null ? p.now : 12, m = Math.min(S.month, last), v = p.rev[m], pct = Math.round(v / p.tg * 100), at8 = m >= 8, ok = at8 && v >= p.tg;
   const over = p.use.filter(u => u[1] && (u[2] - u[1]) / u[1] > 0.15), mths = Math.min(m, 8);
-  const warn = over.length ? over.map(u => `Chi phí ${u[0].toLowerCase()} vượt kế hoạch ${Math.round((u[2] - u[1]) / u[1] * 100)}% (${u[2]} so với ${u[1]} nghìn USD).`).join(' ') + ' Các hạng mục khác nằm trong kế hoạch.'
+  const E = Math.min(8, last), f = Math.min(m, E) / E;   // số dùng vốn chạy theo tháng, cùng công thức với bảng "Bậc 1 đã dùng vào đâu"
+  const warn = m === 0 ? 'Tháng 0: bậc 1 vừa giải ngân, chưa có báo cáo dùng vốn nào để đối chiếu.'
+    : over.length ? over.map(u => `Tới tháng ${Math.min(m, E)}, chi phí ${u[0].toLowerCase()} vượt kế hoạch ${Math.round((u[2] - u[1]) / u[1] * 100)}% (${Math.round(u[2] * f)} so với ${Math.round(u[1] * f)} nghìn USD).`).join(' ') + ' Các hạng mục khác nằm trong kế hoạch.'
     : 'Các hạng mục dùng vốn đều nằm trong kế hoạch, không mục nào vượt quá 15%.';
   const mil = at8 ? (ok ? [`Mốc doanh thu ${p.mul}: đạt ${pct}%`, 'ok'] : [`Mốc doanh thu ${p.mul}: đạt ${pct}%, không đạt`, 'bad']) : [`Mốc doanh thu ${p.mul}: chưa tới kỳ kiểm (đang ${pct}%)`, 'info'];
   const next = at8 ? (ok ? (p.id === 'sil' ? ['Bậc 2 đã mở thành đợt 2', 'ok'] : ['Bậc 2 chờ chuyên viên xác nhận', 'info']) : ['Bậc 2 khóa, tiền chưa rời tài khoản phong tỏa', 'bad']) : ['Bậc 2 chờ kết quả kiểm mốc', 'gray'];
