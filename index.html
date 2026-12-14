@@ -7,6 +7,8 @@
 <meta name="description" content="StepCap: sàn gọi vốn theo bậc cho doanh nghiệp tài chính nhỏ tại Trung tâm Tài chính quốc tế Việt Nam. Bản trình diễn E-Banker VI 2026, dữ liệu mô phỏng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="theme-color" content="#1D2030">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 22%27%3E%3Crect x=%271%27 y=%2714%27 width=%276%27 height=%277%27 rx=%272%27 fill=%27%238CCFC0%27/%3E%3Crect x=%2710%27 y=%278%27 width=%276%27 height=%2713%27 rx=%272%27 fill=%27%23B5A8E8%27/%3E%3Crect x=%2719%27 y=%271%27 width=%276%27 height=%2720%27 rx=%272%27 fill=%27%23E36B76%27/%3E%3C/svg%3E">
 <style>html,body{margin:0;background:#1D2030}</style>
 </head>
 <body>
@@ -1576,7 +1578,7 @@ function route(){ const h=(window.__scHash||location.hash||'').replace(/^#\/?/,'
   else if(key!=='dang-nhap'&&!(S.role==='vifc'&&['giai-ngan','la-chan','nha-dau-tu','bao-cao'].includes(key))) S.role='inv';
   return key }
 function render(){ if(!ROOT) return; const y=window.scrollY, k=route(), sig=k+'/'+(k==='giai-ngan'?'':S.args.join('/'))+(k==='dang-ky'?APP.step:''), fresh=sig!==UX.last; UX.last=sig;
-  ROOT.innerHTML=V[k]()+(k==='dang-nhap'?'':`<footer class="sc-faint" style="text-align:center;padding:0 24px 36px">StepCap · Đội Cơm Tấm Sườn Bì Chả Trứng · E-Banker VI 2026 · Dữ liệu mô phỏng</footer>`);
+  ROOT.innerHTML=V[k]()+(k==='dang-nhap'?'':`<footer class="sc-faint" style="text-align:center;padding:0 24px 36px">StepCap · Đội Cơm Tấm Sườn Bì Chả Trứng · E-Banker VI 2026 · Dữ liệu mô phỏng · Phím số 1–6 để chuyển mục</footer>`);
   ROOT.classList.toggle('sc-in',fresh); window.scrollTo(0,fresh?0:y); galaxyLogin(k) }
 function live3(){ const L=st3Live(), e=(id,t)=>{const x=gid(id); if(x) x.textContent=t}; e('sc-val',L.val); e('sc-tot',L.tot); e('sc-sum',L.sumTxt); e('sc-mul',L.mul);
   const t=gid('sc-tot'); if(t) t.style.color=L.over?T.brandInk:T.faint; const s=gid('sc-sum'); if(s) s.style.color=L.sumOk?T.sageInk:T.brandInk;
@@ -1588,6 +1590,7 @@ function decide(kind){ const note=(gid('sc-note')||{}).value||''; let a=rvApp();
   if(!APP.sub){ APP=a; PREV=null } const r=kind==='more'?D.requestMore(APP,note):D.reject(APP,note); if(!r.ok) UX.verr=r.loi; else toast(kind==='more'?'Đã gửi yêu cầu bổ sung cho doanh nghiệp.':'Đã từ chối hồ sơ.'); save(); render() }
 function bindX(){
   ROOT.addEventListener('click',e=>{ const b=e.target.closest('[data-x]'); if(!b||b.disabled) return; const a=b.dataset.x, k=b.dataset.k, v=b.dataset.v;
+    if(act4(a,k,v)) return;
     if(act3(a,k,v,e)) return;
     if(act2(a,k,v)) return;
     if(a==='all'){ S.all=!S.all; render(); return }
@@ -1623,10 +1626,12 @@ function bindX(){
     if(a==='explain'){ const t=gid('sc-exp-'+k), r=D.explain(APP,k,t?t.value:''); UX.xerr=r.ok?'':r.loi; if(r.ok){ save(); toast('Đã gửi giải thích. Nhãn đổi thành "Lệch, đã giải thích".') } render(); return }
   });
   ROOT.addEventListener('input',e=>{ const t=e.target;
+    if(inp3(t)) return;
     if(inp2(t)) return;
     if(t.dataset.ux){ UX[t.dataset.ux]=t.value; return }
     if(t.dataset.f){ setP(t.dataset.f, t.dataset.num?pnum(t.value):t.value); save(); if(t.dataset.f.indexOf('plan.')===0) live3() } });
   ROOT.addEventListener('change',e=>{ const t=e.target;
+    if(chg3(t)) return;
     if(chg2(t)) return;
     if(t.dataset.chk){ APP[t.dataset.chk]=t.checked; save(); t.closest('label').classList.toggle('on',t.checked); const b=gid('sc-sign'), can=APP.agree&&APP.consent; if(b){ b.disabled=!can; b.style.opacity=can?1:.45 } return }
     if(t.dataset.cmp!=null){ const a=(S.args||[]).slice(0,2); a[0]=a[0]||'aur'; a[1]=a[1]||'sen'; a[+t.dataset.cmp]=t.value; location.hash='#/so-sanh/'+a.join('/'); return }
@@ -1891,7 +1896,7 @@ function kpiRow(){ const open=C.filter(isOpen), sum=open.reduce((s,c)=>s+c.raise
   const dots=`<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,14px);gap:5px;flex:none">${C.slice(0,12).map(c=>`<i style="width:14px;height:14px;border-radius:5px;background:${c.col}"></i>`).join('')}</div>`;
   const bars=`<div aria-hidden="true" style="display:flex;gap:4px;align-items:flex-end;height:52px;flex:none">${open.slice(0,9).map(c=>`<i style="width:7px;border-radius:4px;background:${T.lav};height:${Math.max(8,(c.sub||0)*.52)}px"></i>`).join('')}</div>`;
   const coins=`<svg width="56" height="52" viewBox="0 0 56 52" aria-hidden="true" style="flex:none">${[0,1,2,3].map(i=>`<ellipse cx="28" cy="${42-i*10}" rx="22" ry="7" fill="${T.amber}" fill-opacity="${(.3+i*.2).toFixed(1)}" stroke="${T.amber}" stroke-opacity=".7"/>`).join('')}</svg>`;
-  return `<section class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${K(C.length,'Doanh nghiệp trên sàn',new Set(C.map(c=>c.cat)).size+' lĩnh vực',dots)}${K(open.length,'Đợt đang mở','Bình quân đã đăng ký '+avg+'%',bars)}${K(fmt(sum/1000)+' nghìn','USD đang gọi','Từ '+open.length+' đợt đang mở',coins)}${K(ok+' / '+C.length,'Hồ sơ khớp 3 nguồn','Sao kê, hóa đơn, báo cáo',donut(ok/C.length*100,T.sage,60))}</section>` }
+  return `<section class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${K(C.length,'Doanh nghiệp trên sàn',new Set(C.map(c=>c.cat)).size+' lĩnh vực',dots)}${K(open.length,'Đợt đang mở','Bình quân đã đăng ký '+avg+'%',bars)}${K(String(Math.round(sum/1e5)/10).replace('.',',')+' triệu USD','Đang gọi vốn','Từ '+open.length+' đợt đang mở',coins)}${K(ok+' / '+C.length,'Hồ sơ khớp 3 nguồn','Sao kê, hóa đơn, báo cáo',donut(ok/C.length*100,T.sage,60))}</section>` }
 function pickPanel(c){ const t=tsc(c), p=purOf(c), tot=p.a.reduce((s,x)=>s+x[1],0);
   return `<div class="sc-card sc-pk" style="box-shadow:inset 0 0 0 1px ${T.lav};display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div class="sc-firm"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span style="font-size:17px;font-weight:500">${c.nm}<br><span class="sc-muted" style="font-size:13px;font-weight:300">${c.cat}</span></span></div><button class="sc-btn text sm" data-x="pick" data-v="${c.id}" aria-label="Đóng xem nhanh" style="padding:4px 8px">Đóng</button></div>
    ${spark(SER[c.id]||series(c.rev,c.g),T.sage,60)}
@@ -1970,7 +1975,7 @@ function gnExtra(){ const P=DATA.portfolio, p=P.find(x=>x.id===S.pf)||P[0], last
      ${[0,4,8,12].map(i=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" ${F} font-size="11" fill="${T.muted}">T${i}</text>`).join('')}</svg>
     <p class="sc-muted" style="font-size:13px">Tỷ đồng mỗi tháng, theo sao kê. Đường mờ là các tháng sau mốc thời gian đang xem.</p></div>
    <div style="flex:1 1 480px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Tiền đang nằm ở đâu</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">${box('Bậc 1 · đã giải ngân',usd(b1),'Doanh nghiệp đã dùng '+usd(used),T.sageInk)}${arrow}${box('Tài khoản phong tỏa',b2?usd(b2):'Bậc 2',st2[0],st2[1],1)}${arrow}${box('Doanh nghiệp nhận bậc 2',st2[1]===T.sageInk?(b2?usd(b2):'Đã nhận'):'0 USD','Chỉ khi chuyên viên xác nhận đạt mốc')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">${box('Bậc 1 đã giải ngân',usd(b1),'Doanh nghiệp đã dùng '+usd(used),T.sageInk)}${arrow}${box('Tài khoản phong tỏa',b2?usd(b2):'Bậc 2',st2[0],st2[1],1)}${arrow}${box('Doanh nghiệp nhận',st2[1]===T.sageInk?(b2?usd(b2):'Đã nhận'):'0 USD','Chỉ khi chuyên viên xác nhận đạt mốc')}</div>
     <p class="sc-muted" style="font-size:13px;line-height:1.6">Ngân hàng thành viên VIFC giữ hộ tiền bậc 2. Không bên nào tự rút được, kể cả StepCap.</p></div></section>` }
 const gn2=V['giai-ngan'];
 V['giai-ngan'] = () => { const h=gn2(), mk='<section class="sc-row"><div class="sc-grow" style="flex-basis:560px">', i=h.indexOf(mk); return i<0?h:h.slice(0,i)+gnExtra()+h.slice(i) };
@@ -2029,6 +2034,66 @@ function mount(el){
     const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap'; document.head.appendChild(l);
     const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3; document.head.appendChild(s) }
   ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); render(); return ROOT }
+
+/* ---------- 12. RÀ SOÁT: SỬA LỖI, GỌN BỘ LỌC, ĐẶT CỌC CHO MỌI ĐỢT ĐANG MỞ, TIÊU ĐỀ TRANG ---------- */
+S.dep2=20000;
+/* Nền Galaxy: vẽ lại khi đổi cỡ cửa sổ (kể cả khi máy bật "giảm chuyển động") */
+function galaxyLogin(k){ if(GXSTOP){ try{GXSTOP()}catch(e){} GXSTOP=null }
+  ROOT.querySelectorAll('canvas.sc-gx').forEach(c=>c.remove()); if(k!=='dang-nhap') return;
+  const sec=ROOT.querySelector('.sc-login > section'); if(!sec) return; const cv=document.createElement('canvas'); cv.className='sc-gx'; cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.9'; sec.insertBefore(cv,sec.firstChild);
+  try{ GXSTOP=D.galaxyBackground(cv) }catch(e){ cv.remove() } }
+let GXT=0;
+function onResize(){ clearTimeout(GXT); GXT=setTimeout(()=>{ if(ROOT&&ROOT.querySelector('.sc-login')) galaxyLogin('dang-nhap') },180) }
+
+/* Bộ lọc gọn một hàng */
+function filterBar(){ const cats=[...new Set(C.map(c=>c.cat))], sts=[...new Set(C.map(c=>c.stc))], any=S.fcat||S.fst||S.sort||S.q;
+  const sel=(k,lab,opts)=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:${T.muted}">${lab}<select class="sc-input sc-sel" data-flt="${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${S[k]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`;
+  return `<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:18px">
+   <div role="group" aria-label="Kiểu xem" class="sc-seg"><button type="button" data-x="view" data-v="bang" aria-pressed="${S.view==='bang'}" class="${S.view==='bang'?'on':''}">Bảng</button><button type="button" data-x="view" data-v="the" aria-pressed="${S.view==='the'}" class="${S.view==='the'?'on':''}">Thẻ có biểu đồ</button></div>
+   ${sel('fcat','Lĩnh vực',[['','Tất cả'],...cats.map(x=>[x,x])])}${sel('fst','Trạng thái',[['','Tất cả'],...sts.map(x=>[x,x])])}${sel('sort','Xếp theo',[['','Nổi bật'],['g','Tăng trưởng'],['rev','Doanh thu'],['run','Đủ chi'],['tin','Điểm tin cậy']])}
+   ${any?`<button class="sc-btn text sm" data-x="fclear" style="padding:6px 8px">Bỏ lọc</button>`:''}</div>` }
+
+/* Đặt cọc cho mọi đợt đang mở (Aurora Pay giữ ô đặt cọc riêng ở tab Tổng quan) */
+function dep2Calc(c){ const left=Math.round(c.raise*(100-(c.sub||0))/100), v=+S.dep2||0, bad=v<1000||v>left; return {left,v,bad,coc:v*.1,rest:v*.9,part:(v/c.raise*100).toFixed(1).replace('.',',')} }
+function depBox(c){ const k=dep2Calc(c);
+  return `<section class="sc-panel" style="padding:32px 36px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+   <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Đặt cọc vào đợt này</h2><p class="sc-muted" style="font-size:14px;line-height:1.6">Nộp trước 10% vào tài khoản phong tỏa. Đợt dưới 80% khi hết hạn thì hủy và hoàn tiền trong 7 ngày làm việc.</p><div><button class="sc-btn" data-x="dep2" data-v="${c.id}" id="sc-dep2btn">Đặt cọc ${fmt(k.coc)} USD</button></div></div>
+   <label class="sc-field" style="flex:1 1 240px">Số tiền muốn mua (USD)<input id="sc-dep2" data-firm="${c.id}" class="sc-input ${k.bad?'err':''}" inputmode="numeric" value="${fmt(k.v)}" aria-invalid="${k.bad}"><span id="sc-dep2hint" class="sc-faint" style="color:${k.bad?T.brandInk:T.faint}">${k.bad?`Nhập từ 1.000 đến ${fmt(k.left)} USD.`:`Còn ${fmt(k.left)} USD chưa có người mua. Tối thiểu 1.000 USD.`}</span></label>
+   <dl style="flex:1 1 260px;margin:0;display:flex;flex-direction:column;gap:12px;font-size:14px">${[['Cọc 10% nộp ngay','sc-d1',fmt(k.coc)+' USD'],['Phần còn lại khi chốt','sc-d2',fmt(k.rest)+' USD'],['Tỷ lệ trong đợt','sc-d3',k.part+'%']].map(x=>`<div style="display:flex;justify-content:space-between;gap:12px"><dt class="sc-muted">${x[0]}</dt><dd id="${x[1]}" style="margin:0;font-weight:500">${x[2]}</dd></div>`).join('')}</dl></section>` }
+const hs3=V['ho-so'];
+V['ho-so'] = () => { const id=(S.args||[])[0]||'aur', c=firm(id)||firm('aur'); let h=hs3().replace('<a class="sc-btn ghost" href="#/truy-vet">Truy vết và định giá</a>','');
+  if(S.ptab==='dot'){ const mk='<section><h2 class="sc-h2" style="margin-bottom:14px">Nhà đầu tư đã đăng ký mua</h2>', i=h.indexOf(mk);
+    if(i>=0) h=h.slice(0,i)+(c.id==='aur'?`<section class="sc-card" style="padding:24px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between"><p style="font-size:15px">Còn 133.000 USD chưa có người mua trong đợt 1.</p><button class="sc-btn" data-x="ptabdep">Tới ô đặt cọc</button></section>`:isOpen(c)?depBox(c):'')+h.slice(i) }
+  return h };
+
+/* Tiêu đề trang theo mục đang xem */
+const TITLES={'dang-nhap':'Đăng nhập','kham-pha':'Khám phá','ho-so':'Hồ sơ','so-sanh':'So sánh','danh-muc':'Danh mục của tôi','tro-ly':'Trợ lý AI','giai-ngan':'Giải ngân','la-chan':'Lá chắn','nha-dau-tu':'Nhà đầu tư','bao-cao':'Báo cáo minh bạch','thien-ha':'Bản đồ thiên hà','truy-vet':'Truy vết và định giá','ve-stepcap':'Về StepCap','dang-ky':'Đăng ký gọi vốn','trang-thai':'Trạng thái hồ sơ','duyet':'Hồ sơ chờ duyệt','bang-dieu-khien':'Bảng điều khiển','cap-nhat':'Cập nhật dữ liệu năm','quyen-du-lieu':'Quyền dữ liệu','tinh-huong':'Khi có trục trặc'};
+function setTitle(){ const k=((window.__scHash||location.hash||'').replace(/^#\/?/,'').split('/'))[0], a=(S.args||[])[0], c=k==='ho-so'?firm(a||'aur'):null; document.title=(c?c.nm:TITLES[k]||'Đăng nhập')+' · StepCap – Bậc thang vốn VIFC' }
+
+function act4(a,k,v){
+  if(a==='dep2'){ const c=firm(v); if(!c) return true; const d=dep2Calc(c); if(d.bad){ toast(`Nhập từ 1.000 đến ${fmt(d.left)} USD.`); return true } toast(`Đã đặt cọc ${fmt(d.coc)} USD vào tài khoản phong tỏa cho ${c.nm} (mô phỏng)`); return true }
+  if(a==='ptabdep'){ S.ptab='tq'; render(); setTimeout(()=>{ const s=gid('sc-datcoc'); if(s) s.scrollIntoView({behavior:'smooth',block:'center'}) },60); return true }
+  return false }
+function inp3(t){ if(t.id!=='sc-dep2') return false; S.dep2=+String(t.value).replace(/\D/g,'')||0; const c=firm(t.dataset.firm); if(!c) return true; const k=dep2Calc(c), e=(id,x)=>{const n=gid(id); if(n) n.textContent=x};
+  e('sc-d1',fmt(k.coc)+' USD'); e('sc-d2',fmt(k.rest)+' USD'); e('sc-d3',k.part+'%'); e('sc-dep2btn','Đặt cọc '+fmt(k.coc)+' USD'); t.classList.toggle('err',k.bad); t.setAttribute('aria-invalid',k.bad);
+  const h=gid('sc-dep2hint'); if(h){ h.style.color=k.bad?T.brandInk:T.faint; h.textContent=k.bad?`Nhập từ 1.000 đến ${fmt(k.left)} USD.`:`Còn ${fmt(k.left)} USD chưa có người mua. Tối thiểu 1.000 USD.` } return true }
+function chg3(t){ if(t.dataset.flt){ S[t.dataset.flt]=t.value; render(); return true } if(t.id==='sc-dep2'){ render(); return true } return false }
+const CSS4=`
+.sc-root select.sc-sel{width:auto;font-size:14px;padding:8px 34px 8px 14px;border-radius:999px;background:${T.surface} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23A7A6BF' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 13px center;cursor:pointer}
+.sc-seg{display:inline-flex;background:${T.surface};border-radius:999px;padding:4px;gap:2px}
+.sc-seg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;font-size:13.5px;color:${T.muted}}
+.sc-seg button.on{background:${T.raised};color:${T.ink}}
+.sc-seg button:focus-visible{outline:2px solid ${T.lav};outline-offset:2px}
+.sc-btn{transition:filter .15s ease,transform .15s ease}.sc-btn:hover{filter:brightness(1.08)}.sc-btn:active{transform:translateY(1px)}
+.sc-tab{transition:border-color .15s ease,background .15s ease}.sc-tab:hover{border-color:${T.line}}
+.sc-nav a{transition:color .15s ease,background .15s ease}.sc-nav a:hover,.sc-nav button:hover{color:${T.ink}}
+.sc-root{scroll-behavior:smooth}`;
+function mount(el){
+  if(!document.getElementById('sc-style')){
+    const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap'; document.head.appendChild(l);
+    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4; document.head.appendChild(s) }
+  ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); addEventListener('resize',onResize); addEventListener('hashchange',setTitle); render(); setTitle(); return ROOT }
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
