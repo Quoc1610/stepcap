@@ -2094,7 +2094,7 @@ const CSS4=`
 function mount(el){
   if(!document.getElementById('sc-style')){
     const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap'; document.head.appendChild(l);
-    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4+CSS5+CSS6+CSS7+CSS8+CSS9; document.head.appendChild(s) }
+    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4+CSS5+CSS6+CSS7+CSS8+CSS9+CSS10; document.head.appendChild(s) }
   ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); document.addEventListener('keydown',monKeys); addEventListener('resize',onResize); addEventListener('hashchange',setTitle); render(); setTitle(); return ROOT }
 /* Aurora Pay: diễn biến đợt gọi vốn (trước đây để trống) */
 { const a=C.find(c=>c.id==='aur'); if(a&&!a.tr) a.tr=[['Tháng 0','Lên sàn, khớp 3 nguồn','ok'],['Đang mở','Đợt 1: 62% đã đăng ký, còn 18 ngày','info'],['Sau 6 tháng','Kiểm mốc: doanh thu tháng ×2','gray']] }
@@ -2241,12 +2241,12 @@ const CSS7=`
 function coverLeft(){ const st=(x,y,w,h,c,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-opacity="${o}"/>`;
   const lb=(x,y,n,t,s,c)=>`<text x="${x}" y="${y}" fill="${c}" fill-opacity=".75" ${F} font-size="15" font-weight="500" letter-spacing="2">BẬC ${n}</text><text x="${x}" y="${y+36}" fill="#fff" ${F} font-size="28" font-weight="500">${t}</text><text x="${x}" y="${y+62}" fill="${c}" ${F} font-size="16">${s}</text>`;
   return `<a class="sc-logo" href="#/dang-nhap" style="font-size:22px">${LOGO}StepCap</a>
-   <p class="sc-team"><span>Đội</span> Cơm Tấm Sườn Bì Chả Trứng</p>
+   <p class="sc-team">Đội Cơm Tấm Sườn Bì Chả Trứng</p>
    <div class="sc-cover" style="margin-top:64px;max-width:640px;position:relative;z-index:1">
-    <h1 class="sc-cover-h1">Vốn đi lên<br>theo <em>từng bậc.</em></h1>
+    <h1 class="sc-cover-h1">Vốn đi lên theo <em>từng bậc.</em></h1>
     <p class="sc-cover-lead">Số liệu kiểm chứng từ gốc.<br>Vốn chỉ giải ngân khi <strong>đạt mốc</strong>.</p>
     <p class="sc-cover-sub">Sàn gọi vốn cho doanh nghiệp tài chính nhỏ tại Trung tâm Tài chính quốc tế Việt Nam</p></div>
-   <svg viewBox="0 0 760 420" style="position:absolute;left:0;bottom:0;width:100%;max-width:105vh" aria-hidden="true">
+   <svg class="sc-stairs" viewBox="0 0 760 420" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
     ${st(-20,290,300,150,T.sage,.4)}${st(230,195,300,245,T.lav,.4)}${st(480,95,320,345,T.brand,.45)}
     ${lb(36,328,1,'Kiểm số liệu','Đối chiếu 3 nguồn',T.sageInk)}${lb(266,233,2,'Đạt mốc','Đo bằng dữ liệu gốc','#D3CAF7')}${lb(516,133,3,'Lên bậc','Giải ngân bậc kế tiếp','#F3C9CE')}
     <circle cx="640" cy="48" r="3" fill="${T.amber}"/><circle cx="700" cy="26" r="1.8" fill="#fff" fill-opacity=".55"/><circle cx="590" cy="22" r="1.4" fill="#fff" fill-opacity=".45"/></svg>` }
@@ -2270,6 +2270,22 @@ const CSS9=`
 .sc-cover-lead{font-size:clamp(20px,1.75vw,34px);margin-top:clamp(20px,3vh,36px)!important}
 .sc-cover-sub{font-size:clamp(14px,1.05vw,19px);max-width:34em}
 @media (max-width:760px){.sc-root h1.sc-cover-h1{white-space:normal}.sc-team{font-size:24px}}`;
+/* Trang bìa, bản gọn: tiêu đề một hàng trải đều, tên đội thẳng, bậc thang tự co theo chỗ còn trống */
+const CSS10=`
+.sc-login>section:first-child{container-type:inline-size}
+.sc-team{align-self:flex-start;transform:none;filter:none;margin:16px 0 0!important;padding:7px 16px;border:1px solid rgba(232,194,122,.5);border-radius:999px;background:rgba(232,194,122,.08);-webkit-background-clip:border-box;background-clip:border-box;font-family:${T.font};font-weight:500;font-size:clamp(12px,.95vw,17px);line-height:1.3;letter-spacing:.2em;text-transform:uppercase;color:${T.amberInk}}
+.sc-cover{max-width:none!important;margin-top:clamp(32px,7vh,96px)!important}
+.sc-root h1.sc-cover-h1{font-family:${T.font};font-weight:500;font-size:calc((100cqw - 128px)/13);line-height:1.15;letter-spacing:-.01em;white-space:nowrap;text-align:justify;text-align-last:justify;color:#fff;-webkit-text-stroke:0;text-shadow:0 4px 28px rgba(124,92,246,.5)}
+.sc-cover-h1 em{font-style:normal;padding-right:0;filter:none;background:linear-gradient(90deg,${T.lavInk},#F7A8C8 60%,${T.amber});-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc-cover-lead{font-size:clamp(19px,1.6vw,30px);margin-top:clamp(18px,3vh,32px)!important}
+.sc-cover-sub{font-size:clamp(14px,1vw,18px);max-width:none}
+.sc-stairs{display:block;flex:1 1 0;min-height:150px;width:calc(100% + 128px);margin:clamp(20px,4vh,48px) -64px -56px;position:relative}
+@media (max-width:760px){
+ .sc-login>section:first-child{padding:28px 24px 0!important}
+ .sc-root h1.sc-cover-h1{font-size:38px!important;white-space:normal;text-align:left;text-align-last:left}
+ .sc-team{font-size:11px;letter-spacing:.14em}
+ .sc-stairs{flex:none;height:170px;min-height:0;width:calc(100% + 48px);margin:24px -24px 0;opacity:.85}
+}`;
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
