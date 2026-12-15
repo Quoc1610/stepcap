@@ -3142,6 +3142,8 @@ const CSS = `
 .sc-art+*{position:relative}
 @media (min-width:1180px){.sc-top{flex-wrap:nowrap;gap:18px}.sc-nav{flex-wrap:nowrap;white-space:nowrap}.sc-search{min-width:0;flex:0 1 210px}.sc-who{white-space:nowrap}}
 @media (max-width:1100px){.sc-art{display:none}}
+@keyframes scEnter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes scFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.sc-btn:hover{transform:none}}`;
 if (!document.getElementById('sc-look')) { const s = document.createElement('style'); s.id = 'sc-look'; s.textContent = CSS; document.head.appendChild(s) }
 
@@ -3192,7 +3194,20 @@ const ART = {
 const MAP = { 'giai-ngan': 'giai-ngan', 'tro-ly': 'tro-ly', 've-stepcap': 've-stepcap', 'bang-dieu-khien': 'sme', 'cap-nhat': 'sme', 'quyen-du-lieu': 'sme', 'trang-thai': 'sme', duyet: 'duyet' };
 const route = () => (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0] || 'dang-nhap';
 
+/* ---------- vào trang: các khối hiện dần từ trên xuống, chỉ khi đổi trang ---------- */
+let lastKey = null;
+function enter() {
+  const key = window.__scHash || location.hash || '#/dang-nhap'; if (key === lastKey) return; lastKey = key;
+  const main = ROOT.querySelector('main'), kids = main ? [...main.children] : [...ROOT.children].filter(e => e.tagName !== 'HEADER' && e.tagName !== 'FOOTER');
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  kids.forEach((el, i) => { if (el.classList.contains('sc-art')) return;
+    el.style.animation = `${calm ? 'scFade' : 'scEnter'} .9s cubic-bezier(.2,.7,.2,1) both`;
+    /* khi máy bật "giảm chuyển động", kiểu cũ ép độ trễ về 0 nên mọi khối hiện cùng lúc: đặt lại độ trễ ở mức ưu tiên cao, và chỉ làm mờ dần, không trượt */
+    el.style.setProperty('animation-delay', (Math.min(i, 9) * 0.18).toFixed(2) + 's', 'important');
+    el.addEventListener('animationend', e => { if (e.target === el) { el.style.animation = ''; el.style.removeProperty('animation-delay') } }) });
+}
 function decorate() {
+  enter();
   const main = ROOT.querySelector('main'); if (!main || main.querySelector('.sc-art')) return;
   const a = ART[MAP[route()]]; if (!a) return;
   const h = main.querySelector('h1'); if (!h) return;
