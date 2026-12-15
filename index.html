@@ -1605,7 +1605,7 @@ function live3(){ const L=st3Live(), e=(id,t)=>{const x=gid(id); if(x) x.textCon
   D.PURPOSE.forEach(x=>{const b=ROOT.querySelector(`[data-bar="${x[0]}"]`); if(b) b.style.width=Math.min(100,+APP.plan.alloc[x[0]]||0)+'%'}) }
 function decide(kind){ const note=(gid('sc-note')||{}).value||''; let a=rvApp(); UX.verr='';
   if(kind==='approve'){ const fail=D.reviewChecklist(a).filter(x=>!x[0]); if(fail.length&&note.trim().length<5){ UX.verr='Còn mục chưa đạt: ghi lý do duyệt vào ô ghi chú.'; render(); return }
-    if(!APP.sub){ APP=a; PREV=null } const r=D.approve(APP,note); if(!r.ok){ UX.verr=r.loi; render(); return } save(); addCel(); toast('Đã duyệt. Hồ sơ công bố hồ sơ với nhãn "Mới công bố".'); render(); return }
+    if(!APP.sub){ APP=a; PREV=null } const r=D.approve(APP,note); if(!r.ok){ UX.verr=r.loi; render(); return } save(); addCel(); toast('Đã duyệt. Hồ sơ được công bố với nhãn "Mới công bố".'); render(); return }
   if(note.trim().length<5){ UX.verr=kind==='more'?'Ghi nội dung cần bổ sung vào ô ghi chú.':'Ghi lý do từ chối vào ô ghi chú.'; render(); return }
   if(!APP.sub){ APP=a; PREV=null } const r=kind==='more'?D.requestMore(APP,note):D.reject(APP,note); if(!r.ok) UX.verr=r.loi; else toast(kind==='more'?'Đã gửi yêu cầu bổ sung cho doanh nghiệp.':'Đã từ chối hồ sơ.'); save(); render() }
 function bindX(){
@@ -3673,8 +3673,8 @@ const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById
 const STEPS = [
   ['inv', null, '#/dang-nhap', 'Mở đầu', 'Vốn FDI vào doanh nghiệp tài chính nhỏ và vừa: số liệu khó tin, tiền giải ngân một lần. StepCap kiểm số liệu từ gốc và giải ngân theo mốc.', 30],
   ['inv', null, '#/ve-stepcap', 'Đáp ứng đề bài', 'Sáu yêu cầu của đề và màn hình chứng minh cho từng yêu cầu.', 35, 'StepCap đáp ứng đề bài'],
-  ['sme', 'new', '#/dang-ky', 'Doanh nghiệp đăng ký', 'Bấm "Điền nhanh hồ sơ mẫu", đi qua 6 bước: không chấm điểm, mọi câu khai được đối chiếu với sao kê và hóa đơn.', 60],
-  ['vifc', null, '#/duyet', 'Chuyên viên thẩm định', 'Bảng câu khai và dữ liệu gốc, mười mục kiểm tra, rồi "Duyệt và công bố".', 45],
+  ['sme', 'new', '#/dang-ky', 'Doanh nghiệp đăng ký', 'Bấm "Điền nhanh hồ sơ mẫu", đi qua 6 bước và nộp. Ở Trạng thái hồ sơ, bấm "Gửi giải trình" cho điểm chênh lệch 9% và 14%.', 60],
+  ['vifc', null, '#/duyet', 'Chuyên viên thẩm định', 'Bảng câu khai và dữ liệu gốc, mười mục kiểm tra, rồi "Duyệt và công bố". Nếu còn mục chưa đạt, phải ghi lý do mới duyệt được.', 45],
   ['inv', null, '#/kham-pha', 'Nhà đầu tư nước ngoài tìm cơ hội', 'Quỹ A từ Singapore thấy hồ sơ mới công bố, lọc và so sánh theo dữ liệu đã kiểm chứng.', 35],
   ['inv', null, '#/ho-so/aur', 'Hồ sơ Aurora Pay', 'Ba nguồn dữ liệu, bậc thang vốn, mục đích sử dụng vốn, đặt cọc 10% vào tài khoản phong tỏa.', 50],
   ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Dùng phím ← → để tua tháng: đạt mốc thì mở bậc 2, không đạt thì vốn bậc 2 không rời tài khoản phong tỏa.', 55],
