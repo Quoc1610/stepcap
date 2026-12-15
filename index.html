@@ -3074,7 +3074,7 @@ function go(role, h, tab, sel) {
   LK.open = false;
   const cur = '__scHash' in window ? window.__scHash : location.hash;
   if ('__scHash' in window) { window.__scHash = h; UI.render() } else if (cur === h) UI.render(); else location.hash = h;
-  setTimeout(() => { if (tab) VU.redrawAll(); header(); const el = sel && ROOT.querySelector(sel); if (el) { el.style.scrollMarginTop = '96px'; el.scrollIntoView({ block: 'start' }) } else if (!sel && cur !== h) window.scrollTo(0, 0) }, 80);
+  setTimeout(() => { if (tab) VU.redrawAll(); header(); const el = sel && ROOT.querySelector(sel); if (el) { el.style.scrollMarginTop = '96px'; el.scrollIntoView({ block: 'start', behavior: 'smooth' }) } else if (!sel && cur !== h) window.scrollTo(0, 0) }, 80);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-lk]');
@@ -3228,6 +3228,226 @@ function decorate() {
 new MutationObserver(decorate).observe(ROOT, { childList: true }); decorate();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const x = ROOT.querySelector('.sc-art'); if (x) { x.remove(); decorate() } });
 window.StepCapLook = { decorate };
+})();
+</script>
+<script>
+/* =========================================================================
+   StepCap – LỚP ĐIỀU HƯỚNG
+   1. Tìm nhanh (Ctrl K hoặc phím /): trang, doanh nghiệp, việc cần xử lý, câu hỏi cho trợ lý, đổi vai.
+   2. Tên doanh nghiệp ở mọi bảng và đoạn văn trở thành liên kết tới hồ sơ.
+   3. Khối "Đi tiếp" cuối mỗi trang: ba lối sang màn hình liên quan, kèm số liệu hiện tại.
+   4. Thanh tiến độ cuộn, nút lên đầu trang, chân trang có liên kết.
+   Không đổi dữ liệu. Dùng lại thao tác sẵn có: data-lk="go" (đổi vai và đi tới), data-x="askq" (hỏi trợ lý).
+   ========================================================================= */
+(() => {
+if (typeof document === 'undefined' || typeof StepCapUI === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, DATA = UI.DATA, L = typeof StepCapVon !== 'undefined' ? StepCapVon : null;
+const ROOT = document.getElementById('stepcap') || document.querySelector('.sc-root'); if (!ROOT) return;
+const FIRMS = typeof C !== 'undefined' ? C : [];
+const fmt = n => Math.round(n).toLocaleString('vi-VN'), usd = n => fmt(n) + ' USD', pc = v => v == null ? '—' : Math.round(v * 100) + '%';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plain = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const route = () => { const a = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/'); return { k: a[0] || 'dang-nhap', args: a.slice(1) } };
+const me = () => S.role === 'vifc' ? 'vifc' : S.role === 'sme' ? (S.sme === 'old' ? 'aur' : 'new') : 'inv';
+const firm = id => FIRMS.find(x => x.id === id), pf = id => DATA.portfolio.find(x => x.id === id);
+const held = () => (typeof AML !== 'undefined' ? AML : []).filter(x => x.status === 'held').length;
+
+/* ---------- biểu tượng (SVG tự vẽ, nét 1.8) ---------- */
+const IC = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>', page: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  firm: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>', task: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>',
+  ask: '<path d="M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9z"/>', role: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+  stairs: '<path d="M3 20h5v-5h5v-5h5V5h3"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', pie: '<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 5"/>',
+  compare: '<path d="M7 4v16M17 4v16M3 9l4-5 4 5M13 15l4 5 4-5"/>', compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  key: '<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  doc: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 13l2 2 4-5"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7.5v.5"/>',
+};
+const ic = (n, s = 18, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || IC.page}</svg>`;
+
+const CSS = `
+.sc-fl{color:inherit!important;border-bottom:1px dotted rgba(201,190,242,.65);transition:color .15s,border-color .15s}
+.sc-fl:hover{color:${T.lavInk}!important;border-bottom-color:${T.lavInk}}
+.sc-next{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sc-next-c{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 90px),${T.surface};border:1px solid rgba(236,234,244,.08);border-radius:20px;padding:18px;color:${T.ink};cursor:pointer;font:inherit;transition:transform .18s,border-color .18s,box-shadow .18s}
+.sc-next-c:hover{transform:translateY(-3px);border-color:rgba(181,168,232,.55);box-shadow:0 16px 36px rgba(8,10,24,.4)}
+.sc-next-c .i{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center}
+.sc-next-c b{display:block;font-family:Lexend,sans-serif;font-weight:500;font-size:15px;margin-bottom:3px}
+.sc-next-c small{display:block;color:#B0AFC8;font-size:13px;line-height:1.5}
+.sc-next-c .go{margin-left:auto;align-self:center;color:${T.muted};transition:transform .18s,color .18s}.sc-next-c:hover .go{transform:translateX(4px);color:${T.lavInk}}
+.sc-pal-bg{position:fixed;inset:0;z-index:200;background:rgba(10,12,24,.62);backdrop-filter:blur(6px);display:grid;place-items:start center;padding-top:12vh;animation:scFade .18s ease both}
+.sc-pal{width:min(660px,calc(100vw - 32px));background:${T.raised};border:1px solid ${T.line};border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.6);overflow:hidden;font-family:'Be Vietnam Pro',Lexend,system-ui,sans-serif;color:${T.ink}}
+.sc-pal-in{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid ${T.hair};color:${T.muted}}
+.sc-pal-in input{flex:1;background:transparent;border:0;outline:0;color:${T.ink};font:inherit;font-size:17px}
+.sc-pal-in kbd,.sc-kbd{font:500 11.5px Lexend,sans-serif;padding:3px 7px;border-radius:7px;border:1px solid ${T.line};color:${T.muted};background:rgba(236,234,244,.04)}
+.sc-pal-list{max-height:min(52vh,440px);overflow:auto;padding:8px}
+.sc-pal-g{padding:10px 12px 4px;font:500 11.5px Lexend,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${T.faint}}
+.sc-pal-i{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:10px 12px;color:${T.ink};font:inherit;font-size:14.5px;cursor:pointer}
+.sc-pal-i small{color:${T.muted};font-size:12.5px;margin-left:auto;white-space:nowrap;padding-left:12px}
+.sc-pal-i .i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(236,234,244,.06);color:${T.lavInk}}
+.sc-pal-i.on{background:rgba(181,168,232,.16)}.sc-pal-i.on .i{background:rgba(181,168,232,.28)}
+.sc-pal-f{display:flex;gap:16px;padding:10px 20px;border-top:1px solid ${T.hair};color:${T.faint};font-size:12.5px}
+.sc-prog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,${T.sage},${T.lav},${T.brand});z-index:120;pointer-events:none}
+.sc-totop{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;border:1px solid ${T.line};background:${T.raised};color:${T.ink};display:grid;place-items:center;cursor:pointer;z-index:90;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s,border-color .2s;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.sc-totop.on{opacity:1;transform:none;pointer-events:auto}.sc-totop:hover{border-color:${T.lav}}
+.sc-foot{max-width:1240px;margin:0 auto;padding:28px 56px 40px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-start;border-top:1px solid ${T.hair};color:#9998B4;font-size:13px;line-height:1.7;text-align:left}
+.sc-foot a{color:${T.ink2}}.sc-foot a:hover{color:${T.lavInk}}
+[data-hv] [role=tabpanel]{animation:scFade .35s ease both}
+@keyframes scGrow{from{transform:scaleX(0)}to{transform:none}}
+.sc-in .sc-bar>i{transform-origin:0 50%;animation:scGrow 1.3s cubic-bezier(.2,.7,.2,1) .7s both}
+[data-hv] .sc-bar>i{animation:none}
+.sc-card{transition:transform .2s,border-color .2s,box-shadow .2s}
+a.sc-card:hover,.sc-tab:hover{transform:translateY(-2px);border-color:rgba(181,168,232,.45)}
+.sc-tab{transition:transform .2s,border-color .2s,background .2s}
+html{scrollbar-color:rgba(181,168,232,.35) transparent;scrollbar-width:thin}
+.sc-pal-list{scrollbar-width:thin;scrollbar-color:rgba(181,168,232,.35) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(181,168,232,.28);border-radius:9px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:rgba(181,168,232,.5);background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion:reduce){.sc-next-c:hover,a.sc-card:hover,.sc-tab:hover{transform:none}}
+@media (min-width:1180px) and (max-width:1560px){.sc-top{gap:14px}}`;
+if (!document.getElementById('sc-flow-style')) { const s = document.createElement('style'); s.id = 'sc-flow-style'; s.textContent = CSS; document.head.appendChild(s) }
+
+/* ---------- 1. tên doanh nghiệp thành liên kết ---------- */
+const NAMES = FIRMS.map(f => f.nm).sort((a, b) => b.length - a.length);
+const NAME_RE = NAMES.length ? new RegExp('(' + NAMES.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')') : null;
+const SKIP = 'a,button,h1,h2,h3,select,option,input,textarea,label,svg,figure,[role=tab],[data-x],[data-lk],[data-pf],.sc-firm,.sc-tab,.sc-next,.sc-art,.sc-role';
+function linkNames() {
+  const main = ROOT.querySelector('main'); if (!main || !NAME_RE || me() !== 'inv') return;
+  const { k, args } = route(), self = k === 'ho-so' ? (firm(args[0]) || {}).nm : null;
+  const w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.length > 3 && NAME_RE.test(n.nodeValue) && !n.parentElement.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => { const parts = n.nodeValue.split(NAME_RE); if (parts.length < 3) return; const f = document.createDocumentFragment();
+    parts.forEach((p, i) => { const c = i % 2 ? FIRMS.find(x => x.nm === p) : null;
+      if (c && c.nm !== self) { const a = document.createElement('a'); a.className = 'sc-fl'; a.href = '#/ho-so/' + c.id; a.title = 'Mở hồ sơ ' + c.nm; a.textContent = p; f.appendChild(a) } else if (p) f.appendChild(document.createTextNode(p)) });
+    n.replaceWith(f) });
+}
+
+/* ---------- 2. khối "Đi tiếp" ---------- */
+const TONE = { sage: [T.sage, 'rgba(140,207,192,.16)'], lav: [T.lav, 'rgba(181,168,232,.18)'], rose: [T.brand, 'rgba(227,107,118,.16)'], amber: [T.amber, 'rgba(232,194,122,.15)'] };
+const card = (icon, tone, title, sub, attrs) => `<button class="sc-next-c" ${attrs}><span class="i" style="background:${TONE[tone][1]}">${ic(icon, 20, TONE[tone][0])}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="go">${ic('arrow', 18)}</span></button>`;
+const to = (role, h, tab, sel) => `data-lk="go" data-role="${role}" data-h="${h}"${tab ? ` data-tab="${tab}"` : ''}${sel ? ` data-sel='${sel}'` : ''}`;
+const askA = q => `data-x="askq" data-v="${esc(q)}"`;
+function perf(id) { const p = pf(id); if (!p || !L) return ''; const f = L.performance(p, L.lastOf(p) > 8 ? 8 : L.lastOf(p)); return `Đã sử dụng ${pc(f.used)} vốn bậc 1, KPI đạt ${pc(f.kpiPct)}` }
+function nextCards() {
+  const { k, args } = route(), r = me(), a = firm('aur') || { sub: 62 }, open = (DATA.summary || {}).open || 9, h = held();
+  const G = { kp: card('compass', 'lav', 'Khám phá các đợt gọi vốn', `${open} đợt đang mở trên sàn`, to('inv', '#/kham-pha')),
+    dm: card('pie', 'sage', 'Danh mục của tôi', `${DATA.portfolio.length} doanh nghiệp đã giải ngân, xem hiệu quả đầu tư`, to('inv', '#/danh-muc')),
+    lc: card('shield', 'rose', 'Lá chắn', h ? `${h} vụ Radar đang tạm giữ tiền` : 'Radar dòng tiền và điểm tin cậy', to(r === 'vifc' ? 'vifc' : 'inv', '#/la-chan')),
+    tl: card('ask', 'amber', 'Hỏi trợ lý AI', 'Câu trả lời kèm nguồn dữ liệu', to('inv', '#/tro-ly')),
+    vs: card('info', 'lav', 'Cơ chế và căn cứ pháp lý', 'Kiểm, Bậc, Giữ, Ghi theo Nghị định 324', to('inv', '#/ve-stepcap')),
+    gnA: card('stairs', 'sage', 'Giải ngân của Aurora Pay', perf('aur') || 'Tháng 8, đang kiểm mốc', to(r === 'vifc' ? 'vifc' : 'inv', '#/giai-ngan/aur')),
+    hsA: card('firm', 'lav', 'Hồ sơ Aurora Pay', `Đợt 1 đã đăng ký ${a.sub}%`, to('inv', '#/ho-so/aur')) };
+  if (r === 'inv') {
+    if (k === 'kham-pha') return [G.hsA, card('compare', 'amber', 'So sánh Aurora Pay với Sentinel Insure', 'Hai đợt đang mở, đặt cạnh nhau', to('inv', '#/so-sanh/aur/sen')), G.dm];
+    if (k === 'ho-so') { const c = firm(args[0]); if (!c) return [G.kp, G.dm, G.tl]; const other = FIRMS.find(x => x.id !== c.id && x.cat === c.cat && x.data === 'ok') || firm(c.id === 'aur' ? 'sen' : 'aur');
+      return [pf(c.id) ? card('stairs', 'sage', `Giải ngân của ${c.nm}`, perf(c.id), to('inv', '#/giai-ngan/' + c.id)) : G.dm,
+        card('compare', 'amber', `So sánh với ${other.nm}`, `Cùng nhìn doanh thu, tăng trưởng, runway`, to('inv', `#/so-sanh/${c.id}/${other.id}`)),
+        card('ask', 'lav', 'Hỏi trợ lý về ' + c.nm, 'Rủi ro chính và điểm cần chú ý', askA(`Rủi ro chính của ${c.nm} là gì?`))] }
+    if (k === 'so-sanh') { const x = firm(args[0]) || firm('aur'), y = firm(args[1]) || firm('sen'); return [card('firm', 'lav', 'Hồ sơ ' + x.nm, `Đã đăng ký ${x.sub || 0}%`, to('inv', '#/ho-so/' + x.id)), card('firm', 'sage', 'Hồ sơ ' + y.nm, `Đã đăng ký ${y.sub || 0}%`, to('inv', '#/ho-so/' + y.id)), G.kp] }
+    if (k === 'danh-muc') return [G.gnA, G.lc, G.kp];
+    if (k === 'giai-ngan') { const p = pf(S.pf) || DATA.portfolio[0]; return [card('firm', 'lav', 'Hồ sơ ' + p.nm, 'Số liệu đã kiểm chứng, đợt gọi vốn, hồ sơ tín nhiệm', to('inv', '#/ho-so/' + p.id)),
+      card('ask', 'amber', 'Hỏi trợ lý về hiệu quả vốn', `Vốn bậc 1 của ${p.nm} được sử dụng ra sao`, askA(`Vốn bậc 1 của ${p.nm} có được sử dụng hiệu quả không?`)), G.dm] }
+    if (k === 'la-chan' || k === 'nha-dau-tu' || k === 'bao-cao') return [G.dm, card('firm', 'rose', 'Hồ sơ Wagewell', 'Doanh nghiệp trong vụ bên liên quan tự mua', to('inv', '#/ho-so/wag')), G.vs];
+    if (k === 'tro-ly') return [G.kp, G.hsA, G.gnA];
+    if (k === 've-stepcap') return [G.kp, G.lc, G.tl];
+    if (k === 'thien-ha' || k === 'truy-vet' || k === 'tinh-huong') return [G.kp, G.hsA, G.dm];
+  } else if (r === 'aur') {
+    const D1 = card('pie', 'lav', 'Bảng điều khiển', 'Đợt gọi vốn, việc cần làm, quản lý vốn', to('aur', '#/bang-dieu-khien')), D2 = card('doc', 'sage', 'Cập nhật dữ liệu năm', 'Báo cáo tài chính, quyết toán thuế, tài sản', to('aur', '#/cap-nhat')), D3 = card('key', 'amber', 'Quyền dữ liệu', 'Ai được xem gì, thu hồi bất cứ lúc nào', to('aur', '#/quyen-du-lieu'));
+    const asInv = card('firm', 'rose', 'Xem hồ sơ như nhà đầu tư', 'Nhà đầu tư đang thấy gì về Aurora Pay', to('inv', '#/ho-so/aur'));
+    if (k === 'bang-dieu-khien') return [D2, D3, asInv]; if (k === 'cap-nhat') return [D1, D3, asInv]; if (k === 'quyen-du-lieu') return [D1, D2, asInv];
+  } else if (r === 'new') {
+    if (k === 'trang-thai' || k === 'quyen-du-lieu') return [card('doc', 'lav', 'Hồ sơ gọi vốn', 'Xem lại 6 bước đã khai', to('new', '#/dang-ky')), card('task', 'sage', 'Trạng thái hồ sơ', 'Đối chiếu tự động và thẩm định', to('new', '#/trang-thai')), card('key', 'amber', 'Quyền dữ liệu', 'Luồng dữ liệu đã cấp và nhật ký truy cập', to('new', '#/quyen-du-lieu'))].filter((x, i) => !(k === 'trang-thai' && i === 1) && !(k === 'quyen-du-lieu' && i === 2));
+  } else {
+    const Q = card('task', 'lav', 'Hồ sơ chờ duyệt', 'Hàng chờ thẩm định', to('vifc', '#/duyet'));
+    if (k === 'duyet') return [G.gnA, G.lc]; if (k === 'giai-ngan') return [Q, G.lc]; if (k === 'la-chan' || k === 'nha-dau-tu' || k === 'bao-cao') return [Q, G.gnA];
+  }
+  return [];
+}
+function nextBlock() {
+  const main = ROOT.querySelector('main'); if (!main || main.querySelector('.sc-next')) return;
+  const cs = nextCards(); if (!cs.length) return;
+  const t = document.createElement('template');
+  t.innerHTML = `<section data-fl="next"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Đi tiếp</h2><span class="sc-muted" style="font-size:13.5px">Các màn hình liên quan tới nội dung bạn vừa xem</span></div><div class="sc-next">${cs.join('')}</div></section>`;
+  const last = [...main.children].reverse().find(x => x.matches('p.sc-faint'));
+  last ? last.before(t.content) : main.append(t.content);
+}
+
+/* ---------- 3. chân trang ---------- */
+function footer() {
+  const f = ROOT.querySelector(':scope > footer'); if (!f || f.dataset.fl) return; f.dataset.fl = '1'; f.className = 'sc-foot'; f.removeAttribute('style');
+  const links = [...ROOT.querySelectorAll('header .sc-nav a')].map(a => `<a href="${a.getAttribute('href')}">${esc(a.textContent)}</a>`).join(' · ');
+  f.innerHTML = `<div style="flex:1 1 300px"><div style="font:500 16px Lexend,sans-serif;color:${T.ink};margin-bottom:4px">StepCap · Bậc thang vốn VIFC</div>Số liệu kiểm chứng từ gốc. Vốn chỉ giải ngân khi đạt mốc.<br>Đội Cơm Tấm Sườn Bì Chả Trứng · E-Banker VI 2026 · Dữ liệu mô phỏng</div>
+   <div style="flex:1 1 300px"><div style="color:${T.ink2};margin-bottom:4px">Đi nhanh</div>${links || ''}</div>
+   <div style="flex:0 1 300px"><div style="color:${T.ink2};margin-bottom:4px">Phím tắt</div><span class="sc-kbd">Ctrl K</span> hoặc <span class="sc-kbd">/</span> tìm nhanh · <span class="sc-kbd">1</span>–<span class="sc-kbd">6</span> chuyển mục · <span class="sc-kbd">←</span> <span class="sc-kbd">→</span> tua tháng ở Giải ngân</div>`;
+}
+
+/* ---------- 4. tìm nhanh ---------- */
+const PAL = { el: null, items: [], i: 0 };
+const EXTRA = { inv: [['#/so-sanh/aur/sen', 'So sánh hai doanh nghiệp'], ['#/thien-ha', 'Bản đồ thiên hà'], ['#/truy-vet', 'Truy vết và định giá Aurora Pay'], ['#/nha-dau-tu', 'Nhà đầu tư trên sàn'], ['#/bao-cao', 'Báo cáo minh bạch'], ['#/tinh-huong', 'Khi có sự cố']] };
+const ROLES = [['inv', 'Quỹ A · nhà đầu tư', '#/kham-pha'], ['aur', 'Aurora Pay · doanh nghiệp đã lên sàn', '#/bang-dieu-khien'], ['new', 'Doanh nghiệp mới', '#/dang-ky'], ['vifc', 'Chuyên viên VIFC', '#/duyet']];
+function palItems() {
+  const r = me(), out = [], add = (g, icon, title, sub, act) => out.push({ g, icon, title, sub: sub || '', key: plain(title + ' ' + (sub || '')), act });
+  const goAct = (role, h, tab, sel) => ({ lk: [role, h, tab || '', sel || ''] });
+  if (typeof StepCapLink !== 'undefined') StepCapLink.tasks(r).todo.forEach(x => add('Việc cần xử lý', 'task', x.title, x.sub, goAct(x.role, x.h, x.tab, x.sel)));
+  [...ROOT.querySelectorAll('header .sc-nav a')].forEach(a => add('Trang', 'page', a.textContent.trim(), '', goAct(r, a.getAttribute('href'))));
+  (EXTRA[r] || []).forEach(x => add('Trang', 'page', x[1], '', goAct(r, x[0])));
+  FIRMS.forEach(c => add('Doanh nghiệp', 'firm', c.nm, `${c.cat || ''} · ${c.st || ''}`, goAct('inv', '#/ho-so/' + c.id)));
+  DATA.portfolio.forEach(p => add('Giải ngân', 'stairs', 'Giải ngân của ' + p.nm, p.tag || '', goAct(r === 'vifc' ? 'vifc' : 'inv', '#/giai-ngan/' + p.id)));
+  ['Vốn bậc 1 của Aurora Pay có được sử dụng hiệu quả không?', 'Doanh nghiệp nào tăng trưởng nhanh nhất?', 'Tìm doanh nghiệp còn đủ tiền từ 12 tháng trở lên', 'Số liệu của LedgerLite chênh lệch ở đâu?'].forEach(q => add('Hỏi trợ lý', 'ask', q, '', { ask: q }));
+  ROLES.filter(x => x[0] !== r).forEach(x => add('Đổi vai', 'role', x[1], '', goAct(x[0], x[2])));
+  return out;
+}
+function palDraw() {
+  const q = plain(PAL.el.querySelector('input').value.trim()), all = palItems();
+  PAL.items = (q ? all.filter(x => q.split(/\s+/).every(w => x.key.includes(w))) : all.filter(x => x.g !== 'Doanh nghiệp' && x.g !== 'Giải ngân')).slice(0, 40);
+  PAL.i = Math.min(PAL.i, Math.max(0, PAL.items.length - 1));
+  let g = ''; PAL.el.querySelector('.sc-pal-list').innerHTML = PAL.items.length ? PAL.items.map((x, i) => `${x.g !== g ? `<div class="sc-pal-g">${g = x.g}</div>` : ''}<button class="sc-pal-i ${i === PAL.i ? 'on' : ''}" data-pi="${i}"><span class="i">${ic(x.icon, 16)}</span><span>${esc(x.title)}</span>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</button>`).join('')
+    : `<p style="padding:22px 14px;color:${T.muted};font-size:14.5px">Không tìm thấy "${esc(PAL.el.querySelector('input').value)}". Thử tên doanh nghiệp, tên trang hoặc một từ như "giải ngân", "lá chắn".</p>`;
+  const on = PAL.el.querySelector('.sc-pal-i.on'); on && on.scrollIntoView({ block: 'nearest' });
+}
+function palOpen() {
+  if (PAL.el || route().k === 'dang-nhap') return;
+  const d = document.createElement('div'); d.className = 'sc-pal-bg'; d.innerHTML = `<div class="sc-pal" role="dialog" aria-label="Tìm nhanh"><label class="sc-pal-in">${ic('search', 20)}<input placeholder="Tìm trang, doanh nghiệp, việc cần xử lý…" aria-label="Tìm nhanh" autocomplete="off"><kbd>Esc</kbd></label><div class="sc-pal-list"></div><div class="sc-pal-f"><span><span class="sc-kbd">↑</span> <span class="sc-kbd">↓</span> chọn</span><span><span class="sc-kbd">Enter</span> mở</span><span style="margin-left:auto">Gõ tên doanh nghiệp để mở hồ sơ</span></div></div>`;
+  document.body.appendChild(d); PAL.el = d; PAL.i = 0; palDraw(); d.querySelector('input').focus();
+  d.addEventListener('input', () => { PAL.i = 0; palDraw() });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b) palRun(+b.dataset.pi); else if (e.target === d) palClose() });
+  d.addEventListener('mousemove', e => { const b = e.target.closest('[data-pi]'); if (b && +b.dataset.pi !== PAL.i) { PAL.i = +b.dataset.pi; d.querySelectorAll('.sc-pal-i').forEach(x => x.classList.toggle('on', +x.dataset.pi === PAL.i)) } });
+}
+function palClose() { if (PAL.el) { PAL.el.remove(); PAL.el = null } }
+function fire(attrs) { const b = document.createElement('button'); b.style.display = 'none'; Object.keys(attrs).forEach(k => b.setAttribute(k, attrs[k])); ROOT.appendChild(b); b.click(); b.remove() }
+function palRun(i) { const x = PAL.items[i]; if (!x) return; palClose();
+  if (x.act.ask) fire({ 'data-x': 'askq', 'data-v': x.act.ask });
+  else { const a = x.act.lk, o = { 'data-lk': 'go', 'data-role': a[0], 'data-h': a[1] }; if (a[2]) o['data-tab'] = a[2]; if (a[3]) o['data-sel'] = a[3]; fire(o) } }
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable;
+  if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); PAL.el ? palClose() : palOpen(); return }
+  if (e.key === '/' && !typing && !PAL.el) { e.preventDefault(); palOpen(); return }
+  if (!PAL.el) return;
+  if (e.key === 'Escape') { e.preventDefault(); palClose() }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); PAL.i = (PAL.i + (e.key === 'ArrowDown' ? 1 : -1) + PAL.items.length) % Math.max(1, PAL.items.length); palDraw() }
+  else if (e.key === 'Enter') { e.preventDefault(); palRun(PAL.i) }
+  else if (e.target.tagName === 'INPUT') e.stopPropagation();
+}, true);
+function palButton() {
+  const top = ROOT.querySelector('header.sc-top'); if (!top || top.querySelector('[data-fl="pal"]')) return;
+  const anchor = top.querySelector('[data-lk="inbox"]') || top.querySelector('.sc-who'); if (!anchor) return;
+  const b = document.createElement('button'); b.className = 'sc-btn ghost sm'; b.dataset.fl = 'pal'; b.title = 'Tìm nhanh (Ctrl K)'; b.setAttribute('aria-label', 'Tìm nhanh');
+  b.style.cssText = `padding:9px 11px;display:inline-grid;place-items:center;${top.querySelector('.sc-search') ? '' : 'margin-left:auto'}`; b.innerHTML = ic('search', 17);
+  anchor.before(b); if (anchor.style.marginLeft === 'auto') anchor.style.marginLeft = '0';
+}
+
+/* ---------- 5. thanh tiến độ cuộn, nút lên đầu trang ---------- */
+const prog = document.createElement('div'); prog.className = 'sc-prog'; prog.setAttribute('aria-hidden', 'true'); document.body.appendChild(prog);
+const topB = document.createElement('button'); topB.className = 'sc-totop'; topB.setAttribute('aria-label', 'Lên đầu trang'); topB.title = 'Lên đầu trang'; topB.innerHTML = ic('up', 20); document.body.appendChild(topB);
+topB.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+let tick = 0;
+function onScroll() { if (tick) return; tick = requestAnimationFrame(() => { tick = 0; const h = document.documentElement.scrollHeight - innerHeight, y = window.scrollY, login = route().k === 'dang-nhap';
+  prog.style.transform = `scaleX(${login || h < 40 ? 0 : Math.min(1, y / h)})`; topB.classList.toggle('on', !login && y > 700) }) }
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+
+/* ---------- gắn vào trang sau mỗi lần vẽ lại ---------- */
+function decorate() { try { nextBlock(); footer(); linkNames(); palButton(); onScroll() } catch (e) { console.warn('StepCap điều hướng:', e) } }
+new MutationObserver(decorate).observe(ROOT, { childList: true }); decorate();
+document.addEventListener('click', e => { if (e.target.closest('[data-fl="pal"]')) { palOpen(); return } setTimeout(() => { linkNames(); palButton() }, 30); setTimeout(palButton, 140) });
+window.StepCapFlow = { open: palOpen, close: palClose, items: palItems, nextCards };
 })();
 </script>
 </body>
