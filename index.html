@@ -1062,7 +1062,7 @@ function firmRows(){
 V['kham-pha'] = () => { const s=DATA.summary,a=DATA.aurora;
   return top('kham-pha','inv')+`<main class="sc-main">
   <section style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px"><div style="flex:1 1 520px"><p class="sc-muted" style="margin-bottom:10px;font-size:15px">Hôm nay trên StepCap</p><h1 class="sc-h1">Chào Quỹ A. Hôm nay có ${s.open} đợt gọi vốn đang mở.</h1></div>
-   <p class="sc-lead" style="flex:0 1 380px">${s.firms} doanh nghiệp tài chính nhỏ đang gọi ${s.calling}. ${s.matched} hồ sơ có số liệu khớp đủ sao kê, hóa đơn và báo cáo tài chính.</p></section>
+   <p class="sc-lead" style="flex:0 1 380px">${s.firms} doanh nghiệp nhỏ và vừa lĩnh vực tài chính đang gọi ${s.calling}. ${s.matched} hồ sơ có số liệu khớp đủ sao kê, hóa đơn và báo cáo tài chính.</p></section>
   <section class="sc-panel" style="display:flex;flex-wrap:wrap;gap:40px;align-items:center">
    <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:18px"><span class="sc-pill sage" style="align-self:flex-start">Bạn đang dẫn dắt đợt này</span><h2 style="font-size:32px;font-weight:500;letter-spacing:-.4px">${a.nm}</h2><p class="sc-lead" style="max-width:440px">${a.d}</p>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:6px"><a class="sc-btn" href="#/ho-so/aur">Xem hồ sơ</a><a class="sc-btn ghost" href="#/ho-so/aur">Đặt cọc 10%</a></div></div>
@@ -3564,7 +3564,7 @@ const kenhOf = c => c.kenh || (['Thanh toán', 'Dữ liệu và nền tảng', '
 const KN = { A: ['Kênh A · Gọi vốn cộng đồng', 'Doanh nghiệp có Giấy chứng nhận khởi nghiệp sáng tạo. Điều 51 đến 59, Nghị định 324/2025/NĐ-CP.', 0], B: ['Kênh B · Góp vốn, mua cổ phần', 'Doanh nghiệp tài chính chưa có giấy chứng nhận. Điều 21 Luật Đầu tư số 143/2025/QH15; các bước của đợt theo thỏa thuận.', 3] };
 function curFirm() { const a = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/'); return a[0] === 'ho-so' && typeof C !== 'undefined' ? (C.find(c => c.id === a[1]) || C.find(c => c.id === 'aur')) : null }
 function pillK() { const f = curFirm(), h = ROOT.querySelector('main h1'); if (!f || !h || ROOT.querySelector('.sc-kenh')) return; const k = KN[kenhOf(f)];
-  const a = document.createElement('a'); a.className = 'sc-lawref sc-kenh'; a.href = '#/ve-stepcap'; a.dataset.law = k[2]; a.textContent = k[0]; a.title = k[1]; a.style.marginLeft = '0'; a.style.marginTop = '10px';
+  const a = document.createElement('a'); a.className = 'sc-lawref sc-kenh'; a.href = '#/ve-stepcap'; a.dataset.law = k[2]; a.dataset.k = kenhOf(f); a.textContent = k[0]; a.title = k[1]; a.style.marginLeft = '0'; a.style.marginTop = '10px';
   const w = document.createElement('div'); w.appendChild(a); h.after(w) }
 let busy = false;
 function mark() { if (busy) return; busy = true;
@@ -3575,6 +3575,85 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-law]
   if (/ve-stepcap/.test(window.__scHash || location.hash)) UI.render(); else { if (window.__scHash !== undefined) { window.__scHash = '#/ve-stepcap'; UI.render() } else location.hash = '#/ve-stepcap' }
   setTimeout(() => toLaw(10), 120) }, true);
 new MutationObserver(mark).observe(ROOT, { childList: true, subtree: true }); mark();
+})();
+</script>
+<script>
+/* ===== Đáp ứng đề bài: bản đồ yêu cầu, hấp thụ vốn FDI, tham chiếu chuẩn mực quốc tế (trang Về StepCap) ===== */
+(() => {
+if (typeof StepCapUI === 'undefined' || typeof C === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
+const fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => Math.round(v * 100) + '%';
+const mUSD = n => (n / 1e6).toFixed(2).replace('.', ',') + ' triệu USD';
+const st = document.createElement('style'); st.textContent = `
+.sc-de{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sc-de-c{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:20px;background:${T.surface};border:1px solid ${T.line};color:${T.ink};text-decoration:none;text-align:left;cursor:pointer;font:inherit}
+.sc-de-c:hover{border-color:${T.lav}}
+.sc-de-n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:600;color:${T.ground}}
+.sc-de-q{font-size:13px;color:${T.faint};line-height:1.5}
+.sc-de-a{font-size:14.5px;line-height:1.6;color:${T.ink2}}
+.sc-de-go{font-size:13.5px;color:${T.lavInk};margin-top:auto;padding-top:4px}
+.sc-fdi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}
+.sc-fdi>div{padding:18px 16px 18px 22px;position:relative;background:${T.surface};border-top:1px solid ${T.line};border-bottom:1px solid ${T.line}}
+.sc-fdi>div:first-child{border-left:1px solid ${T.line};border-radius:20px 0 0 20px}.sc-fdi>div:last-child{border-right:1px solid ${T.line};border-radius:0 20px 20px 0}
+.sc-fdi>div+div::before{content:'';position:absolute;left:-1px;top:50%;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);background:${T.surface};border-top:1px solid ${T.line};border-right:1px solid ${T.line};z-index:1}
+.sc-fdi b{display:block;font-size:24px;font-weight:500;font-family:Lexend,system-ui,sans-serif;letter-spacing:-.3px}
+.sc-fdi span{display:block}
+.sc-root[data-vai]:not(:has(.sc-login)){background-image:linear-gradient(180deg,var(--vai-wash),rgba(0,0,0,0) 460px)!important;background-repeat:no-repeat!important}
+.sc-root[data-vai="inv"]{--vai:${T.lav};--vai-wash:rgba(181,168,232,.10)}.sc-root[data-vai="sme"]{--vai:${T.sage};--vai-wash:rgba(140,207,192,.09)}.sc-root[data-vai="vifc"]{--vai:${T.amber};--vai-wash:rgba(232,194,122,.08)}
+.sc-root[data-vai] .sc-top{box-shadow:inset 0 2px 0 var(--vai)}
+.sc-root[data-vai] .sc-nav a.on{box-shadow:inset 0 0 0 1px var(--vai)}
+.sc-root[data-vai] .sc-who .sc-av{box-shadow:0 0 0 2px var(--vai)}
+.sc-kenh[data-k="B"]{color:${T.sageInk}!important;border-color:rgba(140,207,192,.4)}.sc-kenh[data-k="A"]{border-color:rgba(181,168,232,.45)}
+.sc-root .sc-t td.n,.sc-root .sc-fdi b{font-variant-numeric:tabular-nums}`; document.head.appendChild(st);
+
+function nums() {
+  const open = C.filter(c => c.stc === 'Đang mở'), call = open.reduce((s, c) => s + c.raise, 0), reg = open.reduce((s, c) => s + c.raise * (c.sub || 0) / 100, 0);
+  const P = UI.DATA.portfolio, V = typeof StepCapVon !== 'undefined' ? StepCapVon : null;
+  let disb = 0, spent = 0, plan = 0, kp = 0, kn = 0;
+  if (V) P.forEach(p => { const m = Math.min(8, V.lastOf(p)), c = V.capital(p, m), f = V.performance(p, m); disb += c.b1; spent += c.spent; plan += c.planTo; if (f.kpiPct != null) { kp += f.kpiPct; kn++ } });
+  return { nOpen: open.length, call, reg, nP: P.length, disb, spent, plan, kpi: kn ? kp / kn : null, hit: P.filter(p => /Đạt mốc/.test(p.tag)).length };
+}
+function html() {
+  const n = nums(), kA = C.filter(c => (c.kenh || (['Thanh toán', 'Dữ liệu và nền tảng', 'Kế toán số', 'Chuyển tiền'].includes(c.cat) ? 'A' : 'B')) === 'A').length;
+  const cats = [...new Set(C.map(c => c.cat))].length;
+  const R = [
+    ['Khai thác định chế đặc thù tại VIFC', 'Công ty chứng khoán thành viên vận hành nền tảng; ngân hàng thành viên giữ tài khoản phong tỏa; Cơ quan điều hành cấp phép; tranh chấp đưa ra trọng tài VIFC.', 'Xem bản đồ tuân thủ', '@law', T.lav],
+    ['Tối ưu khả năng hấp thụ vốn FDI', `Vốn nước ngoài vào theo từng bậc, đạt mốc mới mở bậc sau. ${n.disb ? `${pc(n.spent / n.disb)} vốn bậc 1 đã giải ngân được thực chi có chứng từ.` : ''}`, 'Xem giải ngân theo mốc', 'giai-ngan/aur', T.sage],
+    ['Doanh nghiệp vừa và nhỏ lĩnh vực tài chính', `${C.length} hồ sơ thuộc ${cats} lĩnh vực tài chính, đi qua hai kênh pháp lý: ${kA} hồ sơ gọi vốn cộng đồng, ${C.length - kA} hồ sơ góp vốn, mua cổ phần.`, 'Xem doanh nghiệp trên sàn', 'kham-pha', T.amber],
+    ['Tính khả thi', 'Vận hành trong khuôn khổ Nghị định 324/2025/NĐ-CP và Luật Đầu tư; phí 5% trên vốn gọi thành công; triển khai theo ba giai đoạn, đạt điều kiện mới chuyển.', 'Xem lộ trình', '@Lộ trình', T.brand],
+    ['Ứng dụng công nghệ phù hợp', 'Open API đọc sao kê và hóa đơn để đối chiếu ba nguồn; trợ lý AI tìm điểm chênh lệch và trả lời kèm nguồn; Radar theo dõi dòng tiền.', 'Hỏi trợ lý AI', 'tro-ly', T.lav],
+    ['Quản trị rủi ro, tiệm cận chuẩn mực quốc tế', 'Định danh và chủ sở hữu hưởng lợi, tài khoản phong tỏa, ngưỡng 80%, năm dấu hiệu rửa tiền; đối chiếu với khuyến nghị FATF và nguyên tắc IOSCO.', 'Xem Lá chắn', 'la-chan', T.sage]];
+  const req = `<section data-de="req"><div style="margin-bottom:16px"><h2 class="sc-h2">StepCap đáp ứng đề bài thế nào</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Sáu yêu cầu của đề, mỗi yêu cầu dẫn tới màn hình chứng minh.</p></div>
+   <div class="sc-de">${R.map((r, i) => `<a class="sc-de-c" href="${r[3][0] === '@' ? '#/ve-stepcap' : '#/' + r[3]}" ${r[3][0] === '@' ? `data-de-to="${r[3].slice(1)}"` : ''}><span class="sc-de-n" style="background:${r[4]}">${i + 1}</span><span style="font-size:16.5px;font-weight:500;line-height:1.35">${r[0]}</span><span class="sc-de-a">${r[1]}</span><span class="sc-de-go">${r[2]} →</span></a>`).join('')}</div></section>`;
+  const F = [['Kiểm chứng', C.length + ' hồ sơ', `${C.filter(c => c.data === 'ok').length} hồ sơ khớp ba nguồn dữ liệu`, T.lavInk],
+    ['Đăng ký, đặt cọc', mUSD(n.reg), `trên ${mUSD(n.call)} của ${n.nOpen} đợt đang mở`, T.lavInk],
+    ['Giải ngân bậc 1', mUSD(n.disb), `${n.nP} doanh nghiệp trong danh mục Quỹ A`, T.sageInk],
+    ['Thực chi có chứng từ', n.disb ? pc(n.spent / n.disb) : '—', `${mUSD(n.spent)}, từng khoản khớp sao kê`, T.sageInk],
+    ['Kết quả', n.kpi != null ? pc(n.kpi) : '—', `chỉ số đạt so với kỳ vọng; ${n.hit}/${n.nP} đã đạt mốc mở bậc 2`, T.amberInk]];
+  const fdi = `<section data-de="fdi"><div style="margin-bottom:16px"><h2 class="sc-h2">Hấp thụ vốn FDI: từ cam kết đến kết quả</h2><p class="sc-muted" style="font-size:14px;margin-top:6px;max-width:820px;line-height:1.6">Hấp thụ vốn là nhận được vốn, dùng đúng kế hoạch và tạo ra kết quả đo được. StepCap đo cả ba, thay vì dừng ở số vốn cam kết.</p></div>
+   <div class="sc-fdi">${F.map((f, i) => `<div><span style="font-size:13px;color:${f[3]};font-weight:500">${i + 1} · ${f[0]}</span><b style="margin-top:6px">${f[1]}</b><span class="sc-muted" style="font-size:13px;line-height:1.5;margin-top:4px">${f[2]}</span></div>`).join('')}</div>
+   <p class="sc-faint" style="margin-top:10px">Số liệu tính trực tiếp từ dữ liệu mô phỏng trên sàn. Bước 3 đến 5 tính trên vốn bậc 1 của bốn doanh nghiệp đã giải ngân, chốt ở tháng 8.</p></section>`;
+  const STD = [['FATF, Khuyến nghị 10 và 24', 'Nhận biết khách hàng và chủ sở hữu hưởng lợi', 'Định danh điện tử; truy chủ sở hữu thật trước khi tính tiến độ đợt', 'la-chan', 'Lá chắn'],
+    ['FATF, Khuyến nghị 20', 'Báo cáo giao dịch đáng ngờ', 'Radar theo dõi năm dấu hiệu, tự tạo báo cáo cho chuyên viên', 'truy-vet', 'Truy vết'],
+    ['Nguyên tắc IOSCO về bảo vệ nhà đầu tư', 'Công bố thông tin đầy đủ, tách bạch tiền của nhà đầu tư', 'Số liệu đối chiếu ba nguồn; tiền nằm ở tài khoản phong tỏa, nền tảng không được dùng', 'ho-so/aur', 'Hồ sơ Aurora Pay'],
+    ['Quy định (EU) 2020/1503 về gọi vốn cộng đồng', 'Trần 5 triệu EUR trong 12 tháng; kiểm tra hiểu biết của nhà đầu tư', 'Giới hạn 700.000 USD (kênh A) và 2.000.000 USD (kênh B), đều thấp hơn mức của EU', '@law', 'Bản đồ tuân thủ'],
+    ['Ngân hàng mở (PSD2 của EU, Open Banking của Anh)', 'Chia sẻ dữ liệu qua API khi khách hàng đồng ý, thu hồi được', 'Open API theo các nguyên tắc của Thông tư 64/2024/TT-NHNN; nhật ký truy cập', 'quyen-du-lieu', 'Quyền dữ liệu'],
+    ['ISO/IEC 27001', 'Hệ thống quản lý an toàn thông tin', 'Phân ba tầng dữ liệu, ghi mọi lượt xem; chứng nhận là mục tiêu của giai đoạn thí điểm', '', '']];
+  const std = `<section data-de="std"><div style="margin-bottom:14px"><h2 class="sc-h2">Tham chiếu chuẩn mực quốc tế</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Đây là chuẩn nhóm dùng để đối chiếu khi thiết kế, chưa phải chứng nhận đã đạt.</p></div>
+   <div style="overflow-x:auto"><table class="sc-t" style="min-width:820px"><thead><tr><th scope="col" style="width:24%">Chuẩn mực</th><th scope="col" style="width:26%">Yêu cầu chính</th><th scope="col" style="width:34%">StepCap làm gì</th><th scope="col">Xem ở</th></tr></thead><tbody>
+   ${STD.map(x => `<tr><th scope="row" style="font-weight:500">${x[0]}</th><td style="color:${T.ink2};line-height:1.5">${x[1]}</td><td style="line-height:1.5">${x[2]}</td><td>${x[3] ? `<a href="${x[3][0] === '@' ? '#/ve-stepcap' : '#/' + x[3]}" ${x[3][0] === '@' ? 'data-de-to="law"' : ''}>${x[4]}</a>` : '<span class="sc-muted">Lộ trình</span>'}</td></tr>`).join('')}</tbody></table></div></section>`;
+  return { req, fdi, std };
+}
+const frag = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content };
+const secBy = (main, text) => [...main.children].find(e => { const h = e.querySelector('h2'); return h && h.textContent.trim().indexOf(text) === 0 });
+let busy = false;
+function decorate() { if (ROOT.dataset.vai !== S.role) ROOT.dataset.vai = S.role; if (busy) return; const k = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0]; if (k !== 've-stepcap') return;
+  const main = ROOT.querySelector('main'); if (!main || main.querySelector('[data-de]')) return; busy = true;
+  try { const h = html(), first = main.children[0]; first.after(frag(h.req + h.fdi)); const law = document.getElementById('sc-law'); (law || main.lastElementChild).after(frag(h.std)) } catch (e) { console.warn('StepCap đề bài:', e) } finally { busy = false } }
+document.addEventListener('click', e => { const a = e.target.closest('[data-de-to]'); if (!a) return; e.preventDefault(); const to = a.dataset.deTo, main = ROOT.querySelector('main');
+  const el = to === 'law' ? document.getElementById('sc-law') : secBy(main, to); el && el.scrollIntoView({ block: 'start', behavior: 'smooth' }) });
+new MutationObserver(decorate).observe(ROOT, { childList: true, subtree: true }); decorate();
+window.StepCapDe = { nums };
 })();
 </script>
 </body>
