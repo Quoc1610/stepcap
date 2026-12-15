@@ -2556,5 +2556,328 @@ if (ROOT) { new MutationObserver(decorate).observe(ROOT, { childList: true }); d
 window.StepCapOld = { OLD, decorate };
 })();
 </script>
+<script>
+/* =========================================================================
+   StepCap – HIỆU QUẢ SỬ DỤNG VỐN (code nền cho 8 góp ý)
+   Cách nhúng (chọn một):
+   - Để file riêng: thêm một thẻ script có src="stepcap_hieu_qua_von.js" ở cuối body,
+     sau mọi script khác của index.html.
+   - Hoặc dán toàn bộ nội dung file vào một thẻ script mới, đặt sau thẻ script cuối cùng.
+   (File này cố ý không chứa chuỗi đóng thẻ script, nên dán thẳng vào HTML vẫn an toàn.)
+
+   Góp ý → nơi hiển thị
+   1. Theo dõi sử dụng vốn            → Giải ngân › tab "Tình trạng vốn"
+   2. Đo lường hiệu quả vốn (KPI)      → Giải ngân › tab "KPI trước và sau"
+   3. Đánh giá từng hạng mục           → Giải ngân › tab "Theo hạng mục"
+   4. Tối ưu hóa phân bổ vốn           → Giải ngân › tab "Điều chỉnh ngân sách" (kèm quy trình duyệt)
+   5. Quản lý vốn trên giao diện SME   → Bảng điều khiển doanh nghiệp › "Quản lý vốn sau giải ngân"
+   6. Giám sát phía nhà đầu tư         → Danh mục › "Hiệu quả đầu tư"
+   7. Báo cáo sau đầu tư               → Danh mục › "Báo cáo sau đầu tư" (đồng bộ từ phía doanh nghiệp)
+   8. Kiểm soát và xác minh dữ liệu    → trạng thái xác minh từng khoản chi + Quyền dữ liệu › "Ai được xem gì"
+
+   Gồm 2 phần:
+   - StepCapVon: logic thuần (tính toán, không đụng giao diện), chạy được cả trong Node để kiểm thử.
+   - Phần giao diện: chèn vào các màn hình sẵn có sau mỗi lần trang vẽ lại.
+   Số liệu KPI, khoản chi, ngưỡng duyệt là GIẢ ĐỊNH MINH HỌA cho bản trình diễn E-Banker VI 2026.
+   ========================================================================= */
+const StepCapVon = (() => {
+
+/* ---------- 1. DỮ LIỆU GIẢ ĐỊNH ---------- */
+/* KPI chính của doanh nghiệp: [tên, đơn vị, trước đầu tư (tháng 0), mục tiêu tháng 8, thực tế ở tháng chốt, chiều tốt] */
+const KPI = {
+  aur: [['Giao dịch mỗi tháng', 'nghìn giao dịch', 1150, 2300, 2250, 'up'], ['Cửa hàng mới mỗi tháng', 'cửa hàng', 900, 1500, 1300, 'up'],
+        ['Doanh thu trên mỗi nhân sự', 'triệu đồng/tháng', 17.9, 25, 26.2, 'up'], ['Chi phí vận hành mỗi giao dịch', 'đồng', 452, 300, 280, 'down']],
+  sil: [['Giao dịch chuyển tiền mỗi tháng', 'giao dịch', 18000, 27000, 28500, 'up'], ['Khách hàng mới mỗi tháng', 'khách hàng', 1200, 1800, 1900, 'up'],
+        ['Doanh thu trên mỗi nhân sự', 'triệu đồng/tháng', 20, 22, 23.7, 'up'], ['Chi phí mỗi giao dịch', 'nghìn đồng', 32, 26, 24, 'down']],
+  cre: [['Giao dịch chuyển tiền mỗi tháng', 'giao dịch', 14000, 21000, 16800, 'up'], ['Khách hàng mới mỗi tháng', 'khách hàng', 800, 1300, 950, 'up'],
+        ['Doanh thu trên mỗi nhân sự', 'triệu đồng/tháng', 16, 18, 14.4, 'up'], ['Chi phí mỗi giao dịch', 'nghìn đồng', 30, 25, 29, 'down']],
+  riv: [['Hồ sơ tài trợ thương mại mỗi tháng', 'hồ sơ', 120, 190, 150, 'up'], ['Khách hàng mới mỗi tháng', 'khách hàng', 500, 800, 680, 'up'],
+        ['Doanh thu trên mỗi nhân sự', 'triệu đồng/tháng', 37.5, 40, 31.9, 'up'], ['Chi phí mỗi hồ sơ', 'triệu đồng', 2.1, 1.6, 1.9, 'down']],
+};
+/* KPI của từng hạng mục: [tên KPI, đơn vị, trước, mục tiêu cả bậc, thực tế ở tháng chốt, nguồn đo] */
+const CAT = {
+  aur: { 'Công nghệ': ['Thời gian xử lý một giao dịch', 'giây', 2.4, 1.2, 1.1, 'Nhật ký hệ thống qua API'], 'Quảng cáo': ['Cửa hàng mới mỗi tháng', 'cửa hàng', 900, 1500, 1300, 'Sao kê: cửa hàng có giao dịch đầu tiên'],
+         'Nhân sự': ['Số nhân sự', 'người', 28, 40, 39, 'Dữ liệu bảo hiểm xã hội'], 'Pháp lý, tuân thủ': ['Hồ sơ tuân thủ hoàn tất', 'hồ sơ', 0, 4, 4, 'Văn bản chấp thuận, chứng từ'] },
+  sil: { 'Công nghệ': ['Thời gian xử lý một giao dịch', 'giây', 3.0, 1.5, 1.4, 'Nhật ký hệ thống qua API'], 'Quảng cáo': ['Khách hàng mới mỗi tháng', 'khách hàng', 1200, 1800, 1900, 'Sao kê'],
+         'Nhân sự': ['Số nhân sự', 'người', 30, 42, 41, 'Dữ liệu bảo hiểm xã hội'], 'Pháp lý, tuân thủ': ['Hồ sơ tuân thủ hoàn tất', 'hồ sơ', 0, 3, 3, 'Văn bản chấp thuận, chứng từ'] },
+  cre: { 'Công nghệ': ['Thời gian xử lý một giao dịch', 'giây', 3.2, 1.8, 2.4, 'Nhật ký hệ thống qua API'], 'Quảng cáo': ['Khách hàng mới mỗi tháng', 'khách hàng', 800, 1300, 950, 'Sao kê'],
+         'Nhân sự': ['Số nhân sự', 'người', 25, 36, 35, 'Dữ liệu bảo hiểm xã hội'], 'Pháp lý, tuân thủ': ['Hồ sơ tuân thủ hoàn tất', 'hồ sơ', 0, 3, 3, 'Văn bản chấp thuận, chứng từ'] },
+  riv: { 'Công nghệ': ['Thời gian xử lý một hồ sơ', 'giờ', 2.8, 1.6, 2.0, 'Nhật ký hệ thống qua API'], 'Quảng cáo': ['Khách hàng mới mỗi tháng', 'khách hàng', 500, 800, 680, 'Sao kê'],
+         'Nhân sự': ['Số nhân sự', 'người', 20, 30, 27, 'Dữ liệu bảo hiểm xã hội'], 'Pháp lý, tuân thủ': ['Hồ sơ tuân thủ hoàn tất', 'hồ sơ', 0, 2, 1, 'Văn bản chấp thuận, chứng từ'] },
+};
+/* Ngưỡng duyệt điều chỉnh ngân sách theo tỷ lệ trên vốn bậc 1 (giả định) */
+const APPROVAL = [[0.05, 'Nhà đầu tư dẫn dắt duyệt'], [0.15, 'Nhà đầu tư dẫn dắt duyệt, chuyên viên VIFC ghi nhận'], [1, 'Biểu quyết của nhà đầu tư trong đợt, cần quá 50% giá trị']];
+const FLOW = ['Doanh nghiệp gửi đề xuất', 'Nhà đầu tư dẫn dắt duyệt', 'Chuyên viên VIFC ghi nhận', 'Ngân sách mới có hiệu lực'];
+/* Aurora Pay: các khoản chi tháng 8 đã xác minh [mã, ngày, hạng mục, nội dung, USD, chứng từ, mã sao kê, giải trình] */
+const LEDGER8 = [['T8-01', '03', 'Công nghệ', 'Thuê máy chủ đám mây tháng 8', 6200, 'Hóa đơn GTGT số 0001523', 'SK-0803', ''],
+  ['T8-02', '08', 'Công nghệ', 'Đợt 3 hợp đồng phát triển ứng dụng', 7800, 'Hợp đồng và biên bản nghiệm thu', 'SK-0808', ''],
+  ['T8-03', '10', 'Quảng cáo', 'Quảng cáo trực tuyến', 8400, 'Hóa đơn GTGT số 0004417', 'SK-0810', 'Đẩy mạnh trước kỳ kiểm mốc'],
+  ['T8-04', '12', 'Quảng cáo', 'Thưởng giới thiệu cửa hàng mới', 3350, 'Bảng kê 212 cửa hàng', 'SK-0812', 'Đẩy mạnh trước kỳ kiểm mốc'],
+  ['T8-05', '25', 'Nhân sự', 'Lương nhân sự tuyển mới', 12250, 'Bảng lương, chứng từ bảo hiểm xã hội', 'SK-0825', ''],
+  ['T8-06', '27', 'Pháp lý, tuân thủ', 'Phí tư vấn tuân thủ', 3250, 'Hóa đơn GTGT số 0000981', 'SK-0827', '']];
+/* Aurora Pay: khoản chi ra trên sao kê tháng 9 chưa được doanh nghiệp ghi nhận */
+const BANK9 = [['SK-0903', '03', 6200, 'Chuyển khoản cho nhà cung cấp máy chủ'], ['SK-0910', '10', 9100, 'Chuyển khoản cho công ty quảng cáo'], ['SK-0925', '25', 12400, 'Chi lương tháng 9']];
+
+/* ---------- 2. TÍNH TOÁN ---------- */
+const lastOf = p => p.now != null ? p.now : 12;
+const endOf = p => Math.min(8, lastOf(p));                       // tháng chốt số liệu (8, hoặc tháng hiện tại nếu chưa tới 8)
+const curOf = (p, m) => Math.min(m, lastOf(p));
+/* (1) Tình trạng vốn: cùng cách tính với bảng "Tình hình sử dụng vốn bậc 1" của web */
+function capital(p, m) {
+  const E = endOf(p), mm = Math.min(curOf(p, m), E), f = mm / E;
+  const rows = p.use.map(u => ({ cat: u[0], plan: u[1] * 1000, to: Math.round(u[1] * mm / 8) * 1000, act: Math.round(u[2] * f) * 1000 }));
+  rows.forEach(r => { r.left = r.plan - r.act; r.gap = r.act - r.to });
+  const sum = k => rows.reduce((s, r) => s + r[k], 0), b1 = sum('plan');
+  return { m: mm, E, rows, b1, received: b1, disbursed: b1, spent: sum('act'), planTo: sum('to'), left: b1 - sum('act'), gap: sum('act') - sum('to') };
+}
+const valAt = (before, actualE, E, m) => before + (actualE - before) * Math.min(m, E) / E;
+/* tỷ lệ đạt so với mức kỳ vọng tới tháng m (mục tiêu đặt cho tháng 8, chia đều theo tháng) */
+function ach(before, target, actualE, E, m) {
+  const mm = Math.min(m, E); if (!mm) return null;
+  const v = valAt(before, actualE, E, mm), exp = before + (target - before) * mm / 8;
+  return { v, exp, pct: (v - before) / (exp - before) };
+}
+/* (2) KPI trước và sau */
+function kpis(p, m) {
+  const E = endOf(p), mm = Math.min(curOf(p, m), E);
+  return (KPI[p.id] || []).map(k => { const a = ach(k[2], k[3], k[4], E, mm); return { name: k[0], unit: k[1], before: k[2], target: k[3], now: a ? a.v : k[2], exp: a ? a.exp : k[2], pct: a ? a.pct : null, dir: k[5] } });
+}
+/* (3) Theo hạng mục: tiền đã chi so với kết quả */
+function categories(p, m) {
+  const c = capital(p, m), E = c.E, mm = c.m;
+  return c.rows.map(r => { const k = (CAT[p.id] || {})[r.cat]; const spend = r.to ? r.act / r.to : null;
+    if (!k) return { ...r, kpi: null, spend, pct: null, eff: null };
+    const a = ach(k[2], k[3], k[4], E, mm), pct = a ? a.pct : null;
+    return { ...r, kpi: { name: k[0], unit: k[1], before: k[2], target: k[3], now: a ? a.v : k[2], src: k[5] }, spend, pct, eff: pct != null && spend ? pct / spend : null };
+  });
+}
+const effLabel = e => e == null ? ['Chưa đủ dữ liệu', ''] : e >= 1 ? ['Hiệu quả', 'ok'] : e >= 0.85 ? ['Đạt', 'ok'] : e >= 0.7 ? ['Cần theo dõi', 'warn'] : ['Kém hiệu quả', 'bad'];
+/* (4) Đề xuất điều chỉnh ngân sách */
+function proposal(p, m) {
+  const R = categories(p, m), c = capital(p, m), res = R.find(r => /Dự phòng/.test(r.cat)), moves = [], notes = [];
+  let pool = res ? Math.max(0, res.plan - res.act) : 0;
+  R.filter(r => r !== res && r.to && r.act > r.to * 1.15).forEach(r => {
+    const need = r.act - r.to, amt = Math.min(need, pool); pool -= amt;
+    if (amt > 0) moves.push({ from: res.cat, to: r.cat, amt, why: `Bù phần đã vượt kế hoạch tới tháng ${c.m}` });
+    if (r.eff != null && r.eff < 0.85) notes.push(`${r.cat}: không chi thêm cho tới khi KPI "${r.kpi.name.toLowerCase()}" đạt ít nhất 80% mức kỳ vọng.`);
+  });
+  R.filter(r => r !== res && r.eff != null && r.eff < 0.7 && !(r.act > r.to * 1.15)).forEach(r => {
+    const rest = r.plan - r.act; if (rest > 0) moves.push({ from: r.cat, to: res ? res.cat : 'Dự phòng', amt: rest, why: 'Tạm dừng hạng mục kém hiệu quả, giữ phần còn lại' });
+    notes.push(`${r.cat}: kết quả chỉ bằng ${Math.round(r.pct * 100)}% mức kỳ vọng dù đã chi ${Math.round(r.spend * 100)}% kế hoạch.`);
+  });
+  const best = R.filter(r => r !== res && r.eff != null && r.eff >= 1.05).sort((a, b) => b.eff - a.eff)[0];
+  if (best && pool > 0) { const amt = Math.min(pool, Math.round(best.plan * 0.1 / 1000) * 1000); if (amt > 0) { moves.push({ from: res.cat, to: best.cat, amt, why: 'Hạng mục cho kết quả tốt nhất trên mỗi đồng vốn' }); pool -= amt } }
+  const total = moves.reduce((s, x) => s + x.amt, 0), share = c.b1 ? total / c.b1 : 0, level = APPROVAL.find(a => share <= a[0]) || APPROVAL[2];
+  return { moves, notes, total, share, level: level[1], needed: moves.length > 0 };
+}
+/* (6) Tổng hợp hiệu quả đầu tư cho một doanh nghiệp */
+function performance(p, m) {
+  const mm = curOf(p, m), c = capital(p, mm), K = kpis(p, mm).filter(k => k.pct != null);
+  const kpiPct = K.length ? K.reduce((s, k) => s + Math.min(1.5, Math.max(0, k.pct)), 0) / K.length : null;
+  const sr = c.planTo ? c.spent / c.planTo : null, eff = kpiPct != null && sr ? kpiPct / sr : null;   // KPI đạt chia cho tỷ lệ tiền đã chi so với kế hoạch tới nay
+  const warn = [];
+  c.rows.forEach(r => { if (r.to && r.act > r.to * 1.15) warn.push(`${r.cat} vượt kế hoạch ${Math.round((r.act / r.to - 1) * 100)}%`) });
+  K.forEach(k => { if (k.pct < 0) warn.push(`${k.name}: giảm so với trước đầu tư`); else if (k.pct < 0.8) warn.push(`${k.name}: đạt ${Math.round(k.pct * 100)}% mức kỳ vọng`) });
+  return { m: mm, used: c.spent / c.b1, spent: c.spent, b1: c.b1, kpiPct, eff, warn };
+}
+/* (8) Xác minh một khoản chi: sao kê + chứng từ + giải trình */
+function verify(e, bank, used, needNote) {
+  const hit = bank.find(b => !used.has(b[0]) && Math.abs(b[2] - e.amt) <= Math.max(1, b[2] * 0.01));
+  const doc = !!(e.doc && e.doc.trim()), note = !needNote || !!(e.note && e.note.trim());
+  const st = !hit ? 'bank' : (!doc || !note) ? 'miss' : 'ok';
+  return { ref: hit ? hit[0] : null, doc, note, st };
+}
+const VST = { ok: ['Đã xác minh', 'ok'], miss: ['Cần bổ sung', 'warn'], bank: ['Chưa thấy trên sao kê', 'bad'] };
+
+return { KPI, CAT, APPROVAL, FLOW, LEDGER8, BANK9, capital, kpis, categories, proposal, performance, verify, effLabel, VST, endOf, curOf, lastOf };
+})();
+
+/* =========================================================================
+   PHẦN GIAO DIỆN
+   ========================================================================= */
+(() => {
+if (typeof document === 'undefined' || typeof StepCapUI === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, DATA = UI.DATA, L = StepCapVon;
+const ROOT = document.getElementById('stepcap') || document.querySelector('.sc-root'); if (!ROOT) return;
+
+/* ---------- trạng thái dùng chung hai phía, lưu trong trình duyệt ---------- */
+const KEY = 'stepcap_von_v1';
+const ST = (() => { try { return Object.assign({ exp: [], rep9: 'draft', prop: {}, tab: 'von', note: {} }, JSON.parse(localStorage.getItem(KEY) || '{}')) } catch (e) { return { exp: [], rep9: 'draft', prop: {}, tab: 'von', note: {} } } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)) } catch (e) { } };
+
+/* ---------- tiện ích ---------- */
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const usd = n => fmt(n) + ' USD';
+const k$ = n => fmt(n / 1000);
+const num = v => { const a = Math.abs(v); return (a >= 100 ? fmt(v) : (Math.round(v * 10) / 10).toLocaleString('vi-VN')) };
+const pc = v => v == null ? '—' : Math.round(v * 100) + '%';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const col = { ok: T.sageInk, warn: T.amberInk, bad: T.brandInk, '': T.muted };
+const pill = (t, tone) => `<span class="sc-pill ${tone === 'ok' ? 'sage' : tone === 'bad' ? 'rose' : 'amber'}" style="white-space:nowrap">${t}</span>`;
+const h2 = (t, r) => `<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">${t}</h2>${r ? `<span class="sc-muted" style="font-size:13.5px">${r}</span>` : ''}</div>`;
+const bar = (v, c) => `<div class="sc-bar" style="min-width:80px"><i style="width:${Math.max(0, Math.min(100, v * 100)).toFixed(1)}%;background:${c}"></i></div>`;
+const tile = (big, lab, sub, c) => `<div class="sc-card" style="padding:18px;display:flex;flex-direction:column;gap:4px"><span class="sc-muted" style="font-size:13px">${lab}</span><span style="font-size:22px;${c ? `color:${c}` : ''}">${big}</span>${sub ? `<span class="sc-faint">${sub}</span>` : ''}</div>`;
+const tbl = (head, rows, minw = 560) => `<div style="overflow-x:auto"><table class="sc-t" style="min-width:${minw}px"><thead><tr>${head.map((h, i) => `<th scope="col"${/^n:/.test(h) ? ' class="n"' : ''}>${h.replace(/^n:/, '')}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const route = () => { const a = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/'); return { k: a[0] || 'dang-nhap', args: a.slice(1) } };
+const pf = id => DATA.portfolio.find(x => x.id === id) || DATA.portfolio[0];
+const firmName = id => (pf(id) || {}).nm || id;
+const catsAur = () => pf('aur').use.map(u => u[0]).filter(c => !/Dự phòng/.test(c));
+const needNote = cat => { const c = L.capital(pf('aur'), 8).rows.find(r => r.cat === cat); return !!(c && c.to && c.act > c.to * 1.15) };
+function checkAll() { const used = new Set(); return ST.exp.map(e => { const v = L.verify(e, L.BANK9, used, needNote(e.cat)); if (v.ref) used.add(v.ref); return v }) }
+const unmatched = () => { const used = new Set(checkAll().map(v => v.ref).filter(Boolean)); return L.BANK9.filter(b => !used.has(b[0])) };
+const rep9 = () => ({ draft: ['Đang soạn', 'warn'], sent: ['Đã gửi, chờ xác minh', 'warn'], ok: ['Đã xác minh', 'ok'], back: ['Cần bổ sung', 'bad'] }[ST.rep9] || ['Đang soạn', 'warn']);
+
+/* ---------- GIẢI NGÂN: góp ý 1–4 và 8 ---------- */
+const TABS = [['von', 'Tình trạng vốn'], ['kpi', 'KPI trước và sau'], ['cat', 'Theo hạng mục'], ['adj', 'Điều chỉnh ngân sách']];
+function gnPanel() {
+  const p = pf(S.pf), m = L.curOf(p, S.month), tab = ST.tab || 'von';
+  const nav = `<div role="tablist" aria-label="Hiệu quả sử dụng vốn" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px">${TABS.map(t => `<button role="tab" aria-selected="${t[0] === tab}" data-hv="tab" data-v="${t[0]}" class="sc-btn sm ${t[0] === tab ? 'soft' : 'ghost'}">${t[1]}</button>`).join('')}</div>`;
+  let body = '';
+  if (tab === 'von') {
+    const c = L.capital(p, m), rep = Math.min(m, c.E);
+    body = `<div class="sc-g2" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px">${tile(usd(c.received), 'Đã nhận vào tài khoản phong tỏa', 'Vốn bậc 1 gọi được')}${tile(usd(c.disbursed), 'Đã giải ngân cho doanh nghiệp', 'Sau khi chốt đợt')}${tile(usd(c.spent), 'Đã thực chi', `Tới tháng ${c.m}, theo sao kê`)}${tile(usd(c.left), 'Còn lại', pc(c.left / c.b1) + ' vốn bậc 1')}${tile((c.gap > 0 ? '+' : c.gap < 0 ? '−' : '') + usd(Math.abs(c.gap)), 'Chênh lệch ngân sách', `So với kế hoạch tới tháng ${c.m}`, c.gap > c.planTo * 0.05 ? T.brandInk : T.sageInk)}</div>
+     ${tbl(['Hạng mục', 'n:Đã nhận', 'n:Kế hoạch tới nay', 'n:Đã thực chi', 'n:Còn lại', 'n:Chênh lệch'], c.rows.map(r => `<tr class="${r.to && r.act > r.to * 1.15 ? 'hl' : ''}"><th scope="row">${r.cat}</th><td class="n">${k$(r.plan)}</td><td class="n">${k$(r.to)}</td><td class="n">${k$(r.act)}</td><td class="n">${r.left < 0 ? "−" + k$(-r.left) : k$(r.left)}</td><td class="n ${r.gap > 0 && r.to && r.act > r.to * 1.15 ? 'sc-bad' : 'sc-muted'}">${r.gap > 0 ? '+' : r.gap < 0 ? '−' : ''}${k$(Math.abs(r.gap))}</td></tr>`))}
+     <p class="sc-faint" style="margin-top:10px">Nghìn USD. Đã thực chi chỉ cộng các khoản đã xác minh với sao kê. Báo cáo đã xác minh: ${rep}/${rep} tháng${p.id === 'aur' && ST.exp.length ? `; tháng 9: ${rep9()[0].toLowerCase()}` : ''}.</p>`;
+  } else if (tab === 'kpi') {
+    const K = L.kpis(p, m);
+    body = K.length ? tbl(['Chỉ số', 'n:Trước đầu tư', `n:Kỳ vọng tháng ${Math.min(m, L.endOf(p))}`, `n:Thực tế tháng ${Math.min(m, L.endOf(p))}`, 'n:Mục tiêu tháng 8', 'Mức đạt'], K.map(k => { const t = k.pct == null ? '' : k.pct >= 1 ? 'ok' : k.pct >= 0.8 ? 'warn' : 'bad';
+      return `<tr><th scope="row">${k.name}<br><span class="sc-muted" style="font-size:12.5px">${k.unit}${k.dir === 'down' ? ', càng thấp càng tốt' : ''}</span></th><td class="n">${num(k.before)}</td><td class="n sc-muted">${num(k.exp)}</td><td class="n" style="font-weight:500">${num(k.now)}</td><td class="n sc-muted">${num(k.target)}</td><td>${k.pct == null ? '<span class="sc-muted">Chưa có kỳ đo</span>' : k.pct < 0 ? pill('Giảm so với trước', 'bad') : pill(pc(k.pct), t)}</td></tr>` }), 640)
+      + `<p class="sc-faint" style="margin-top:10px">Mức đạt so với mức kỳ vọng tới tháng hiện tại (mục tiêu tháng 8 chia đều theo tháng). Nguồn: sao kê, nhật ký hệ thống qua API, dữ liệu bảo hiểm xã hội. KPI là giả định minh họa.</p>` : '<p class="sc-muted">Chưa có bộ KPI cho doanh nghiệp này.</p>';
+  } else if (tab === 'cat') {
+    const R = L.categories(p, m);
+    body = tbl(['Hạng mục', 'n:Đã chi / kế hoạch tới nay', 'KPI gắn với hạng mục', 'n:Trước → hiện tại', 'n:Mục tiêu', 'n:Kết quả', 'Hiệu quả'], R.map(r => { const e = L.effLabel(r.eff);
+      return `<tr class="${e[1] === 'bad' ? 'hl' : ''}"><th scope="row">${r.cat}</th><td class="n">${r.to ? pc(r.spend) : '—'}<br><span class="sc-muted" style="font-size:12.5px">${k$(r.act)} / ${k$(r.to)}</span></td><td>${r.kpi ? `${r.kpi.name}<br><span class="sc-muted" style="font-size:12.5px">${r.kpi.unit} · ${r.kpi.src}</span>` : '<span class="sc-muted">Không gắn KPI</span>'}</td><td class="n">${r.kpi ? num(r.kpi.before) + ' → ' + num(r.kpi.now) : '—'}</td><td class="n sc-muted">${r.kpi ? num(r.kpi.target) : '—'}</td><td class="n">${pc(r.pct)}</td><td>${r.kpi ? pill(e[0], e[1]) : '<span class="sc-muted">—</span>'}</td></tr>` }), 760)
+      + `<p class="sc-faint" style="margin-top:10px;line-height:1.6">Hiệu quả = mức đạt KPI chia cho tỷ lệ tiền đã chi so với kế hoạch tới nay. Từ 1 trở lên: mỗi đồng chi ra đem lại kết quả bằng hoặc hơn kế hoạch; dưới 0,7: kém hiệu quả.</p>`;
+  } else {
+    const q = L.proposal(p, m), sp = ST.prop[p.id] || { st: 0 }, done = sp.st >= 3;
+    body = q.needed ? `<div class="sc-row" style="gap:28px"><div class="sc-grow" style="flex-basis:520px">${h2('Đề xuất của trợ lý', `${usd(q.total)}, bằng ${pc(q.share)} vốn bậc 1`)}
+      ${tbl(['Chuyển từ', 'Sang', 'n:Số tiền', 'Lý do'], q.moves.map(x => `<tr><th scope="row">${x.from}</th><td>${x.to}</td><td class="n">${usd(x.amt)}</td><td class="sc-muted">${x.why}</td></tr>`), 520)}
+      ${q.notes.length ? `<div class="sc-list" style="margin-top:12px">${q.notes.map(n => `<p style="color:${T.amberInk}">${n}</p>`).join('')}</div>` : ''}</div>
+     <div class="sc-side" style="flex-basis:340px">${h2('Quy trình phê duyệt')}<p class="sc-muted" style="font-size:13.5px;line-height:1.6;margin-bottom:12px">Mức duyệt: ${q.level}.</p>
+      <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${L.FLOW.map((f, i) => `<li style="display:flex;gap:10px;align-items:center;font-size:14px"><span class="sc-dot ${i < sp.st || done ? 'done' : i === sp.st && !sp.rej ? 'cur' : ''}" style="flex:none">${i + 1}</span><span style="${i > sp.st ? `color:${T.muted}` : ''}">${f}</span></li>`).join('')}</ol>
+      ${sp.rej ? `<p style="color:${T.brandInk};font-size:14px;margin-top:12px">Đã từ chối: ${esc(sp.rej)}</p>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${done ? `<span style="color:${T.sageInk};font-size:14px">Ngân sách mới đã có hiệu lực.</span> <button class="sc-btn text sm" data-hv="prop" data-v="reset">Làm lại</button>` : sp.rej ? `<button class="sc-btn ghost sm" data-hv="prop" data-v="reset">Làm lại</button>` : `<button class="sc-btn sm" data-hv="prop" data-v="next">${L.FLOW[sp.st]}</button>${sp.st >= 1 ? `<button class="sc-btn text sm" data-hv="prop" data-v="rej">Từ chối</button>` : ''}`}</div>
+      ${sp.st>=1&&!done&&!sp.rej?`<label class="sc-field" style="margin-top:12px;font-size:13px">Lý do khi từ chối<input id="hv-rej" class="sc-input" style="font-size:14px;padding:9px 12px" placeholder="Bắt buộc khi từ chối"></label>`:''}
+      <p class="sc-faint" style="margin-top:8px">Mô phỏng: mỗi nút là thao tác của một bên.</p></div></div>`
+      : `<p style="color:${T.sageInk};font-size:15px">Không cần điều chỉnh: không hạng mục nào vượt quá 15% kế hoạch hay kém hiệu quả ở tháng ${m}.</p>`;
+  }
+  return `<section class="sc-panel" data-hv="gn" style="padding:30px 34px">${h2('Hiệu quả sử dụng vốn', `${p.nm} · tháng ${Math.min(m, L.endOf(p))}${m > L.endOf(p) ? ' (số chốt)' : ''}`)}${nav}<div role="tabpanel">${body}</div></section>`;
+}
+
+/* ---------- DOANH NGHIỆP: góp ý 5, 7, 8 ---------- */
+function smePanel() {
+  const p = pf('aur'), c = L.capital(p, 8), V = checkAll(), um = unmatched(), sent = ST.rep9 !== 'draft' && ST.rep9 !== 'back';
+  const canSend = ST.exp.length && V.every(v => v.st === 'ok') && !sent;
+  const R = L.categories(p, 8), low = R.filter(r => r.eff != null && r.eff < 0.85);
+  const opts = catsAur().map(x => `<option>${x}</option>`).join('');
+  const list = ST.exp.length ? tbl(['Ngày', 'Hạng mục', 'Nội dung', 'n:Số tiền', 'Chứng từ', 'Xác minh', ''], ST.exp.map((e, i) => { const v = V[i], s = L.VST[v.st];
+      return `<tr><td>${esc(e.day)}/T9</td><th scope="row">${esc(e.cat)}</th><td>${esc(e.what)}${e.note ? `<br><span class="sc-muted" style="font-size:12.5px">Giải trình: ${esc(e.note)}</span>` : ''}</td><td class="n">${usd(e.amt)}</td><td>${v.doc ? esc(e.doc) : `<span style="color:${T.amberInk}">Chưa có</span>`}</td><td>${pill(s[0], s[1])}${v.ref ? `<br><span class="sc-faint">${v.ref}</span>` : ''}${!v.note ? `<br><span class="sc-faint" style="color:${T.amberInk}">Hạng mục đang vượt kế hoạch: cần giải trình</span>` : ''}</td><td>${sent ? '' : `<button class="sc-btn text sm" data-hv="del" data-v="${i}" aria-label="Xóa khoản chi">Xóa</button>`}</td></tr>` }), 760)
+    : '<p class="sc-muted" style="font-size:14px">Chưa ghi khoản chi nào cho tháng 9.</p>';
+  return `<section data-hv="sme" style="display:flex;flex-direction:column;gap:22px">
+   ${h2('Quản lý vốn sau giải ngân', 'Mô phỏng sau khi giải ngân bậc 1, số chốt tháng 8')}
+   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${tile(usd(c.received), 'Vốn bậc 1 đã nhận')}${tile(usd(c.spent), 'Đã thực chi tới tháng 8', 'Đã xác minh 8/8 tháng')}${tile(usd(c.left), 'Còn lại')}${tile(pc(L.performance(p, 8).kpiPct), 'KPI đạt so với kỳ vọng', '4 chỉ số, đo tự động', T.sageInk)}</div>
+   <div class="sc-row" style="gap:28px">
+    <div class="sc-grow" style="flex-basis:560px;display:flex;flex-direction:column;gap:14px">
+     ${h2('Khoản chi tháng 9', `Báo cáo tháng 9: ${rep9()[0].toLowerCase()}`)}${list}
+     ${sent ? '' : `<form data-hv="form" class="sc-card" style="padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px" autocomplete="off">
+      <label class="sc-field">Hạng mục<select name="cat" class="sc-input" style="font-size:15px">${opts}</select></label>
+      <label class="sc-field">Số tiền (USD)<input name="amt" class="sc-input" inputmode="numeric" placeholder="Ví dụ 6.200" style="font-size:15px"></label>
+      <label class="sc-field">Nội dung<input name="what" class="sc-input" placeholder="Ví dụ: thuê máy chủ tháng 9" style="font-size:15px"></label>
+      <label class="sc-field">Ngày trong tháng 9<input name="day" class="sc-input" inputmode="numeric" placeholder="03" style="font-size:15px"></label>
+      <label class="sc-field">Chứng từ (hóa đơn, hợp đồng)<input name="file" type="file" class="sc-input" style="font-size:13px"></label>
+      <label class="sc-field">Giải trình (bắt buộc nếu hạng mục vượt kế hoạch)<input name="note" class="sc-input" style="font-size:15px"></label>
+      <p id="hv-err" class="sc-faint" style="grid-column:1/-1;color:${T.brandInk};display:none"></p>
+      <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="sc-btn sm" data-hv="add">Ghi khoản chi</button><span class="sc-faint">Tệp chỉ được đọc tên trên máy của bạn, không gửi đi đâu.</span></div></form>`}
+     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">${sent ? `<span style="color:${T.sageInk};font-size:14px">Đã gửi báo cáo tháng 9 cho nhà đầu tư và chuyên viên VIFC.</span>` : `<button class="sc-btn ${canSend ? '' : 'ghost'}" data-hv="send" ${canSend ? '' : 'disabled aria-disabled="true"'}>Gửi báo cáo tháng 9</button><span class="sc-muted" style="font-size:13.5px">${canSend ? 'Mọi khoản chi đã khớp sao kê và có chứng từ.' : 'Chỉ gửi được khi mọi khoản chi đã xác minh.'}</span>`}${ST.rep9 === 'back' ? `<span style="color:${T.brandInk};font-size:14px">Chuyên viên yêu cầu bổ sung: ${esc(ST.note.back || '')}</span>` : ''}</div></div>
+    <aside class="sc-side" style="flex-basis:340px;display:flex;flex-direction:column;gap:16px">
+     <div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px;font-weight:500">Khoản chi ra trên sao kê chưa ghi nhận</h2>
+      ${um.length ? um.map(b => `<p style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${b[1]}/T9 · ${b[3]}</span><span>${usd(b[2])}</span></p>`).join('') : `<p style="color:${T.sageInk};font-size:14px">Mọi khoản chi ra đã được ghi nhận.</p>`}
+      ${um.length && !sent ? `<button class="sc-btn soft sm" data-hv="demo" style="align-self:flex-start">Ghi nhận ${um.length} khoản này kèm chứng từ mẫu</button>` : ""}<p class="sc-faint">Đọc từ sao kê tài khoản nhận vốn. Mỗi khoản chi ra phải được ghi nhận kèm chứng từ.</p></div>
+     <div class="sc-list"><h2 style="font-size:16px;font-weight:500;margin-bottom:4px">Hạng mục cần giải trình</h2>${low.length ? low.map(r => `<p>${r.cat}: đã chi ${pc(r.spend)} kế hoạch, KPI đạt ${pc(r.pct)}<br><label class="sc-field" style="margin-top:6px;font-size:13px">Giải trình gửi nhà đầu tư<input class="sc-input" data-hv="why" data-v="${esc(r.cat)}" value="${esc(ST.note[r.cat] || '')}" style="font-size:14px;padding:9px 12px" placeholder="Vì sao kết quả thấp, sẽ làm gì"></label></p>`).join('') : '<p class="sc-muted">Không có hạng mục kém hiệu quả.</p>'}</div>
+    </aside></div></section>`;
+}
+
+/* ---------- DANH MỤC: góp ý 6 và 7 ---------- */
+function invPanel() {
+  const P = DATA.portfolio;
+  const rows = P.map(p => { const m = L.lastOf(p) > 8 ? 8 : L.lastOf(p), f = L.performance(p, m), e = L.effLabel(f.eff);
+    const r9 = p.id === 'aur' && ST.exp.length ? rep9() : null;
+    return `<tr><th scope="row"><a href="#/giai-ngan/${p.id}">${p.nm}</a><br><span class="sc-muted" style="font-size:12.5px">Số liệu tháng ${f.m}</span></th><td class="n">${usd(p.rot)}</td><td>${bar(f.used, T.sage)}<span class="sc-muted" style="font-size:12.5px">${pc(f.used)} vốn bậc 1</span></td><td class="n">${pc(f.kpiPct)}</td><td>${pill(e[0], e[1])}</td><td style="font-size:13px;line-height:1.5;color:${f.warn.length ? T.amberInk : T.sageInk}">${f.warn.length ? f.warn.slice(0, 2).join('<br>') : 'Không có'}</td><td>${r9 ? pill('Tháng 9: ' + r9[0].toLowerCase(), r9[1]) : pill(`Tháng ${f.m}: đã xác minh`, 'ok')}</td></tr>` });
+  return `<section data-hv="inv">${h2('Hiệu quả đầu tư', 'Bấm tên để xem chi tiết từng hạng mục')}${tbl(['Doanh nghiệp', 'n:Quỹ A đã giải ngân', 'Vốn bậc 1 đã sử dụng', 'n:KPI đạt', 'Hiệu quả vốn', 'Cảnh báo', 'Báo cáo gần nhất'], rows, 900)}
+   <p class="sc-faint" style="margin-top:10px">KPI đạt: trung bình mức đạt của các chỉ số so với kỳ vọng tới tháng hiện tại. Hiệu quả vốn: KPI đạt chia cho tỷ lệ tiền đã chi so với kế hoạch tới nay; từ 1 trở lên là mỗi đồng vốn đem lại kết quả bằng hoặc hơn kế hoạch.</p></section>`;
+}
+function repPanel() {
+  const p = pf('aur'), c = L.capital(p, 8), V = checkAll(), r9 = rep9(), open = ST.open;
+  const months = []; for (let i = 1; i <= 8; i++) months.push([i, 'Đã xác minh', 'ok', `05/T${i + 1}`]);
+  const row9 = ST.exp.length ? `<tr><th scope="row">Tháng 9</th><td>${pill(r9[0], r9[1])}</td><td class="n">${usd(ST.exp.reduce((s, e) => s + e.amt, 0))}</td><td class="n">${V.filter(v => v.doc).length}/${ST.exp.length}</td><td class="n">${V.filter(v => v.ref).length}/${ST.exp.length}</td><td><button class="sc-btn text sm" data-hv="open" data-v="9">${open === 9 ? 'Thu gọn' : 'Xem'}</button></td></tr>` : '';
+  const per = Math.round(c.spent / 8);
+  const detail = open === 9 ? `<div class="sc-card" style="padding:20px;margin-top:12px;display:flex;flex-direction:column;gap:10px"><h3 style="font-size:16px;font-weight:500;margin:0">Báo cáo tháng 9 của Aurora Pay</h3>
+     ${tbl(['Khoản chi', 'Hạng mục', 'n:Số tiền', 'Xác minh'], ST.exp.map((e, i) => `<tr><td>${esc(e.what)}${e.note ? `<br><span class="sc-muted" style="font-size:12.5px">Giải trình: ${esc(e.note)}</span>` : ''}</td><td>${esc(e.cat)}</td><td class="n">${usd(e.amt)}</td><td>${pill(L.VST[V[i].st][0], L.VST[V[i].st][1])}</td></tr>`), 520)}
+     ${Object.keys(ST.note).filter(k => k !== 'back' && ST.note[k]).map(k => `<p class="sc-muted" style="font-size:14px">Giải trình hạng mục ${esc(k)}: ${esc(ST.note[k])}</p>`).join('')}
+     ${ST.rep9 === 'sent' ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="sc-btn sm" data-hv="rep" data-v="ok">Chuyên viên VIFC xác minh</button><button class="sc-btn ghost sm" data-hv="rep" data-v="back">Yêu cầu bổ sung</button><span class="sc-faint">Mô phỏng thao tác của chuyên viên.</span></div>` : ''}</div>` : open && open <= 8 ? `<div class="sc-card" style="padding:20px;margin-top:12px"><p style="font-size:14px;line-height:1.6">Tháng ${open}: thực chi khoảng ${usd(per)}, mọi khoản khớp sao kê và có chứng từ. ${open === 8 ? `Chi tiết: ${L.LEDGER8.map(x => `${x[3].toLowerCase()} ${usd(x[4])}`).join('; ')}.` : ''}</p></div>` : '';
+  return `<section data-hv="rep">${h2('Báo cáo sau đầu tư: Aurora Pay', 'Doanh nghiệp gửi hằng tháng, đồng bộ sang nhà đầu tư kèm chứng từ')}
+   ${tbl(['Kỳ', 'Trạng thái', 'n:Thực chi', 'n:Có chứng từ', 'n:Khớp sao kê', ''], [row9, ...months.reverse().map(x => `<tr><th scope="row">Tháng ${x[0]}</th><td>${pill(x[1], x[2])}<span class="sc-faint" style="margin-left:8px">nộp ${x[3]}</span></td><td class="n">${usd(per)}</td><td class="n">${x[0] === 8 ? '6/6' : 'Đủ'}</td><td class="n">${x[0] === 8 ? '6/6' : 'Đủ'}</td><td><button class="sc-btn text sm" data-hv="open" data-v="${x[0]}">${open === x[0] ? 'Thu gọn' : 'Xem'}</button></td></tr>`)], 640)}
+   ${detail}${ST.exp.length ? '' : `<p class="sc-faint" style="margin-top:10px">Báo cáo tháng 9 sẽ hiện ở đây khi doanh nghiệp ghi khoản chi ở <a href="#/bang-dieu-khien">Bảng điều khiển doanh nghiệp</a>.</p>`}</section>`;
+}
+
+/* ---------- QUYỀN DỮ LIỆU: góp ý 8 ---------- */
+function accessPanel() {
+  const roles = ['Doanh nghiệp', 'Nhà đầu tư dẫn dắt', 'Nhà đầu tư khác trong đợt', 'Chuyên viên VIFC'];
+  const M = [['Tổng thực chi theo hạng mục', ['Nhập, sửa trước khi gửi', 'Xem', 'Xem', 'Xem, xác minh']], ['Chi tiết từng khoản chi', ['Nhập, sửa trước khi gửi', 'Xem', 'Không', 'Xem, xác minh']],
+    ['Chứng từ gốc', ['Tải lên', 'Xem khi cần', 'Không', 'Xem, xác minh']], ['KPI và giải trình', ['Giải trình', 'Xem, hỏi thêm', 'Xem KPI', 'Xem']],
+    ['Sao kê đối chiếu', ['Xem', 'Không', 'Không', 'Xem']], ['Điều chỉnh ngân sách', ['Đề xuất', 'Duyệt', 'Biểu quyết khi trên 15%', 'Ghi nhận']]];
+  return `<section data-hv="acc">${h2('Ai được xem gì trong dữ liệu sử dụng vốn', 'Mọi lượt xem đều ghi vào nhật ký truy cập')}
+   ${tbl(['Dữ liệu', ...roles], M.map(r => `<tr><th scope="row">${r[0]}</th>${r[1].map(x => `<td style="color:${x === 'Không' ? T.faint : T.ink}">${x}</td>`).join('')}</tr>`), 720)}
+   <p class="sc-faint" style="margin-top:10px;line-height:1.6">Ba lớp xác minh cho mỗi khoản chi: khớp khoản chi ra trên sao kê (sai chênh lệch tối đa 1%), có chứng từ, và có giải trình khi hạng mục vượt kế hoạch. Phân quyền là đề xuất của nhóm.</p></section>`;
+}
+
+/* ---------- CHÈN VÀO TRANG SAU MỖI LẦN VẼ LẠI ---------- */
+const frag = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content };
+const secBy = (main, text) => [...main.children].find(e => { const h = e.querySelector('h1,h2'); return h && h.textContent.trim().indexOf(text) === 0 });
+function put(main, html, after) { const a = after && secBy(main, after); if (a) { a.after(frag(html)); return }
+  const f = [...main.children].reverse().find(e => e.matches('p.sc-faint')); f ? f.before(frag(html)) : main.append(frag(html)) }
+function decorate() {
+  const main = ROOT.querySelector('main'); if (!main || main.querySelector('[data-hv]')) return;
+  const { k } = route();
+  try {
+    if (k === 'giai-ngan') put(main, gnPanel(), 'Tình hình sử dụng vốn bậc 1');
+    else if (k === 'danh-muc') { const panel = [...main.children].find(e => e.matches('section.sc-panel')); panel ? panel.after(frag(invPanel())) : put(main, invPanel()); put(main, repPanel()) }
+    else if (k === 'bang-dieu-khien') put(main, smePanel(), 'Việc cần làm');
+    else if (k === 'quyen-du-lieu') put(main, accessPanel());
+  } catch (e) { console.warn('StepCap hiệu quả vốn:', e) }
+}
+const redraw = (sel, html) => { const el = ROOT.querySelector(`[data-hv="${sel}"]`); if (el) el.replaceWith(frag(html)) };
+const toast = msg => { const t = document.createElement('div'); t.textContent = msg; t.setAttribute('role', 'status');
+  t.style.cssText = `position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:${T.ink};color:${T.ground};padding:12px 18px;border-radius:14px;font:500 14px ${T.font};z-index:9999`; document.body.appendChild(t); setTimeout(() => t.remove(), 2600) };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hv]'); if (!b || !ROOT.contains(b) || !b.dataset.hv) return;
+  const a = b.dataset.hv, v = b.dataset.v;
+  if (a === 'tab') { ST.tab = v; save(); redraw('gn', gnPanel()); const t = ROOT.querySelector(`[data-hv="tab"][data-v="${v}"]`); t && t.focus(); return }
+  if (a === 'prop') { const id = S.pf, sp = ST.prop[id] || { st: 0 };
+    if (v === 'next') { sp.st = Math.min(L.FLOW.length - 1, sp.st + 1); if (sp.st === L.FLOW.length - 1) sp.st = 3; delete sp.rej; toast(L.FLOW[sp.st - 1] + ': xong') }
+    else if (v === 'rej') { const r = (document.getElementById('hv-rej') || {}).value || ''; if (r.trim().length < 5) { const i = document.getElementById('hv-rej'); i && (i.classList.add('err'), i.focus()); return } sp.rej = r.trim() }
+    else { sp.st = 0; delete sp.rej }
+    ST.prop[id] = sp; save(); redraw('gn', gnPanel()); return }
+  if (a === 'add') { e.preventDefault(); const f = b.closest('form'), d = new FormData(f), err = document.getElementById('hv-err');
+    const amt = +String(d.get('amt') || '').replace(/\D/g, ''), day = String(d.get('day') || '').replace(/\D/g, '').slice(0, 2), what = String(d.get('what') || '').trim();
+    const file = f.querySelector('input[type=file]'), doc = file && file.files && file.files[0] ? file.files[0].name : '';
+    const msg = !amt ? 'Nhập số tiền.' : !what ? 'Nhập nội dung khoản chi.' : !day || +day < 1 || +day > 30 ? 'Nhập ngày từ 01 đến 30.' : '';
+    if (msg) { err.textContent = msg; err.style.display = 'block'; return }
+    ST.exp.push({ cat: String(d.get('cat')), amt, day: day.padStart(2, '0'), what, doc, note: String(d.get('note') || '').trim() }); save(); redraw('sme', smePanel()); return }
+  if (a === 'demo') { const D9 = { 'SK-0903': ['Công nghệ', 'Thuê máy chủ đám mây tháng 9', 'Hóa đơn GTGT số 0001688', ''], 'SK-0910': ['Quảng cáo', 'Quảng cáo trực tuyến tháng 9', 'Hóa đơn GTGT số 0004702', 'Duy trì quảng cáo cho đợt mở rộng cửa hàng quý 4'], 'SK-0925': ['Nhân sự', 'Lương nhân sự tháng 9', 'Bảng lương, chứng từ bảo hiểm xã hội', ''] };
+    unmatched().forEach(x => { const d = D9[x[0]]; if (d) ST.exp.push({ cat: d[0], amt: x[2], day: x[1], what: d[1], doc: d[2], note: d[3] }) }); save(); redraw('sme', smePanel()); toast('Đã ghi nhận kèm chứng từ mẫu'); return }
+  if (a === 'del') { ST.exp.splice(+v, 1); save(); redraw('sme', smePanel()); return }
+  if (a === 'send') { if (b.disabled) return; ST.rep9 = 'sent'; save(); redraw('sme', smePanel()); toast('Đã gửi báo cáo tháng 9 cho nhà đầu tư'); return }
+  if (a === 'open') { ST.open = ST.open === +v ? null : +v; redraw('rep', repPanel()); return }
+  if (a === 'rep') { if (v === 'back') { ST.rep9 = 'back'; ST.note.back = 'Bổ sung hợp đồng cho khoản chi quảng cáo' } else ST.rep9 = 'ok'; save(); redraw('rep', repPanel()); redraw('inv', invPanel()); toast(v === 'ok' ? 'Báo cáo tháng 9 đã xác minh' : 'Đã yêu cầu doanh nghiệp bổ sung'); return }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.hv === 'why') { ST.note[t.dataset.v] = t.value.trim(); save() } });
+document.addEventListener('submit', e => { if (e.target.matches('[data-hv="form"]')) e.preventDefault() });
+new MutationObserver(decorate).observe(ROOT, { childList: true }); decorate();
+document.addEventListener('click', e => { if (e.target.closest('[data-x="reset"]')) { ST.exp = []; ST.rep9 = 'draft'; ST.prop = {}; ST.note = {}; ST.open = null; ST.tab = 'von'; try { localStorage.removeItem(KEY) } catch (x) { } } }, true);
+window.StepCapVonUI = { state: ST, reset() { localStorage.removeItem(KEY); location.reload() }, decorate };
+})();
+</script>
 </body>
 </html>
