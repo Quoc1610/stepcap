@@ -3201,9 +3201,9 @@ function enter() {
   const main = ROOT.querySelector('main'), kids = main ? [...main.children] : [...ROOT.children].filter(e => e.tagName !== 'HEADER' && e.tagName !== 'FOOTER');
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   kids.forEach((el, i) => { if (el.classList.contains('sc-art')) return;
-    el.style.animation = `${calm ? 'scFade' : 'scEnter'} .9s cubic-bezier(.2,.7,.2,1) both`;
+    el.style.animation = `${calm ? 'scFade' : 'scEnter'} 1.4s cubic-bezier(.25,.6,.3,1) both`;
     /* khi máy bật "giảm chuyển động", kiểu cũ ép độ trễ về 0 nên mọi khối hiện cùng lúc: đặt lại độ trễ ở mức ưu tiên cao, và chỉ làm mờ dần, không trượt */
-    el.style.setProperty('animation-delay', (Math.min(i, 9) * 0.18).toFixed(2) + 's', 'important');
+    el.style.setProperty('animation-delay', (Math.min(i, 9) * 0.35).toFixed(2) + 's', 'important');
     el.addEventListener('animationend', e => { if (e.target === el) { el.style.animation = ''; el.style.removeProperty('animation-delay') } }) });
 }
 function decorate() {
