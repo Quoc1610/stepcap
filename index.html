@@ -1829,7 +1829,7 @@ V['ve-stepcap'] = () => { const L=LAWS[S.law]||LAWS[0];
    <p style="background:${T.surface};border-radius:18px;padding:18px 22px;font-size:15px;line-height:1.65"><span style="color:${T.lavInk}">Điều ${L[0]}:</span> ${L[2]}</p>
    <p class="sc-muted" style="font-size:14px;line-height:1.6;max-width:860px">Phần StepCap thêm vào: kiểm số liệu từ gốc theo các nguyên tắc của Thông tư 64/2024/TT-NHNN và Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, và chia vốn theo mốc.</p></section>
   <section><h2 class="sc-h2" style="margin-bottom:16px">Lộ trình: đạt điều kiện mới chuyển giai đoạn</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">${road.map(x=>`<div style="flex:${x[3]?'1 1 170px':'2 1 240px'};border-radius:18px;padding:18px 20px;${x[3]?`border:1px dashed ${T.amber}`:`background:${T.surface}`}"><p style="font-size:15px;font-weight:500;color:${x[3]?T.amberInk:T.ink}">${x[0]}</p>${x[1]?`<p class="sc-muted" style="font-size:12.5px;margin-top:4px">${x[1]}</p>`:''}<p style="font-size:13.5px;line-height:1.55;margin-top:8px;color:${T.ink2}">${x[2]}</p></div>`).join('')}</div></section>
-  <section><h2 class="sc-h2" style="margin-bottom:16px">Vì sao cần StepCap</h2><div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${[['Quỹ đầu tư mạo hiểm','Vốn mạo hiểm vào Việt Nam năm 2025 khoảng 215 triệu USD, 41 thương vụ, giảm khoảng 30%.','Nguồn: VinVentures',0],['Doanh nghiệp tự gọi vốn','Số liệu do doanh nghiệp tự khai; quỹ nước ngoài phải tự kiểm, tốn thời gian và chi phí.','Rào cản: niềm tin',0],['Gọi vốn cộng đồng thông thường','Seedrs, Crowdcube giải ngân một lần khi đợt thành công, không chia theo mốc.','Nguồn: trang phí Seedrs, Crowdcube',0],['StepCap','Số liệu lấy từ gốc và khớp 3 nguồn; tiền giải ngân theo bậc; hồ sơ uy tín dùng lại cho vòng sau.','Phí 5%, chỉ trả khi thành công',1]].map(x=>`<div class="sc-card" style="padding:22px;${x[3]?`background:rgba(227,107,118,.12);box-shadow:inset 0 0 0 1px rgba(227,107,118,.45)`:''}"><p style="font-size:16px;font-weight:500">${x[0]}</p><p style="font-size:14px;line-height:1.6;margin-top:8px;color:${T.ink2}">${x[1]}</p><p class="sc-faint" style="margin-top:10px">${x[2]}</p></div>`).join('')}</div></section>
+  <section><h2 class="sc-h2" style="margin-bottom:16px">Vì sao cần StepCap</h2><div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${[['Quỹ đầu tư mạo hiểm','Vốn mạo hiểm vào Việt Nam năm 2025 khoảng 215 triệu USD, 41 thương vụ, giảm khoảng 30% so với năm 2024.','Nguồn: VinVentures',0],['Doanh nghiệp tự gọi vốn','Số liệu do doanh nghiệp tự khai; quỹ nước ngoài phải tự kiểm, tốn thời gian và chi phí.','Rào cản: niềm tin',0],['Gọi vốn cộng đồng thông thường','Seedrs, Crowdcube giải ngân một lần khi đợt thành công, không chia theo mốc.','Nguồn: trang phí Seedrs, Crowdcube',0],['StepCap','Số liệu lấy từ gốc và khớp 3 nguồn; tiền giải ngân theo bậc; hồ sơ uy tín dùng lại cho vòng sau.','Phí 5%, chỉ trả khi thành công',1]].map(x=>`<div class="sc-card" style="padding:22px;${x[3]?`background:rgba(227,107,118,.12);box-shadow:inset 0 0 0 1px rgba(227,107,118,.45)`:''}"><p style="font-size:16px;font-weight:500">${x[0]}</p><p style="font-size:14px;line-height:1.6;margin-top:8px;color:${T.ink2}">${x[1]}</p><p class="sc-faint" style="margin-top:10px">${x[2]}</p></div>`).join('')}</div></section>
   <section class="sc-list"><h2 class="sc-h2" style="margin-bottom:8px">Minh bạch về bản trình diễn</h2>${[['Tham khảo','Bài giảng ThS. Nguyễn Thị Thùy Dương; Nghị định 324/2025/NĐ-CP; ý tưởng Open API của nhóm.'],['Tự phát triển','Bậc vốn theo mốc, nhà đầu tư dẫn dắt từ 10%, hồ sơ uy tín, ba tầng dữ liệu, Lá chắn.'],['Giả định',`Tên ${C.length} doanh nghiệp, mọi số liệu, mức phí và danh mục ngành ưu tiên.`],['Dùng AI','Hỗ trợ tìm nguồn và dựng giao diện; nhóm tự kiểm tra lại.']].map(x=>`<p><span style="color:${T.lavInk}">${x[0]}:</span> ${x[1]}</p>`).join('')}</section></main>`;
 };
 
@@ -1875,7 +1875,7 @@ function firmCard(f){ const t=tsc(f), on=S.pick===f.id;
    <p style="font-size:13px;line-height:1.5;color:${T.ink2}"><span class="sc-muted">Gọi ${fmt(f.raise)} USD để:</span> ${purOf(f).t.toLowerCase()}</p>
    <div style="display:flex;align-items:center;gap:8px;margin-top:auto"><span class="sc-bar"><i style="width:${Math.min(100,f.sub||0)}%;background:${T.lav}"></i></span><span style="font-size:12.5px">${f.sub?f.sub+'%':'0%'}</span></div>
    <p style="display:flex;justify-content:space-between;font-size:12.5px"><span class="${dataCls(f)}">${dataTxt(f)}</span>${t?`<span style="color:${tcol(t.score)}">Tin cậy ${t.score}</span>`:''}</p></article>` }
-function firmRows(){ const list=firmList();
+function firmRows3(){ const list=firmList();
   if(!list.length) return `<div class="sc-card" style="display:flex;flex-direction:column;gap:12px"><p style="font-size:18px;font-weight:400">Chưa có doanh nghiệp nào khớp${S.q?` "${esc(S.q)}"`:' bộ lọc này'}</p><p class="sc-muted" style="font-size:14px;line-height:1.6">Sàn có ${C.length} doanh nghiệp. Bỏ bớt chữ hoặc bỏ một điều kiện lọc.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="sc-btn soft sm" data-x="fclear">Bỏ tìm kiếm và bộ lọc</button></div></div>`;
   if(S.view==='the') return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">${list.map(firmCard).join('')}</div>`;
   return `<div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:34%">Doanh nghiệp</th><th scope="col" class="n" style="width:13%">Doanh thu 12T</th><th scope="col" class="n" style="width:11%">Tăng trưởng</th><th scope="col" class="n" style="width:10%">Đủ chi</th><th scope="col" style="width:16%">Số liệu</th><th scope="col" style="width:16%">Đã đăng ký</th></tr></thead><tbody>
@@ -2094,7 +2094,7 @@ const CSS4=`
 function mount(el){
   if(!document.getElementById('sc-style')){
     const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap'; document.head.appendChild(l);
-    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4+CSS5; document.head.appendChild(s) }
+    const s=document.createElement('style'); s.id='sc-style'; s.textContent=CSS+CSS2+CSS3+CSS4+CSS5+CSS6+CSS7; document.head.appendChild(s) }
   ROOT=el; ROOT.classList.add('sc-root'); bind(); bindX(); document.addEventListener('keydown',keys); document.addEventListener('keydown',monKeys); addEventListener('resize',onResize); addEventListener('hashchange',setTitle); render(); setTitle(); return ROOT }
 /* Aurora Pay: diễn biến đợt gọi vốn (trước đây để trống) */
 { const a=C.find(c=>c.id==='aur'); if(a&&!a.tr) a.tr=[['Tháng 0','Lên sàn, khớp 3 nguồn','ok'],['Đang mở','Đợt 1: 62% đã đăng ký, còn 18 ngày','info'],['Sau 6 tháng','Kiểm mốc: doanh thu tháng ×2','gray']] }
@@ -2144,6 +2144,97 @@ const gn4=V['giai-ngan'];
 V['giai-ngan'] = () => { let h=gn4(); const i=h.indexOf('Bậc 1 đã dùng vào đâu'); if(i<0) return h; const a=h.indexOf('<thead>',i), b=h.indexOf('</tbody>',i); if(a<0||b<0) return h;
   const t0=h.lastIndexOf('<table',a), t1=h.indexOf('</table>',b); if(t0<0||t1<0) return h.slice(0,a)+useTable()+h.slice(b+8);
   return h.slice(0,t0)+'<div style="overflow-x:auto">'+h.slice(t0,a).replace('<table class="sc-t"','<table class="sc-t" style="min-width:560px"')+useTable()+'</table></div>'+h.slice(t1+8) };
+
+/* ---------- 15. SỬA THEO GÓP Ý: ĐẶT CỌC AURORA, HỒ SƠ CHƯA LÊN SÀN, NHÃN TẠM GIỮ, ĐIỆN THOẠI ---------- */
+S.deps=S.deps||{};
+/* (1) Một ô đặt cọc dùng chung cho mọi đợt đang mở, kể cả Aurora Pay */
+function dep2Calc(c){ const left=Math.round(c.raise*(100-(c.sub||0))/100), v=+S.dep2||0, bad=v<1000||v>left, aur=c.id==='aur';
+  return {left,v,bad,coc:v*.1,rest:v*.9,lab:aur?'Cổ phần dự kiến':'Tỷ lệ trong đợt',part:aur?(v/c.raise*20).toFixed(2).replace('.',','):(v/c.raise*100).toFixed(1).replace('.',',')} }
+const depHint=k=>k.bad?(k.v>k.left?`Đợt chỉ còn ${fmt(k.left)} USD chưa có người mua. Nhập từ 1.000 đến ${fmt(k.left)} USD.`:`Mức tối thiểu là 1.000 USD. Nhập từ 1.000 đến ${fmt(k.left)} USD.`):`Còn ${fmt(k.left)} USD chưa có người mua. Tối thiểu 1.000 USD.`;
+function depBox(c,id){ const k=dep2Calc(c), done=S.deps[c.id];
+  return `<section ${id?`id="${id}"`:''} class="sc-panel" style="padding:32px 36px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+   <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">${c.id==='aur'?'Đặt cọc vào bậc 1':'Đặt cọc vào đợt này'}</h2><p class="sc-muted" style="font-size:14px;line-height:1.6">Nộp trước 10% vào tài khoản phong tỏa. Đợt dưới 80% khi hết hạn thì hủy và hoàn tiền trong 7 ngày làm việc.</p>
+    <div><button class="sc-btn ${k.bad?'soft':''}" data-x="${k.bad?'depmax':'dep2'}" data-v="${c.id}" id="sc-dep2btn">${k.bad?`Mua hết ${fmt(k.left)} USD`:`Đặt cọc ${fmt(k.coc)} USD`}</button></div>
+    ${done?`<p style="font-size:14px;line-height:1.6;color:${T.sageInk}">Đã đặt cọc ${fmt(done*.1)} USD cho ${fmt(done)} USD đăng ký mua. <a href="#/danh-muc">Xem trong Danh mục</a></p>`:''}</div>
+   <label class="sc-field" style="flex:1 1 240px">Số tiền muốn mua (USD)<input id="sc-dep2" data-firm="${c.id}" class="sc-input ${k.bad?'err':''}" inputmode="numeric" value="${fmt(k.v)}" aria-invalid="${k.bad}" aria-describedby="sc-dep2hint"><span id="sc-dep2hint" class="sc-faint" style="color:${k.bad?T.brandInk:T.faint}">${depHint(k)}</span></label>
+   <dl style="flex:1 1 260px;margin:0;display:flex;flex-direction:column;gap:12px;font-size:14px">${[['Cọc 10% nộp ngay','sc-d1',fmt(k.coc)+' USD'],['Phần còn lại khi chốt','sc-d2',fmt(k.rest)+' USD'],[k.lab,'sc-d3',k.part+'%']].map(x=>`<div style="display:flex;justify-content:space-between;gap:12px"><dt class="sc-muted">${x[0]}</dt><dd id="${x[1]}" style="margin:0;font-weight:500">${x[2]}</dd></div>`).join('')}</dl></section>` }
+function inp3(t){ if(t.id!=='sc-dep2') return false; S.dep2=+String(t.value).replace(/\D/g,'')||0; const c=firm(t.dataset.firm); if(!c) return true; const k=dep2Calc(c), e=(id,x)=>{const n=gid(id); if(n) n.textContent=x};
+  e('sc-d1',fmt(k.coc)+' USD'); e('sc-d2',fmt(k.rest)+' USD'); e('sc-d3',k.part+'%'); t.classList.toggle('err',k.bad); t.setAttribute('aria-invalid',k.bad);
+  const b=gid('sc-dep2btn'); if(b){ b.dataset.x=k.bad?'depmax':'dep2'; b.textContent=k.bad?`Mua hết ${fmt(k.left)} USD`:`Đặt cọc ${fmt(k.coc)} USD`; b.classList.toggle('soft',k.bad) }
+  const h=gid('sc-dep2hint'); if(h){ h.style.color=k.bad?T.brandInk:T.faint; h.textContent=depHint(k) } return true }
+function act4(a,k,v){
+  if(a==='mon'){ monStep(+v); return true }
+  if(a==='monset'){ S.month=+v; render(); return true }
+  if(a==='dep2'){ const c=firm(v); if(!c) return true; const d=dep2Calc(c); if(d.bad){ toast(depHint(d)); return true } S.deps[c.id]=d.v; render(); toast(`Đã đặt cọc ${fmt(d.coc)} USD vào tài khoản phong tỏa cho ${c.nm} (mô phỏng)`); return true }
+  if(a==='depmax'){ const c=firm(v); if(c){ S.dep2=dep2Calc(c).left; render(); const i=gid('sc-dep2'); if(i) i.focus() } return true }
+  if(a==='depundo'){ const c=firm(v); delete S.deps[v]; render(); toast(`Đã rút khoản cọc${c?' ở '+c.nm:''}; tiền hoàn về tài khoản gốc (mô phỏng)`); return true }
+  if(a==='ptabdep'){ S.ptab='tq'; render(); setTimeout(()=>{ const s=gid('sc-datcoc'); if(s) s.scrollIntoView({behavior:'smooth',block:'center'}) },60); return true }
+  return false }
+
+/* (2) Đường dẫn hồ sơ của doanh nghiệp chưa có trên sàn */
+function notListed(id){ const cel=id==='cel', nm=(typeof APP!=='undefined'&&APP&&APP.info&&APP.info.nm)||'Celadon Pay';
+  return top('kham-pha','inv')+`<main class="sc-main" style="padding-top:56px"><span data-tc hidden></span>
+  <section class="sc-panel" style="display:flex;flex-direction:column;gap:16px;align-items:flex-start;max-width:780px"><span class="sc-pill amber">Chưa lên sàn</span>
+   <h1 class="sc-h1s">${cel?esc(nm)+' chưa lên sàn':'Doanh nghiệp này chưa lên sàn'}</h1>
+   <p class="sc-lead">${cel?'Hồ sơ đang ở khâu thẩm định. Nhà đầu tư chỉ xem được hồ sơ sau khi chuyên viên VIFC duyệt và StepCap đối chiếu xong ba nguồn dữ liệu.':'Không có hồ sơ nào trên sàn ứng với đường dẫn này. Có thể doanh nghiệp chưa được duyệt, hoặc đường dẫn bị gõ sai.'}</p>
+   <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="sc-btn" href="#/kham-pha">Xem ${C.length} doanh nghiệp trên sàn</a>${cel?'<a class="sc-btn ghost" href="#/duyet">Mở bàn duyệt của chuyên viên</a>':''}</div></section>
+  <p class="sc-faint">Dữ liệu mô phỏng.</p></main>` }
+
+/* (3) Nhãn "Tạm giữ do phía nhà đầu tư" cho doanh nghiệp có khoản cọc bị Radar giữ */
+const HELD={}; AML.forEach(a=>{ if(a.status==='held') HELD[a.firm]=a });
+const HPILL=`<span class="sc-pill amber" style="padding:2px 8px;font-size:11.5px;white-space:nowrap">Tạm giữ do phía nhà đầu tư</span>`;
+function heldMark(h){ Object.keys(HELD).forEach(id=>{ const f=firm(id); if(!f) return;
+  h=h.split(`</span><span>${f.nm}<br>`).join(`</span><span>${f.nm} ${HPILL}<br>`).split(`font-weight:500">${f.nm}<br>`).join(`font-weight:500">${f.nm}<br>${HPILL}<br>`) }); return h }
+function firmRows(){ return heldMark(firmRows3()) }
+function heldBanner(c){ const a=HELD[c.id], t=tsc(c);
+  return `<p style="background:rgba(232,194,122,.1);border:1px solid rgba(232,194,122,.35);color:${T.amberInk};border-radius:16px;padding:16px 18px;font-size:14.5px;line-height:1.65"><strong style="font-weight:500">Tạm giữ do phía nhà đầu tư.</strong> Radar đang giữ một số khoản cọc của đợt này vì dấu hiệu ở phía người mua: ${a.sign.charAt(0).toLowerCase()+a.sign.slice(1)}. ${t?`Điểm tin cậy ${t.score} đo số liệu của doanh nghiệp nên không đổi; `:''}tiến độ đợt được tính lại sau khi loại các khoản này. <a href="#/la-chan" style="color:${T.amberInk};text-decoration:underline">Xem vụ việc ở Lá chắn</a></p>` }
+const lc5=V['la-chan'];
+V['la-chan'] = () => heldMark(lc5()).replace('Hồ sơ có chỗ lệch chưa giải thích bị chặn ở mức 49.','Hồ sơ có chỗ lệch chưa giải thích bị chặn ở mức 49. Nhãn "Tạm giữ do phía nhà đầu tư" nghĩa là Radar đang giữ khoản cọc vì dấu hiệu ở phía người mua; điểm số liệu của doanh nghiệp không vì thế mà giảm.');
+
+const hs5=V['ho-so'];
+V['ho-so'] = () => { const id=(S.args||[])[0]; if(id&&!firm(id)) return notListed(id);
+  let h=hs5(); const c=firm(id||'aur');
+  if(c.id==='aur'){ const a=h.indexOf('<section id="sc-datcoc"'); if(a>=0){ const b=h.indexOf('</section>',a); if(b>=0) h=h.slice(0,a)+depBox(c,'sc-datcoc')+h.slice(b+10) } }
+  if(HELD[c.id]){ const n=h.indexOf('</nav>',h.indexOf('<main')); if(n>=0) h=h.slice(0,n+6)+heldBanner(c)+h.slice(n+6) }
+  return h };
+
+/* Khoản cọc vừa đặt hiện trong Danh mục */
+const dm5=V['danh-muc'];
+V['danh-muc'] = () => { const h=dm5(), ids=Object.keys(S.deps).filter(firm); if(!ids.length) return h; const m=h.indexOf('<main'), i=h.indexOf('</section>',m); if(m<0||i<0) return h;
+  const sum=ids.reduce((s,x)=>s+S.deps[x]*.1,0);
+  return h.slice(0,i+10)+`<section><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Khoản cọc đang giữ</h2><span class="sc-muted" style="font-size:14px">${fmt(sum)} USD trong tài khoản phong tỏa</span></div>
+   <div style="overflow-x:auto"><table class="sc-t" style="min-width:560px"><thead><tr><th scope="col">Doanh nghiệp</th><th scope="col" class="n">Đăng ký mua</th><th scope="col" class="n">Cọc 10% đã nộp</th><th scope="col">Trạng thái đợt</th><th scope="col"></th></tr></thead><tbody>
+   ${ids.map(x=>{const c=firm(x),v=S.deps[x];return `<tr><th scope="row"><a class="sc-firm" href="#/ho-so/${c.id}" style="color:${T.ink}"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span>${c.nm}<br><span class="sc-muted" style="font-size:13px">${c.cat}</span></span></a></th><td class="n">${fmt(v)} USD</td><td class="n" style="font-weight:500">${fmt(v*.1)} USD</td><td>${c.st}${c.sub?` · ${c.sub}% đã đăng ký`:''}</td><td class="n"><button class="sc-btn text sm" data-x="depundo" data-v="${c.id}">Rút cọc</button></td></tr>`}).join('')}</tbody></table></div>
+   <p class="sc-faint" style="margin-top:10px">Đợt đủ 80% thì nộp phần còn lại trong 5 ngày làm việc; không đủ thì khoản cọc được hoàn về tài khoản gốc.</p></section>`+h.slice(i+10) };
+
+/* (5) Màn hình hẹp tự dùng kiểu thẻ ở Khám phá */
+{ let v=S.view||'bang'; const mq=window.matchMedia?matchMedia('(max-width:760px)'):null;
+  Object.defineProperty(S,'view',{get(){ return mq&&mq.matches?'the':v },set(x){ v=x },configurable:true,enumerable:true});
+  if(mq&&mq.addEventListener) mq.addEventListener('change',()=>{ if(ROOT) render() }) }
+
+const CSS6=`
+@media (max-width:760px){
+ .sc-seg{display:none}
+ .sc-panel[aria-label="Bậc thang vốn"]{overflow-x:auto}
+ .sc-panel[aria-label="Bậc thang vốn"]>svg{width:920px;min-width:920px;max-width:none}
+ .sc-panel[aria-label="Bậc thang vốn"]::after,.sc-root :has(>svg[aria-label^="Bậc thang vốn:"])::after{content:"Vuốt ngang để xem đủ các bậc";display:block;position:sticky;left:0;margin-top:8px;font-size:12.5px;color:${T.faint}}
+ .sc-root :has(>svg[aria-label^="Bậc thang vốn:"]){overflow-x:auto;max-width:100%}
+ .sc-root svg[aria-label^="Bậc thang vốn:"]{width:540px;min-width:540px;max-width:none}
+ .sc-top{gap:12px 16px;padding-top:12px;padding-bottom:12px}
+ .sc-nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;order:3;scrollbar-width:none}.sc-nav a{white-space:nowrap}
+ .sc-search{min-width:0;flex:1 1 100%;order:4}
+}`;
+/* Màn hình đăng nhập trên điện thoại: chữ không đè lên hình bậc thang */
+const CSS7=`
+@media (max-width:760px){
+ .sc-login>section:first-child{padding:28px 24px 170px!important;min-height:0!important}
+ .sc-login>section:first-child>div{margin-top:36px!important}
+ .sc-login>section:first-child>svg{opacity:.6}
+ .sc-login>section:last-child{padding:36px 24px 44px!important}
+ .sc-login h1{font-size:38px!important;line-height:1.12!important}
+ .sc-main{padding-top:32px;gap:36px}
+ .sc-panel[aria-label="Bậc thang vốn"]{padding:24px 20px 20px!important}
+}`;
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
