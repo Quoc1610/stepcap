@@ -2286,6 +2286,14 @@ const CSS10=`
  .sc-team{font-size:11px;letter-spacing:.14em}
  .sc-stairs{flex:none;height:170px;min-height:0;width:calc(100% + 48px);margin:24px -24px 0;opacity:.85}
 }`;
+/* Tiêu đề trang bìa: đo bề rộng chữ thật rồi đặt cỡ cho vừa khít một hàng, không phụ thuộc phông nào tải được */
+function fitCover(){ const h=document.querySelector('.sc-cover-h1'); if(!h) return; if(window.matchMedia&&matchMedia('(max-width:760px)').matches){ h.style.fontSize=''; return }
+  h.style.fontSize='100px'; h.style.textAlignLast='left'; const r=document.createRange(); r.selectNodeContents(h); const nat=r.getBoundingClientRect().width, box=h.clientWidth;
+  h.style.textAlignLast=''; if(nat>0&&box>0) h.style.fontSize=(100*box/nat*.985).toFixed(2)+'px'; else h.style.fontSize='' }
+const dn6=V['dang-nhap'];
+V['dang-nhap'] = () => { requestAnimationFrame(fitCover); setTimeout(fitCover,400); return dn6() };
+addEventListener('resize',()=>requestAnimationFrame(fitCover));
+if(document.fonts){ document.fonts.ready.then(fitCover); if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',fitCover) }
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
