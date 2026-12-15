@@ -854,7 +854,7 @@ const StepCapUI = (() => {
 /* ---------- 1. MÀU, PHÔNG, KIỂU ---------- */
 const T = {
   ground:'#1D2030', surface:'#252A3D', raised:'#2D3349', field:'#1D2030', hair:'rgba(236,234,244,.07)', line:'rgba(236,234,244,.14)',
-  ink:'#ECEAF4', ink2:'#C3C1D8', muted:'#A7A6BF', faint:'#8C8BA6',
+  ink:'#ECEAF4', ink2:'#C3C1D8', muted:'#A7A6BF', faint:'#A3A2BC',
   brand:'#E36B76', brandInk:'#F2A7AE', lav:'#B5A8E8', lavInk:'#C9BEF2', sage:'#8CCFC0', sageInk:'#A9DDD1', amber:'#E8C27A', amberInk:'#F1DDB1',
   font:"Lexend, system-ui, -apple-system, 'Segoe UI', sans-serif",
 };
@@ -3448,6 +3448,68 @@ function decorate() { try { nextBlock(); footer(); linkNames(); palButton(); onS
 new MutationObserver(decorate).observe(ROOT, { childList: true }); decorate();
 document.addEventListener('click', e => { if (e.target.closest('[data-fl="pal"]')) { palOpen(); return } setTimeout(() => { linkNames(); palButton() }, 30); setTimeout(palButton, 140) });
 window.StepCapFlow = { open: palOpen, close: palClose, items: palItems, nextCards };
+})();
+</script>
+<script>
+/* =========================================================================
+   StepCap – LỚP CHỈNH THEO TIÊU CHÍ IMPECCABLE (pbakaus/impeccable, bản công khai)
+   Chỉ sửa phần nhìn, nạp sau cùng. Mỗi mục ghi tiêu chí đã áp dụng.
+   Giữ nguyên theo lựa chọn của người dùng: tông tối, màu nhấn đỏ, nền Galaxy và thẻ kính
+   ở trang bìa, tốc độ hiện dần chậm khi đổi trang.
+   ========================================================================= */
+(() => {
+if (typeof document === 'undefined' || typeof StepCapUI === 'undefined') return;
+const T = StepCapUI.THEME, ROOT = document.getElementById('stepcap') || document.querySelector('.sc-root'); if (!ROOT) return;
+const EASE = 'cubic-bezier(.16,1,.3,1)';
+const CSS = `
+/* nền: bỏ vệt sáng tỏa tròn sau nội dung, dùng một màu nền */
+.sc-root{background:#1C1F2F!important;background-attachment:scroll!important;font-size:16px}
+/* tiêu đề mục: bỏ vạch màu bên trái, phân cấp bằng cỡ và độ đậm */
+.sc-h2::before{content:none!important}
+.sc-h2{font-size:21px}
+.sc-root h1,.sc-root h2,.sc-root h3{text-wrap:balance}
+.sc-root p,.sc-root li,.sc-root td{text-wrap:pretty}
+/* cỡ chữ: không dùng chữ dưới 13px; chữ đọc 16px */
+.sc-lead{font-size:16px!important}
+.sc-faint,.sc-kbd,.sc-pal-g,.sc-pal-in kbd,.sc-pal-i small,.sc-pal-f{font-size:13px!important}
+.sc-root [style*="font-size:11px"],.sc-root [style*="font-size:11.5px"],.sc-root [style*="font-size:12px"],.sc-root [style*="font-size:12.5px"],
+.sc-root [style*="font-size: 12px"],.sc-root [style*="font-size: 12.5px"]{font-size:13px!important}
+.sc-pill{font-size:13px}
+.sc-t thead th{font-size:13px!important}
+/* độ tương phản: chữ phụ đạt 4,5:1 trên cả nền trang và nền thẻ */
+.sc-faint{color:${T.faint}}
+.sc-foot{color:#A9A8C2!important}
+.sc-next-c small{color:#B6B5CC}
+/* thẻ: bỏ kiểu viền mảnh kèm bóng mờ rộng; thẻ lồng trong khối thì phẳng */
+.sc-card{box-shadow:none!important}
+.sc-panel{box-shadow:0 10px 24px -14px rgba(0,0,0,.55)!important}
+.sc-panel .sc-card,.sc-card .sc-card{background:rgba(236,234,244,.045)!important;border-color:transparent!important}
+/* biểu tượng doanh nghiệp: bỏ lớp bóng trang trí */
+.sc-lg::after,.sc-av::after{content:none!important}
+/* di chuột: phần tử không dịch chuyển, phản hồi bằng viền và độ sáng */
+.sc-btn:hover,.sc-next-c:hover,a.sc-card:hover,.sc-tab:hover,.sc-role:hover{transform:none!important}
+.sc-btn{transition:filter .15s ${EASE},border-color .15s ${EASE},background-color .15s ${EASE}!important}
+.sc-btn:hover{filter:brightness(1.08)}
+.sc-next-c{transition:border-color .18s ${EASE},background-color .18s ${EASE}!important}
+.sc-next-c:hover{box-shadow:none!important;background-color:${T.raised}}
+/* chuyển động: phản hồi 150–300 ms; thanh tiến độ 600 ms; không trang trí thừa */
+.sc-in .sc-bar>i{animation-duration:.6s!important;animation-delay:.3s!important;animation-timing-function:${EASE}!important}
+.sc-prog{background:${T.lav}!important;height:2px!important}
+.sc-pal-bg{backdrop-filter:none!important;background:rgba(10,12,24,.74)!important}
+/* bố cục: khoảng trên tiêu đề lớn hơn khoảng dưới; dòng chữ không quá dài */
+.sc-main p.sc-lead,.sc-main>p{max-width:72ch}
+.sc-t td,.sc-t tbody th{line-height:1.5}
+@media (prefers-reduced-motion:reduce){.sc-in .sc-bar>i{animation:none!important}}`;
+const s = document.createElement('style'); s.id = 'sc-craft'; s.textContent = CSS; document.head.appendChild(s);
+
+/* chữ tô chuyển sắc: đổi sang một màu nhấn */
+function flatText() {
+  ROOT.querySelectorAll('h1 *, h1, [class*="team"], .sc-cover *').forEach(e => { if (e.dataset.cf) return; const cs = getComputedStyle(e);
+    if (/text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '')) { e.dataset.cf = '1'; e.style.setProperty('background', 'none', 'important'); e.style.setProperty('-webkit-background-clip', 'border-box', 'important');
+      e.style.setProperty('background-clip', 'border-box', 'important'); e.style.setProperty('color', T.amberInk, 'important'); e.style.setProperty('-webkit-text-fill-color', T.amberInk, 'important'); e.style.setProperty('filter', 'none', 'important') } });
+}
+new MutationObserver(flatText).observe(ROOT, { childList: true, subtree: true }); flatText();
+window.StepCapCraft = { flatText };
 })();
 </script>
 </body>
