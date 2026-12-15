@@ -1680,7 +1680,7 @@ function mount(el){
 const ANNKEY='stepcap_dn_ann';
 let ANN=(()=>{try{return Object.assign(D.blankAnnual(),{revoked:{}},JSON.parse(localStorage.getItem(ANNKEY)||'{}'))}catch(e){return Object.assign(D.blankAnnual(),{revoked:{}})}})();
 const saveAnn=()=>{try{localStorage.setItem(ANNKEY,JSON.stringify(ANN))}catch(e){}};
-Object.assign(S,{star:'wag',lm:11,strs:0,law:1,fee:350000,sme:'new'});
+Object.assign(S,{star:'wag',lm:11,strs:0,law:0,fee:350000,sme:'new'});
 [['X1','Công ty X1','Singapore'],['X2','Công ty X2','Hồng Kông'],['X3','Công ty X3','TP.HCM']].forEach(x=>{const i=INVESTORS.find(v=>v.id===x[0]); if(i){i.nm=x[1];i.ct=x[2]}});
 const usd = v => fmt(v)+' USD';
 const stat = (v,l,s='',col='') => `<div class="sc-card" style="padding:20px"><p class="sc-muted" style="font-size:13px">${l}</p><p style="font-size:26px;margin-top:6px;${col?'color:'+col:''}">${v}</p>${s?`<p class="sc-faint" style="margin-top:6px;line-height:1.5">${s}</p>`:''}</div>`;
@@ -1830,7 +1830,22 @@ V['quyen-du-lieu'] = () => { const old=S.sme==='old', own=old?ANN:APP, rows=D.da
 };
 
 /* --- Về StepCap --- */
-const LAWS=[['52','Nền tảng do công ty chứng khoán thành viên vận hành','Nền tảng gọi vốn phải do công ty chứng khoán là thành viên VIFC vận hành. StepCap hợp tác với một công ty chứng khoán như vậy, không tự cấp phép.'],['55','Tối đa 700.000 USD trong 12 tháng','Mỗi doanh nghiệp gọi tối đa 700.000 USD trong 12 tháng, các đợt cách nhau ít nhất 6 tháng; nhà đầu tư nắm giữ ít nhất 6 tháng. Bậc thang vốn của StepCap nằm gọn trong giới hạn này.'],['56','Hồ sơ gọi vốn tối thiểu','Hồ sơ gọi vốn không bắt buộc báo cáo tài chính kiểm toán. StepCap bù chỗ này bằng dữ liệu đối chiếu 3 nguồn.'],['57','Tiền trong tài khoản phong tỏa','Tiền cọc 10% được giữ trong tài khoản phong tỏa tại ngân hàng thành viên VIFC; đủ điều kiện mới chuyển cho doanh nghiệp.'],['58','Dưới 80% thì hủy và hoàn tiền','Hết hạn mà dưới 80% số vốn gọi thì đợt bị hủy, tiền được hoàn trong 7 ngày làm việc.'],['59','Chuyển nhượng, ghi sổ trong 24 giờ','Cổ phần chuyển nhượng qua dịch vụ sổ cổ đông và được ghi nhận trong 24 giờ.']];
+const LAWP=[['01','Trước huy động vốn','Điều kiện và cấp phép',T.lavInk],['02','Trong huy động vốn','Tiếp nhận và xử lý vốn',T.sageInk],['03','Sau huy động vốn','Quản lý và bảo vệ quyền lợi',T.amberInk]];
+const LAWS=[
+ [0,'Điều 51','Tổ chức cung cấp nền tảng','Nền tảng gọi vốn do tổ chức được cấp phép tại VIFC cung cấp. StepCap hợp tác với một công ty chứng khoán thành viên để vận hành, không tự đứng ra cung cấp dịch vụ.'],
+ [0,'Điều 52','Điều kiện cấp giấy phép','Nền tảng phải do công ty chứng khoán là thành viên VIFC vận hành và đáp ứng điều kiện cấp phép. Giấy phép thuộc về đối tác vận hành; StepCap là lớp công nghệ và quy trình đặt trên nền tảng đó.'],
+ [0,'Điều 53','Hồ sơ, thủ tục cấp phép','Hồ sơ và thủ tục cấp phép do đối tác vận hành thực hiện. StepCap chuẩn bị phần mô tả hệ thống, quy trình kiểm chứng số liệu và kiểm soát rủi ro để đưa vào hồ sơ.'],
+ [0,'Điều 55','Điều kiện doanh nghiệp và nhà đầu tư','Mỗi doanh nghiệp gọi tối đa 700.000 USD trong 12 tháng, các đợt cách nhau ít nhất 6 tháng; nhà đầu tư nắm giữ ít nhất 6 tháng. Bậc thang vốn của StepCap nằm gọn trong giới hạn này, và hệ thống chặn hồ sơ vượt trần ngay ở bước đăng ký.','duyet','Xem bàn duyệt hồ sơ'],
+ [0,'Điều 56','Hồ sơ huy động vốn','Hồ sơ gọi vốn không bắt buộc báo cáo tài chính kiểm toán. StepCap bù chỗ này bằng dữ liệu đối chiếu 3 nguồn: sao kê, hóa đơn điện tử và báo cáo tài chính.','ho-so/aur','Xem hồ sơ Aurora Pay'],
+ [1,'Điều 57','Trình tự huy động vốn','Một đợt đi qua năm bước: xét hồ sơ, nhận đăng ký và đặt cọc, chốt danh sách, nộp phần còn lại, chuyển tiền cho doanh nghiệp. Hồ sơ từng doanh nghiệp hiện đợt đang ở bước nào.','ho-so/aur','Xem lịch đợt của Aurora Pay'],
+ [1,'Điều 57','Đặt cọc 10% vào tài khoản phong tỏa','Tiền cọc 10% được giữ trong tài khoản phong tỏa tại ngân hàng thành viên VIFC. StepCap không được dùng số tiền này; đủ điều kiện mới chuyển cho doanh nghiệp.','ho-so/aur','Thử đặt cọc ở hồ sơ Aurora Pay'],
+ [1,'Điều 57','Kiểm soát hoàn tất góp vốn và chuyển tiền','Đủ 80% số vốn gọi và nhà đầu tư nộp đủ phần còn lại thì tiền mới rời tài khoản phong tỏa. Với bậc 2, StepCap thêm một điều kiện: chuyên viên xác nhận mốc đã đạt.','giai-ngan/aur','Xem giải ngân của Aurora Pay'],
+ [1,'Điều 58','Hủy đợt huy động và hoàn trả tiền','Hết hạn mà dưới 80% số vốn gọi thì đợt bị hủy, tiền được hoàn trong 7 ngày làm việc. StepCap chỉ hoàn về đúng tài khoản đã chuyển tiền đi.','ho-so/nes','Xem một đợt đã hủy: Nestegg Retire'],
+ [2,'Điều 59','Chuyển nhượng cổ phần và cập nhật sổ cổ đông','Cổ phần chuyển nhượng qua dịch vụ sổ cổ đông và được ghi nhận trong 24 giờ. Thời hạn nắm giữ tối thiểu 6 tháng theo Điều 55 được kiểm trước khi ghi sổ.'],
+ [2,'StepCap bổ sung','Theo dõi sử dụng vốn','Nghị định dừng ở lúc chuyển tiền. StepCap theo tiếp: mỗi khoản chi được đối chiếu với sao kê và chứng từ, so với kế hoạch theo từng hạng mục.','giai-ngan/aur','Xem tình hình sử dụng vốn',1],
+ [2,'StepCap bổ sung','Đo lường hiệu quả đầu tư','Mỗi hạng mục gắn một chỉ số đo được. Nhà đầu tư thấy chỉ số trước và sau khi rót vốn, và hiệu quả trên mỗi đồng đã chi.','danh-muc','Xem hiệu quả đầu tư trong Danh mục',1],
+ [2,'StepCap bổ sung','Báo cáo và cảnh báo sau đầu tư','Doanh nghiệp gửi báo cáo hằng tháng kèm chứng từ; chuyên viên xác minh. Hạng mục vượt kế hoạch quá 15% hoặc chỉ số thấp hơn kỳ vọng thì cảnh báo cho nhà đầu tư.','danh-muc','Xem báo cáo sau đầu tư',1]];
+
 const feeOf = v => { v=Math.max(0,+v||0); return Math.max(v*.05,v?10000:0) };
 V['ve-stepcap'] = () => { const L=LAWS[S.law]||LAWS[0];
   const road=[['Giai đoạn 0 · Chuẩn bị','Từ nay đến khi có giấy phép','Triển khai Kiểm và Ghi với 5 đến 10 doanh nghiệp; tìm đối tác chứng khoán.',0],['Cổng 1','','Ít nhất một nửa doanh nghiệp đồng ý kết nối dữ liệu; có giấy phép nền tảng.',1],['Giai đoạn 1 · Thí điểm','6 đến 12 tháng đầu có giấy phép','3 đến 5 đợt gọi vốn đầu tiên tại VIFC TP.HCM.',0],['Cổng 2','','Ít nhất 3 đợt đạt 80%; không lộ dữ liệu; phí đủ bù chi phí.',1],['Giai đoạn 2 · Mở rộng','Tháng 12 đến tháng 24','Thêm VIFC Đà Nẵng; mở đợt 2; thử giải ngân dần trong cơ chế thử nghiệm có kiểm soát.',0]];
@@ -1841,10 +1856,12 @@ V['ve-stepcap'] = () => { const L=LAWS[S.law]||LAWS[0];
     <label class="sc-field" style="max-width:300px">Số vốn gọi được<span class="sc-unit" style="background:${T.ground}"><input id="sc-fee" value="${fmt(S.fee)}" inputmode="numeric"><span>USD</span></span></label>
     <p style="font-size:15px">Phí StepCap: <span id="sc-feeout" style="font-size:24px;font-weight:500;color:${T.amberInk}">${usd(feeOf(S.fee))}</span></p></div>
    <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:16px"><h2 class="sc-h2">So với nền tảng nước ngoài</h2>${[['StepCap',5,T.brand,'5%'],['Seedrs (Anh)',6,'#6E6C8C','6%, tối thiểu 9.500 bảng'],['Crowdcube (Anh)',7,'#6E6C8C','7% cộng phí hoàn tất']].map(x=>hbar(x[0],x[1],7,x[2],x[3])).join('')}<p class="sc-faint">Nguồn: trang phí của Seedrs và Crowdcube, 2026.</p></div></section>
-  <section style="display:flex;flex-direction:column;gap:16px"><div><h2 class="sc-h2">Pháp lý: vận hành trong khuôn khổ Nghị định 324/2025/NĐ-CP</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Chọn một điều để xem StepCap áp dụng thế nào.</p></div>
-   <div class="sc-tabs" role="tablist" aria-label="Các điều của Nghị định 324" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px">${LAWS.map((x,i)=>`<button class="sc-tab" role="tab" aria-selected="${i===S.law}" data-x="law" data-v="${i}" style="padding:14px"><span style="display:block;font-size:15px;font-weight:500">Điều ${x[0]}</span><span class="sc-muted" style="display:block;margin-top:4px;font-size:12.5px;line-height:1.45">${x[1]}</span></button>`).join('')}</div>
-   <p style="background:${T.surface};border-radius:18px;padding:18px 22px;font-size:15px;line-height:1.65"><span style="color:${T.lavInk}">Điều ${L[0]}:</span> ${L[2]}</p>
-   <p class="sc-muted" style="font-size:14px;line-height:1.6;max-width:860px">Phần StepCap thêm vào: kiểm chứng số liệu từ dữ liệu gốc theo các nguyên tắc của Thông tư 64/2024/TT-NHNN và Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, và chia vốn theo mốc.</p></section>
+  <section id="sc-law" style="display:flex;flex-direction:column;gap:16px"><div><h2 class="sc-h2">Tuân thủ pháp lý: ba giai đoạn của một đợt gọi vốn</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Điều 51 đến 59, Nghị định 324/2025/NĐ-CP. Chọn một mục để xem StepCap áp dụng thế nào.</p></div>
+   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start">${LAWP.map((p,pi)=>`<div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:12px"><div><span style="font-size:13px;color:${p[3]};font-weight:500;letter-spacing:.04em">${p[0]} · ${p[1].toUpperCase()}</span><p style="font-size:17px;font-weight:500;margin-top:4px">${p[2]}</p></div>
+    <div role="tablist" aria-label="${p[1]}" style="display:flex;flex-direction:column;gap:6px">${LAWS.map((x,i)=>x[0]!==pi?'':`<button class="sc-tab" role="tab" aria-selected="${i===S.law}" data-x="law" data-v="${i}" style="padding:11px 14px;border-radius:14px;display:flex;gap:10px;align-items:baseline"><span style="flex:none;min-width:${x[6]?'auto':'58px'};font-size:13px;font-weight:500;color:${x[6]?T.brandInk:p[3]}">${x[6]?'+ StepCap':x[1]}</span><span style="font-size:14px;line-height:1.45">${x[2]}</span></button>`).join('')}</div></div>`).join('')}</div>
+   <div style="background:${T.surface};border-radius:18px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center"><p style="flex:1 1 520px;font-size:15px;line-height:1.65"><span style="color:${L[6]?T.brandInk:T.lavInk};font-weight:500">${L[1]} · ${L[2]}.</span> ${L[3]}</p>${L[4]?`<a class="sc-btn ghost sm" href="#/${L[4]}" style="flex:none">${L[5]}</a>`:''}</div>
+   <p class="sc-muted" style="font-size:14px;line-height:1.6;max-width:860px">Ba mục "+ StepCap" là phần nhóm thêm vào, không phải yêu cầu của Nghị định. Việc kiểm chứng số liệu từ dữ liệu gốc theo các nguyên tắc của Thông tư 64/2024/TT-NHNN và Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15.</p></section>
+
   <section><h2 class="sc-h2" style="margin-bottom:16px">Lộ trình: đạt điều kiện mới chuyển giai đoạn</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">${road.map(x=>`<div style="flex:${x[3]?'1 1 170px':'2 1 240px'};border-radius:18px;padding:18px 20px;${x[3]?`border:1px dashed ${T.amber}`:`background:${T.surface}`}"><p style="font-size:15px;font-weight:500;color:${x[3]?T.amberInk:T.ink}">${x[0]}</p>${x[1]?`<p class="sc-muted" style="font-size:12.5px;margin-top:4px">${x[1]}</p>`:''}<p style="font-size:13.5px;line-height:1.55;margin-top:8px;color:${T.ink2}">${x[2]}</p></div>`).join('')}</div></section>
   <section><h2 class="sc-h2" style="margin-bottom:16px">Vì sao cần StepCap</h2><div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${[['Quỹ đầu tư mạo hiểm','Vốn mạo hiểm vào Việt Nam năm 2025 khoảng 215 triệu USD, 41 thương vụ, giảm khoảng 30% so với năm 2024.','Nguồn: VinVentures',0],['Doanh nghiệp tự gọi vốn','Số liệu do doanh nghiệp tự khai; quỹ nước ngoài phải tự kiểm, tốn thời gian và chi phí.','Rào cản: niềm tin',0],['Gọi vốn cộng đồng thông thường','Seedrs, Crowdcube giải ngân một lần khi đợt thành công, không chia theo mốc.','Nguồn: trang phí Seedrs, Crowdcube',0],['StepCap','Số liệu lấy từ nguồn dữ liệu gốc và khớp 3 nguồn; tiền giải ngân theo bậc; hồ sơ tín nhiệm dùng lại cho vòng sau.','Phí 5%, chỉ trả khi thành công',1]].map(x=>`<div class="sc-card" style="padding:22px;${x[3]?`background:rgba(227,107,118,.12);box-shadow:inset 0 0 0 1px rgba(227,107,118,.45)`:''}"><p style="font-size:16px;font-weight:500">${x[0]}</p><p style="font-size:14px;line-height:1.6;margin-top:8px;color:${T.ink2}">${x[1]}</p><p class="sc-faint" style="margin-top:10px">${x[2]}</p></div>`).join('')}</div></section>
   <section class="sc-list"><h2 class="sc-h2" style="margin-bottom:8px">Minh bạch về bản trình diễn</h2>${[['Tham khảo','Bài giảng ThS. Nguyễn Thị Thùy Dương; Nghị định 324/2025/NĐ-CP; ý tưởng Open API của nhóm.'],['Tự phát triển','Bậc vốn theo mốc, nhà đầu tư dẫn dắt từ 10%, hồ sơ tín nhiệm, ba tầng dữ liệu, Lá chắn.'],['Giả định',`Tên ${C.length} doanh nghiệp, mọi số liệu, mức phí và danh mục ngành ưu tiên.`],['Dùng AI','Hỗ trợ tìm nguồn và dựng giao diện; nhóm tự kiểm tra lại.']].map(x=>`<p><span style="color:${T.lavInk}">${x[0]}:</span> ${x[1]}</p>`).join('')}</section></main>`;
@@ -3349,7 +3366,7 @@ function nextCards() {
     dm: card('pie', 'sage', 'Danh mục của tôi', `${DATA.portfolio.length} doanh nghiệp đã giải ngân, xem hiệu quả đầu tư`, to('inv', '#/danh-muc')),
     lc: card('shield', 'rose', 'Lá chắn', h ? `${h} vụ Radar đang tạm giữ tiền` : 'Radar dòng tiền và điểm tin cậy', to(r === 'vifc' ? 'vifc' : 'inv', '#/la-chan')),
     tl: card('ask', 'amber', 'Hỏi trợ lý AI', 'Câu trả lời kèm nguồn dữ liệu', to('inv', '#/tro-ly')),
-    vs: card('info', 'lav', 'Cơ chế và căn cứ pháp lý', 'Kiểm, Bậc, Giữ, Ghi theo Nghị định 324', to('inv', '#/ve-stepcap')),
+    vs: card('info', 'lav', 'Cơ chế và tuân thủ pháp lý', 'Ba giai đoạn theo Điều 51 đến 59, Nghị định 324', to('inv', '#/ve-stepcap')),
     gnA: card('stairs', 'sage', 'Giải ngân của Aurora Pay', perf('aur') || 'Tháng 8, đang kiểm mốc', to(r === 'vifc' ? 'vifc' : 'inv', '#/giai-ngan/aur')),
     hsA: card('firm', 'lav', 'Hồ sơ Aurora Pay', `Đợt 1 đã đăng ký ${a.sub}%`, to('inv', '#/ho-so/aur')) };
   if (r === 'inv') {
@@ -3527,6 +3544,24 @@ function flatText() {
 }
 new MutationObserver(flatText).observe(ROOT, { childList: true, subtree: true }); flatText();
 window.StepCapCraft = { flatText };
+})();
+</script>
+<script>
+/* ===== Căn cứ pháp lý: nhãn ở các màn hình dẫn về bản đồ tuân thủ trong Về StepCap ===== */
+(() => {
+if (typeof StepCapUI === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
+const REF = [['Lịch đợt gọi vốn theo Điều 57', 5, 'Điều 57'], ['Tài khoản phong tỏa', 6, 'Điều 57'], ['Hiệu quả sử dụng vốn', 10, '+ StepCap'], ['Hiệu quả đầu tư', 11, '+ StepCap'], ['Báo cáo sau đầu tư', 12, '+ StepCap']];
+const st = document.createElement('style'); st.textContent = `.sc-lawref{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;border:1px solid ${T.line};font-size:13px;font-weight:400;letter-spacing:0;color:${T.lavInk}!important;cursor:pointer;vertical-align:middle;white-space:nowrap}.sc-lawref:hover{border-color:${T.lav}}`; document.head.appendChild(st);
+let busy = false;
+function mark() { if (busy) return; busy = true;
+  try { if (S.role === 'inv' || S.role === 'vifc') ROOT.querySelectorAll('main h2').forEach(h => { if (h.querySelector('.sc-lawref')) return; const t = h.textContent.trim(), r = REF.find(x => t.indexOf(x[0]) === 0); if (!r) return;
+    const a = document.createElement('a'); a.className = 'sc-lawref'; a.href = '#/ve-stepcap'; a.dataset.law = r[1]; a.textContent = 'Căn cứ: ' + r[2]; a.title = 'Xem trong bản đồ tuân thủ pháp lý'; h.appendChild(a) }) } finally { busy = false } }
+function toLaw(tries) { const el = document.getElementById('sc-law'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); else if (tries > 0) setTimeout(() => toLaw(tries - 1), 80) }
+document.addEventListener('click', e => { const a = e.target.closest('[data-law]'); if (!a) return; e.preventDefault(); S.law = +a.dataset.law;
+  if (/ve-stepcap/.test(window.__scHash || location.hash)) UI.render(); else { if (window.__scHash !== undefined) { window.__scHash = '#/ve-stepcap'; UI.render() } else location.hash = '#/ve-stepcap' }
+  setTimeout(() => toLaw(10), 120) }, true);
+new MutationObserver(mark).observe(ROOT, { childList: true, subtree: true }); mark();
 })();
 </script>
 </body>
