@@ -3427,7 +3427,7 @@ document.addEventListener('keydown', e => {
   else if (e.target.tagName === 'INPUT') e.stopPropagation();
 }, true);
 function palButton() {
-  const top = ROOT.querySelector('header.sc-top'); if (!top || top.querySelector('[data-fl="pal"]')) return;
+  const top = ROOT.querySelector('header.sc-top'); if (!top || top.querySelector('[data-fl="pal"]') || top.querySelector('.sc-search')) return; /* trang đã có ô tìm thì không thêm nút, Ctrl K vẫn chạy */
   const anchor = top.querySelector('[data-lk="inbox"]') || top.querySelector('.sc-who'); if (!anchor) return;
   const b = document.createElement('button'); b.className = 'sc-btn ghost sm'; b.dataset.fl = 'pal'; b.title = 'Tìm nhanh (Ctrl K)'; b.setAttribute('aria-label', 'Tìm nhanh');
   b.style.cssText = `padding:9px 11px;display:inline-grid;place-items:center;${top.querySelector('.sc-search') ? '' : 'margin-left:auto'}`; b.innerHTML = ic('search', 17);
