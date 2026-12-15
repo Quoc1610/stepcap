@@ -2294,6 +2294,16 @@ const dn6=V['dang-nhap'];
 V['dang-nhap'] = () => { requestAnimationFrame(fitCover); setTimeout(fitCover,400); return dn6() };
 addEventListener('resize',()=>requestAnimationFrame(fitCover));
 if(document.fonts){ document.fonts.ready.then(fitCover); if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',fitCover) }
+
+/* ---------- 17. LIÊN KẾT: mở trạng thái cho lớp liên kết ba vai, trợ lý trả lời về hiệu quả vốn ---------- */
+Object.defineProperty(S,'app',{get:()=>APP}); Object.defineProperty(S,'ann',{get:()=>ANN});
+const answer5=answer;
+answer = text => { const t=String(text).toLowerCase();
+  if(/hiệu quả|kpi/.test(t)&&typeof StepCapVon!=='undefined'){ const P=DATA.portfolio, p=P.find(x=>t.includes(x.nm.toLowerCase()))||P.find(x=>t.includes(x.nm.split(' ')[0].toLowerCase()))||P[0];
+    const m=StepCapVon.lastOf(p)>8?8:StepCapVon.lastOf(p), f=StepCapVon.performance(p,m), pc=v=>v==null?'chưa đo':Math.round(v*100)+'%';
+    return [`${p.nm}, số liệu tháng ${f.m}: đã sử dụng ${pc(f.used)} vốn bậc 1 (${fmt(f.spent)} trên ${fmt(f.b1)} USD); các KPI đạt bình quân ${pc(f.kpiPct)} mức kỳ vọng; hiệu quả vốn: ${StepCapVon.effLabel(f.eff)[0].toLowerCase()}. ${f.warn.length?'Cảnh báo: '+f.warn.slice(0,2).join('; ')+'. ':'Không có cảnh báo. '}<a href="#/giai-ngan/${p.id}">Mở chi tiết theo hạng mục</a>`,'báo cáo sử dụng vốn đã đối chiếu sao kê; KPI là số giả định minh họa'] }
+  return answer5(text) };
+SUGQ.splice(3,0,'Vốn bậc 1 của Aurora Pay có được sử dụng hiệu quả không?');
 return { mount, render, DATA, STATE:S, THEME:T, VIEWS:V };
 })();
 
@@ -2727,6 +2737,34 @@ function checkAll() { const used = new Set(); return ST.exp.map(e => { const v =
 const unmatched = () => { const used = new Set(checkAll().map(v => v.ref).filter(Boolean)); return L.BANK9.filter(b => !used.has(b[0])) };
 const rep9 = () => ({ draft: ['Đang soạn', 'warn'], sent: ['Đã gửi, chờ xác minh', 'warn'], ok: ['Đã xác minh', 'ok'], back: ['Cần bổ sung', 'bad'] }[ST.rep9] || ['Đang soạn', 'warn']);
 
+/* ---------- liên kết ba vai: mỗi bước do đúng một bên thực hiện ---------- */
+const leadOf = id => { const c = (typeof C !== 'undefined' ? C : []).find(x => x.id === id); return c && c.lead ? c.lead : 'Nhà đầu tư dẫn dắt' };
+const spOf = id => ST.prop[id] || { st: id === 'aur' ? 0 : 1 };          // doanh nghiệp khác: đề xuất đã gửi, chờ nhà đầu tư dẫn dắt của đợt đó
+const roleNow = () => S.role === 'vifc' ? 'vifc' : S.role === 'sme' ? 'sme' : 'inv';
+const log = (who, text) => { ST.log = ST.log || []; ST.log.unshift({ t: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), who, text }); if (ST.log.length > 30) ST.log.length = 30 };
+const swBtn = (role, h, label, tab) => `<button class="sc-btn ghost sm" data-lk="go" data-role="${role}" data-h="${h}"${tab ? ` data-tab="${tab}"` : ''}>${label}</button>`;
+function propCtl(id) {
+  const sp = spOf(id), done = sp.st >= 3, me = roleNow(), nm = firmName(id);
+  const own = id === 'aur';                                                   // Quỹ A là nhà đầu tư dẫn dắt của Aurora Pay
+  const WHO = [['sme', nm], ['inv', own ? 'Quỹ A, nhà đầu tư dẫn dắt' : leadOf(id) + ', nhà đầu tư dẫn dắt'], ['vifc', 'Chuyên viên VIFC']];
+  const LAB = ['Gửi đề xuất cho nhà đầu tư dẫn dắt', 'Duyệt điều chỉnh', 'Ghi nhận điều chỉnh'];
+  const GO = [['aur', '#/bang-dieu-khien', 'Chuyển sang vai Aurora Pay'], ['inv', '#/giai-ngan/' + id, 'Chuyển sang vai Quỹ A'], ['vifc', '#/giai-ngan/' + id, 'Chuyển sang vai chuyên viên VIFC']];
+  let h = '';
+  if (done) h = `<span style="color:${T.sageInk};font-size:14px">Ngân sách mới đã có hiệu lực.</span>${own ? ` <button class="sc-btn text sm" data-hv="prop" data-v="reset" data-k="${id}">Làm lại</button>` : ''}`;
+  else if (sp.rej) h = `<button class="sc-btn ghost sm" data-hv="prop" data-v="reset" data-k="${id}">Làm lại</button>`;
+  else { const w = WHO[sp.st], mine = w[0] === me && (own || w[0] === 'vifc');
+    h = mine ? `<button class="sc-btn sm" data-hv="prop" data-v="next" data-k="${id}">${LAB[sp.st]}</button>${sp.st >= 1 ? `<button class="sc-btn text sm" data-hv="prop" data-v="rej" data-k="${id}">Từ chối</button>` : ''}`
+      : `<span class="sc-pill amber">Đang chờ: ${w[1]}</span>${own || w[0] === 'vifc' ? swBtn(GO[sp.st][0], GO[sp.st][1], GO[sp.st][2], sp.st ? 'adj' : '') : ''}`;
+    if (mine && sp.st >= 1) h += `<label class="sc-field" style="flex:1 1 100%;font-size:13px">Lý do khi từ chối<input id="hv-rej" class="sc-input" style="font-size:14px;padding:9px 12px" placeholder="Bắt buộc khi từ chối"></label>`;
+    if (!mine && !own && w[0] === 'inv') h += `<span class="sc-faint" style="flex:1 1 100%">Quỹ A không dẫn dắt đợt này nên chỉ theo dõi.</span>`; }
+  return `${sp.rej ? `<p style="color:${T.brandInk};font-size:14px;margin-top:12px">Đã từ chối: ${esc(sp.rej)}</p>` : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center">${h}</div>`;
+}
+function csvText() {
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const rows = [['Doanh nghiệp', 'Số liệu tháng', 'Quỹ A đã giải ngân (USD)', 'Vốn bậc 1 (USD)', 'Đã thực chi (USD)', 'Tỷ lệ sử dụng', 'KPI đạt', 'Hiệu quả vốn', 'Cảnh báo']];
+  DATA.portfolio.forEach(p => { const m = L.lastOf(p) > 8 ? 8 : L.lastOf(p), f = L.performance(p, m); rows.push([p.nm, f.m, p.rot, f.b1, f.spent, pc(f.used), pc(f.kpiPct), L.effLabel(f.eff)[0], f.warn.join('; ')]) });
+  return rows.map(r => r.map(q).join(',')).join('\r\n');
+}
 /* ---------- GIẢI NGÂN: góp ý 1–4 và 8 ---------- */
 const TABS = [['von', 'Tình trạng vốn'], ['kpi', 'KPI trước và sau'], ['cat', 'Theo hạng mục'], ['adj', 'Điều chỉnh ngân sách']];
 function gnPanel() {
@@ -2749,16 +2787,14 @@ function gnPanel() {
       return `<tr class="${e[1] === 'bad' ? 'hl' : ''}"><th scope="row">${r.cat}</th><td class="n">${r.to ? pc(r.spend) : '—'}<br><span class="sc-muted" style="font-size:12.5px">${k$(r.act)} / ${k$(r.to)}</span></td><td>${r.kpi ? `${r.kpi.name}<br><span class="sc-muted" style="font-size:12.5px">${r.kpi.unit} · ${r.kpi.src}</span>` : '<span class="sc-muted">Không gắn KPI</span>'}</td><td class="n">${r.kpi ? num(r.kpi.before) + ' → ' + num(r.kpi.now) : '—'}</td><td class="n sc-muted">${r.kpi ? num(r.kpi.target) : '—'}</td><td class="n">${pc(r.pct)}</td><td>${r.kpi ? pill(e[0], e[1]) : '<span class="sc-muted">—</span>'}</td></tr>` }), 760)
       + `<p class="sc-faint" style="margin-top:10px;line-height:1.6">Hiệu quả = mức đạt KPI chia cho tỷ lệ tiền đã chi so với kế hoạch tới nay. Từ 1 trở lên: mỗi đồng chi ra đem lại kết quả bằng hoặc hơn kế hoạch; dưới 0,7: kém hiệu quả.</p>`;
   } else {
-    const q = L.proposal(p, m), sp = ST.prop[p.id] || { st: 0 }, done = sp.st >= 3;
+    const q = L.proposal(p, m), sp = spOf(p.id), done = sp.st >= 3;
     body = q.needed ? `<div class="sc-row" style="gap:28px"><div class="sc-grow" style="flex-basis:520px">${h2('Đề xuất của trợ lý', `${usd(q.total)}, bằng ${pc(q.share)} vốn bậc 1`)}
       ${tbl(['Chuyển từ', 'Sang', 'n:Số tiền', 'Lý do'], q.moves.map(x => `<tr><th scope="row">${x.from}</th><td>${x.to}</td><td class="n">${usd(x.amt)}</td><td class="sc-muted">${x.why}</td></tr>`), 520)}
       ${q.notes.length ? `<div class="sc-list" style="margin-top:12px">${q.notes.map(n => `<p style="color:${T.amberInk}">${n}</p>`).join('')}</div>` : ''}</div>
      <div class="sc-side" style="flex-basis:340px">${h2('Quy trình phê duyệt')}<p class="sc-muted" style="font-size:13.5px;line-height:1.6;margin-bottom:12px">Mức duyệt: ${q.level}.</p>
       <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${L.FLOW.map((f, i) => `<li style="display:flex;gap:10px;align-items:center;font-size:14px"><span class="sc-dot ${i < sp.st || done ? 'done' : i === sp.st && !sp.rej ? 'cur' : ''}" style="flex:none">${i + 1}</span><span style="${i > sp.st ? `color:${T.muted}` : ''}">${f}</span></li>`).join('')}</ol>
-      ${sp.rej ? `<p style="color:${T.brandInk};font-size:14px;margin-top:12px">Đã từ chối: ${esc(sp.rej)}</p>` : ''}
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${done ? `<span style="color:${T.sageInk};font-size:14px">Ngân sách mới đã có hiệu lực.</span> <button class="sc-btn text sm" data-hv="prop" data-v="reset">Làm lại</button>` : sp.rej ? `<button class="sc-btn ghost sm" data-hv="prop" data-v="reset">Làm lại</button>` : `<button class="sc-btn sm" data-hv="prop" data-v="next">${L.FLOW[sp.st]}</button>${sp.st >= 1 ? `<button class="sc-btn text sm" data-hv="prop" data-v="rej">Từ chối</button>` : ''}`}</div>
-      ${sp.st>=1&&!done&&!sp.rej?`<label class="sc-field" style="margin-top:12px;font-size:13px">Lý do khi từ chối<input id="hv-rej" class="sc-input" style="font-size:14px;padding:9px 12px" placeholder="Bắt buộc khi từ chối"></label>`:''}
-      <p class="sc-faint" style="margin-top:8px">Mô phỏng: mỗi nút là thao tác của một bên.</p></div></div>`
+      ${propCtl(p.id)}
+      <p class="sc-faint" style="margin-top:8px">Mỗi bước do đúng một bên thực hiện. Đổi vai để làm bước kế tiếp.</p></div></div>`
       : `<p style="color:${T.sageInk};font-size:15px">Không cần điều chỉnh: không hạng mục nào vượt quá 15% kế hoạch hay kém hiệu quả ở tháng ${m}.</p>`;
   }
   return `<section class="sc-panel" data-hv="gn" style="padding:30px 34px">${h2('Hiệu quả sử dụng vốn', `${p.nm} · tháng ${Math.min(m, L.endOf(p))}${m > L.endOf(p) ? ' (số chốt)' : ''}`)}${nav}<div role="tabpanel">${body}</div></section>`;
@@ -2793,7 +2829,7 @@ function smePanel() {
      <div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px;font-weight:500">Khoản chi ra trên sao kê chưa ghi nhận</h2>
       ${um.length ? um.map(b => `<p style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${b[1]}/T9 · ${b[3]}</span><span>${usd(b[2])}</span></p>`).join('') : `<p style="color:${T.sageInk};font-size:14px">Mọi khoản chi ra đã được ghi nhận.</p>`}
       ${um.length && !sent ? `<button class="sc-btn soft sm" data-hv="demo" style="align-self:flex-start">Ghi nhận ${um.length} khoản này kèm chứng từ mẫu</button>` : ""}<p class="sc-faint">Đọc từ sao kê tài khoản nhận vốn. Mỗi khoản chi ra phải được ghi nhận kèm chứng từ.</p></div>
-     <div class="sc-list"><h2 style="font-size:16px;font-weight:500;margin-bottom:4px">Hạng mục cần giải trình</h2>${low.length ? low.map(r => `<p>${r.cat}: đã chi ${pc(r.spend)} kế hoạch, KPI đạt ${pc(r.pct)}<br><label class="sc-field" style="margin-top:6px;font-size:13px">Giải trình gửi nhà đầu tư<input class="sc-input" data-hv="why" data-v="${esc(r.cat)}" value="${esc(ST.note[r.cat] || '')}" style="font-size:14px;padding:9px 12px" placeholder="Vì sao kết quả thấp, sẽ làm gì"></label></p>`).join('') : '<p class="sc-muted">Không có hạng mục kém hiệu quả.</p>'}</div>
+     ${(() => { const q = L.proposal(p, 8), sp = spOf('aur'); return `<div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px;font-weight:500">Điều chỉnh ngân sách</h2>${q.needed ? `<p style="font-size:14px;line-height:1.6">Trợ lý đề xuất chuyển ${usd(q.total)} (${pc(q.share)} vốn bậc 1): ${q.moves.map(x => `${usd(x.amt)} từ ${x.from.toLowerCase()} sang ${x.to.toLowerCase()}`).join('; ')}.</p><p class="sc-muted" style="font-size:13.5px">Bước ${Math.min(sp.st + 1, 4)}/4: ${sp.st >= 3 ? L.FLOW[3] : L.FLOW[sp.st]}</p>${propCtl('aur')}` : `<p class="sc-muted" style="font-size:14px">Không cần điều chỉnh.</p>`}</div>` })()}<div class="sc-list"><h2 style="font-size:16px;font-weight:500;margin-bottom:4px">Hạng mục cần giải trình</h2>${low.length ? low.map(r => `<p>${r.cat}: đã chi ${pc(r.spend)} kế hoạch, KPI đạt ${pc(r.pct)}<br><label class="sc-field" style="margin-top:6px;font-size:13px">Giải trình gửi nhà đầu tư<input class="sc-input" data-hv="why" data-v="${esc(r.cat)}" value="${esc(ST.note[r.cat] || '')}" style="font-size:14px;padding:9px 12px" placeholder="Vì sao kết quả thấp, sẽ làm gì"></label></p>`).join('') : '<p class="sc-muted">Không có hạng mục kém hiệu quả.</p>'}</div>
     </aside></div></section>`;
 }
 
@@ -2804,17 +2840,17 @@ function invPanel() {
     const r9 = p.id === 'aur' && ST.exp.length ? rep9() : null;
     return `<tr><th scope="row"><a href="#/giai-ngan/${p.id}">${p.nm}</a><br><span class="sc-muted" style="font-size:12.5px">Số liệu tháng ${f.m}</span></th><td class="n">${usd(p.rot)}</td><td>${bar(f.used, T.sage)}<span class="sc-muted" style="font-size:12.5px">${pc(f.used)} vốn bậc 1</span></td><td class="n">${pc(f.kpiPct)}</td><td>${pill(e[0], e[1])}</td><td style="font-size:13px;line-height:1.5;color:${f.warn.length ? T.amberInk : T.sageInk}">${f.warn.length ? f.warn.slice(0, 2).join('<br>') : 'Không có'}</td><td>${r9 ? pill('Tháng 9: ' + r9[0].toLowerCase(), r9[1]) : pill(`Tháng ${f.m}: đã xác minh`, 'ok')}</td></tr>` });
   return `<section data-hv="inv">${h2('Hiệu quả đầu tư', 'Bấm tên để xem chi tiết từng hạng mục')}${tbl(['Doanh nghiệp', 'n:Quỹ A đã giải ngân', 'Vốn bậc 1 đã sử dụng', 'n:KPI đạt', 'Hiệu quả vốn', 'Cảnh báo', 'Báo cáo gần nhất'], rows, 900)}
-   <p class="sc-faint" style="margin-top:10px">KPI đạt: trung bình mức đạt của các chỉ số so với kỳ vọng tới tháng hiện tại. Hiệu quả vốn: KPI đạt chia cho tỷ lệ tiền đã chi so với kế hoạch tới nay; từ 1 trở lên là mỗi đồng vốn đem lại kết quả bằng hoặc hơn kế hoạch.</p></section>`;
+   <p class="sc-faint" style="margin-top:10px">KPI đạt: trung bình mức đạt của các chỉ số so với kỳ vọng tới tháng hiện tại. Hiệu quả vốn: KPI đạt chia cho tỷ lệ tiền đã chi so với kế hoạch tới nay; từ 1 trở lên là mỗi đồng vốn đem lại kết quả bằng hoặc hơn kế hoạch. <button class="sc-btn text sm" data-hv="csv" style="padding:2px 6px">Tải bảng này (CSV)</button></p></section>`;
 }
 function repPanel() {
-  const p = pf('aur'), c = L.capital(p, 8), V = checkAll(), r9 = rep9(), open = ST.open;
+  const p = pf('aur'), c = L.capital(p, 8), V = checkAll(), r9 = rep9(), vf = roleNow() === 'vifc', open = vf && ST.rep9 === 'sent' ? 9 : ST.open;
   const months = []; for (let i = 1; i <= 8; i++) months.push([i, 'Đã xác minh', 'ok', `05/T${i + 1}`]);
   const row9 = ST.exp.length ? `<tr><th scope="row">Tháng 9</th><td>${pill(r9[0], r9[1])}</td><td class="n">${usd(ST.exp.reduce((s, e) => s + e.amt, 0))}</td><td class="n">${V.filter(v => v.doc).length}/${ST.exp.length}</td><td class="n">${V.filter(v => v.ref).length}/${ST.exp.length}</td><td><button class="sc-btn text sm" data-hv="open" data-v="9">${open === 9 ? 'Thu gọn' : 'Xem'}</button></td></tr>` : '';
   const per = Math.round(c.spent / 8);
   const detail = open === 9 ? `<div class="sc-card" style="padding:20px;margin-top:12px;display:flex;flex-direction:column;gap:10px"><h3 style="font-size:16px;font-weight:500;margin:0">Báo cáo tháng 9 của Aurora Pay</h3>
      ${tbl(['Khoản chi', 'Hạng mục', 'n:Số tiền', 'Xác minh'], ST.exp.map((e, i) => `<tr><td>${esc(e.what)}${e.note ? `<br><span class="sc-muted" style="font-size:12.5px">Giải trình: ${esc(e.note)}</span>` : ''}</td><td>${esc(e.cat)}</td><td class="n">${usd(e.amt)}</td><td>${pill(L.VST[V[i].st][0], L.VST[V[i].st][1])}</td></tr>`), 520)}
      ${Object.keys(ST.note).filter(k => k !== 'back' && ST.note[k]).map(k => `<p class="sc-muted" style="font-size:14px">Giải trình hạng mục ${esc(k)}: ${esc(ST.note[k])}</p>`).join('')}
-     ${ST.rep9 === 'sent' ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="sc-btn sm" data-hv="rep" data-v="ok">Chuyên viên VIFC xác minh</button><button class="sc-btn ghost sm" data-hv="rep" data-v="back">Yêu cầu bổ sung</button><span class="sc-faint">Mô phỏng thao tác của chuyên viên.</span></div>` : ''}</div>` : open && open <= 8 ? `<div class="sc-card" style="padding:20px;margin-top:12px"><p style="font-size:14px;line-height:1.6">Tháng ${open}: thực chi khoảng ${usd(per)}, mọi khoản khớp sao kê và có chứng từ. ${open === 8 ? `Chi tiết: ${L.LEDGER8.map(x => `${x[3].toLowerCase()} ${usd(x[4])}`).join('; ')}.` : ''}</p></div>` : '';
+     ${ST.rep9 === 'sent' ? `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${vf ? `<button class="sc-btn sm" data-hv="rep" data-v="ok">Xác minh báo cáo</button><button class="sc-btn ghost sm" data-hv="rep" data-v="back">Yêu cầu bổ sung</button>` : `<span class="sc-pill amber">Đang chờ: Chuyên viên VIFC</span>${swBtn('vifc', '#/giai-ngan/aur', 'Chuyển sang vai chuyên viên VIFC')}`}</div>` : ''}</div>` : open && open <= 8 ? `<div class="sc-card" style="padding:20px;margin-top:12px"><p style="font-size:14px;line-height:1.6">Tháng ${open}: thực chi khoảng ${usd(per)}, mọi khoản khớp sao kê và có chứng từ. ${open === 8 ? `Chi tiết: ${L.LEDGER8.map(x => `${x[3].toLowerCase()} ${usd(x[4])}`).join('; ')}.` : ''}</p></div>` : '';
   return `<section data-hv="rep">${h2('Báo cáo sau đầu tư: Aurora Pay', 'Doanh nghiệp gửi hằng tháng, đồng bộ sang nhà đầu tư kèm chứng từ')}
    ${tbl(['Kỳ', 'Trạng thái', 'n:Thực chi', 'n:Có chứng từ', 'n:Khớp sao kê', ''], [row9, ...months.reverse().map(x => `<tr><th scope="row">Tháng ${x[0]}</th><td>${pill(x[1], x[2])}<span class="sc-faint" style="margin-left:8px">nộp ${x[3]}</span></td><td class="n">${usd(per)}</td><td class="n">${x[0] === 8 ? '6/6' : 'Đủ'}</td><td class="n">${x[0] === 8 ? '6/6' : 'Đủ'}</td><td><button class="sc-btn text sm" data-hv="open" data-v="${x[0]}">${open === x[0] ? 'Thu gọn' : 'Xem'}</button></td></tr>`)], 640)}
    ${detail}${ST.exp.length ? '' : `<p class="sc-faint" style="margin-top:10px">Báo cáo tháng 9 sẽ hiện ở đây khi doanh nghiệp ghi khoản chi ở <a href="#/bang-dieu-khien">Bảng điều khiển doanh nghiệp</a>.</p>`}</section>`;
@@ -2840,7 +2876,7 @@ function decorate() {
   const main = ROOT.querySelector('main'); if (!main || main.querySelector('[data-hv]')) return;
   const { k } = route();
   try {
-    if (k === 'giai-ngan') put(main, gnPanel(), 'Tình hình sử dụng vốn bậc 1');
+    if (k === 'giai-ngan') { put(main, gnPanel(), 'Tình hình sử dụng vốn bậc 1'); if (roleNow() === 'vifc' && S.pf === 'aur' && ST.exp.length) put(main, repPanel()) }
     else if (k === 'danh-muc') { const panel = [...main.children].find(e => e.matches('section.sc-panel')); panel ? panel.after(frag(invPanel())) : put(main, invPanel()); put(main, repPanel()) }
     else if (k === 'bang-dieu-khien') put(main, smePanel(), 'Việc cần làm');
     else if (k === 'quyen-du-lieu') put(main, accessPanel());
@@ -2852,13 +2888,14 @@ const toast = msg => { const t = document.createElement('div'); t.textContent = 
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-hv]'); if (!b || !ROOT.contains(b) || !b.dataset.hv) return;
+  if (b.tagName === 'SECTION' || b.tagName === 'FORM') return;                 // khối bao ngoài cũng mang data-hv: chỉ nút mới là thao tác
   const a = b.dataset.hv, v = b.dataset.v;
   if (a === 'tab') { ST.tab = v; save(); redraw('gn', gnPanel()); const t = ROOT.querySelector(`[data-hv="tab"][data-v="${v}"]`); t && t.focus(); return }
-  if (a === 'prop') { const id = S.pf, sp = ST.prop[id] || { st: 0 };
-    if (v === 'next') { sp.st = Math.min(L.FLOW.length - 1, sp.st + 1); if (sp.st === L.FLOW.length - 1) sp.st = 3; delete sp.rej; toast(L.FLOW[sp.st - 1] + ': xong') }
-    else if (v === 'rej') { const r = (document.getElementById('hv-rej') || {}).value || ''; if (r.trim().length < 5) { const i = document.getElementById('hv-rej'); i && (i.classList.add('err'), i.focus()); return } sp.rej = r.trim() }
-    else { sp.st = 0; delete sp.rej }
-    ST.prop[id] = sp; save(); redraw('gn', gnPanel()); return }
+  if (a === 'prop') { const id = b.dataset.k || S.pf, sp = Object.assign({}, spOf(id));
+    if (v === 'next') { const who = [firmName(id), 'Quỹ A', 'Chuyên viên VIFC'][sp.st], what = ['Gửi đề xuất điều chỉnh ngân sách', 'Duyệt điều chỉnh ngân sách của ' + firmName(id), 'Ghi nhận điều chỉnh ngân sách của ' + firmName(id) + ', ngân sách mới có hiệu lực'][sp.st]; sp.st = Math.min(3, sp.st + 1); delete sp.rej; log(who, what); toast(what + ': xong') }
+    else if (v === 'rej') { const r = (document.getElementById('hv-rej') || {}).value || ''; if (r.trim().length < 5) { const i = document.getElementById('hv-rej'); i && (i.classList.add('err'), i.focus()); return } sp.rej = r.trim(); log(roleNow() === 'vifc' ? 'Chuyên viên VIFC' : 'Quỹ A', 'Từ chối điều chỉnh ngân sách của ' + firmName(id)) }
+    else { delete ST.prop[id]; save(); redraw('gn', gnPanel()); redraw('sme', smePanel()); return }
+    ST.prop[id] = sp; save(); redraw('gn', gnPanel()); redraw('sme', smePanel()); return }
   if (a === 'add') { e.preventDefault(); const f = b.closest('form'), d = new FormData(f), err = document.getElementById('hv-err');
     const amt = +String(d.get('amt') || '').replace(/\D/g, ''), day = String(d.get('day') || '').replace(/\D/g, '').slice(0, 2), what = String(d.get('what') || '').trim();
     const file = f.querySelector('input[type=file]'), doc = file && file.files && file.files[0] ? file.files[0].name : '';
@@ -2867,16 +2904,190 @@ document.addEventListener('click', e => {
     ST.exp.push({ cat: String(d.get('cat')), amt, day: day.padStart(2, '0'), what, doc, note: String(d.get('note') || '').trim() }); save(); redraw('sme', smePanel()); return }
   if (a === 'demo') { const D9 = { 'SK-0903': ['Công nghệ', 'Thuê máy chủ đám mây tháng 9', 'Hóa đơn GTGT số 0001688', ''], 'SK-0910': ['Quảng cáo', 'Quảng cáo trực tuyến tháng 9', 'Hóa đơn GTGT số 0004702', 'Duy trì quảng cáo cho đợt mở rộng cửa hàng quý 4'], 'SK-0925': ['Nhân sự', 'Lương nhân sự tháng 9', 'Bảng lương, chứng từ bảo hiểm xã hội', ''] };
     unmatched().forEach(x => { const d = D9[x[0]]; if (d) ST.exp.push({ cat: d[0], amt: x[2], day: x[1], what: d[1], doc: d[2], note: d[3] }) }); save(); redraw('sme', smePanel()); toast('Đã ghi nhận kèm chứng từ mẫu'); return }
+  if (a === 'csv') { const u = URL.createObjectURL(new Blob(['\ufeff' + csvText()], { type: 'text/csv;charset=utf-8' })), x = document.createElement('a'); x.href = u; x.download = 'StepCap_hieu_qua_dau_tu.csv'; document.body.appendChild(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); return }
   if (a === 'del') { ST.exp.splice(+v, 1); save(); redraw('sme', smePanel()); return }
-  if (a === 'send') { if (b.disabled) return; ST.rep9 = 'sent'; save(); redraw('sme', smePanel()); toast('Đã gửi báo cáo tháng 9 cho nhà đầu tư'); return }
+  if (a === 'send') { if (b.disabled) return; ST.rep9 = 'sent'; log('Aurora Pay', 'Gửi báo cáo sử dụng vốn tháng 9 kèm chứng từ'); save(); redraw('sme', smePanel()); toast('Đã gửi báo cáo tháng 9 cho nhà đầu tư'); return }
   if (a === 'open') { ST.open = ST.open === +v ? null : +v; redraw('rep', repPanel()); return }
-  if (a === 'rep') { if (v === 'back') { ST.rep9 = 'back'; ST.note.back = 'Bổ sung hợp đồng cho khoản chi quảng cáo' } else ST.rep9 = 'ok'; save(); redraw('rep', repPanel()); redraw('inv', invPanel()); toast(v === 'ok' ? 'Báo cáo tháng 9 đã xác minh' : 'Đã yêu cầu doanh nghiệp bổ sung'); return }
+  if (a === 'rep') { if (v === 'back') { ST.rep9 = 'back'; ST.note.back = 'Bổ sung hợp đồng cho khoản chi quảng cáo' } else ST.rep9 = 'ok'; log('Chuyên viên VIFC', v === 'ok' ? 'Xác minh báo cáo tháng 9 của Aurora Pay' : 'Yêu cầu Aurora Pay bổ sung báo cáo tháng 9'); save(); redraw('rep', repPanel()); redraw('inv', invPanel()); toast(v === 'ok' ? 'Báo cáo tháng 9 đã xác minh' : 'Đã yêu cầu doanh nghiệp bổ sung'); return }
 });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.hv === 'why') { ST.note[t.dataset.v] = t.value.trim(); save() } });
 document.addEventListener('submit', e => { if (e.target.matches('[data-hv="form"]')) e.preventDefault() });
 new MutationObserver(decorate).observe(ROOT, { childList: true }); decorate();
-document.addEventListener('click', e => { if (e.target.closest('[data-x="reset"]')) { ST.exp = []; ST.rep9 = 'draft'; ST.prop = {}; ST.note = {}; ST.open = null; ST.tab = 'von'; try { localStorage.removeItem(KEY) } catch (x) { } } }, true);
-window.StepCapVonUI = { state: ST, reset() { localStorage.removeItem(KEY); location.reload() }, decorate };
+document.addEventListener('click', e => { if (e.target.closest('[data-x="reset"]')) { ST.exp = []; ST.rep9 = 'draft'; ST.prop = {}; ST.note = {}; ST.open = null; ST.tab = 'von'; ST.log = []; try { localStorage.removeItem(KEY) } catch (x) { } } }, true);
+const redrawAll = () => { redraw('gn', gnPanel()); redraw('sme', smePanel()); redraw('inv', invPanel()); redraw('rep', repPanel()) };
+window.StepCapVonUI = { state: ST, reset() { localStorage.removeItem(KEY); location.reload() }, decorate, spOf, rep9, unmatched, checkAll, log, save, redrawAll, csvText, needNote };
+})();
+</script>
+<script>
+/* =========================================================================
+   StepCap – LỚP LIÊN KẾT BA VAI
+   - Hộp "Việc cần xử lý" trên thanh menu: việc của vai đang xem, việc đang chờ bên khác,
+     nhật ký hoạt động và lối chuyển nhanh giữa các vai.
+   - Hồ sơ doanh nghiệp đã nhận vốn: khối "Sau giải ngân bậc 1" nối sang Giải ngân.
+   Dùng chung trạng thái với StepCapVonUI (báo cáo tháng 9, điều chỉnh ngân sách),
+   hồ sơ doanh nghiệp mới (StepCapDN) và trạng thái của giao diện chính.
+   ========================================================================= */
+(() => {
+if (typeof document === 'undefined' || typeof StepCapUI === 'undefined' || typeof StepCapVonUI === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, DATA = UI.DATA, L = StepCapVon, VU = StepCapVonUI, ST = VU.state, D = StepCapDN;
+const ROOT = document.getElementById('stepcap') || document.querySelector('.sc-root'); if (!ROOT) return;
+const LK = { open: false, snap: null };
+
+const fmt = n => Math.round(n).toLocaleString('vi-VN'), usd = n => fmt(n) + ' USD';
+const pc = v => v == null ? '—' : Math.round(v * 100) + '%';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const route = () => { const a = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/'); return { k: a[0] || 'dang-nhap', args: a.slice(1) } };
+const pf = id => DATA.portfolio.find(x => x.id === id);
+const firm = id => (typeof C !== 'undefined' ? C : []).find(x => x.id === id);
+const app = () => S.app || { info: {} }, ann = () => S.ann || {};
+const me = () => S.role === 'vifc' ? 'vifc' : S.role === 'sme' ? (S.sme === 'old' ? 'aur' : 'new') : 'inv';
+const ROLE = { inv: ['Quỹ A', '#/danh-muc'], aur: ['Aurora Pay', '#/bang-dieu-khien'], new: ['Doanh nghiệp mới', '#/dang-ky'], vifc: ['Chuyên viên VIFC', '#/duyet'] };
+const mOf = p => L.lastOf(p) > 8 ? 8 : L.lastOf(p);
+const safe = (f, d) => { try { return f() } catch (e) { return d } };
+
+/* ---------- việc theo từng vai ---------- */
+function tasks(r) {
+  const todo = [], watch = [], A = app(), nmNew = (A.info && A.info.nm) || 'Doanh nghiệp mới';
+  const t = (list, title, sub, h, o = {}) => list.push({ title, sub, h, role: o.role || r, tab: o.tab || '', sel: o.sel || '' });
+  const aur = pf('aur'), q = aur ? L.proposal(aur, 8) : { needed: false }, sp = VU.spOf('aur');
+  const V = VU.checkAll(), um = VU.unmatched(), editing = ST.rep9 === 'draft' || ST.rep9 === 'back';
+  const held = (typeof AML !== 'undefined' ? AML : []).filter(x => x.status === 'held').length;
+  const deps = Object.keys(S.deps || {});
+  const propTxt = `${usd(q.total || 0)}, bằng ${pc(q.share)} vốn bậc 1`;
+  if (r === 'inv') {
+    if (q.needed && sp.st === 1 && !sp.rej) t(todo, 'Duyệt điều chỉnh ngân sách của Aurora Pay', propTxt, '#/giai-ngan/aur', { tab: 'adj', sel: '[data-hv="gn"]' });
+    if (q.needed && sp.st === 0) t(watch, 'Aurora Pay: trợ lý đề xuất điều chỉnh ngân sách', 'Chờ doanh nghiệp gửi đề xuất', '#/giai-ngan/aur', { tab: 'adj', sel: '[data-hv="gn"]' });
+    if (q.needed && sp.st === 2) t(watch, 'Điều chỉnh ngân sách của Aurora Pay', 'Đã duyệt, chờ chuyên viên VIFC ghi nhận', '#/giai-ngan/aur', { tab: 'adj', sel: '[data-hv="gn"]' });
+    if (ST.rep9 === 'sent') t(watch, 'Báo cáo tháng 9 của Aurora Pay', 'Đã nhận, chờ chuyên viên VIFC xác minh', '#/danh-muc', { sel: '[data-hv="rep"]' });
+    if (ST.rep9 === 'ok') t(watch, 'Báo cáo tháng 9 của Aurora Pay', 'Đã xác minh, xem được từng khoản chi', '#/danh-muc', { sel: '[data-hv="rep"]' });
+    t(watch, 'Aurora Pay: mốc mở bậc 2', S.confirmed ? 'Chuyên viên đã xác nhận, bậc 2 được giải ngân' : 'Đạt mốc theo sao kê, chờ chuyên viên xác nhận', '#/giai-ngan/aur');
+    DATA.portfolio.forEach(p => { const f = L.performance(p, mOf(p)), e = L.effLabel(f.eff); if (e[1] === 'bad') t(watch, `${p.nm}: hiệu quả vốn kém`, f.warn[0] || `KPI đạt ${pc(f.kpiPct)} mức kỳ vọng`, '#/giai-ngan/' + p.id, { tab: 'cat', sel: '[data-hv="gn"]' }) });
+    if (deps.length) t(watch, `${deps.length} khoản cọc đang giữ trong tài khoản phong tỏa`, deps.map(id => (firm(id) || {}).nm || id).join(', '), '#/danh-muc');
+    if (A.decision === 'ok') t(watch, `${nmNew} vừa lên sàn`, 'Hồ sơ đã được chuyên viên VIFC duyệt', '#/ho-so/cel');
+  } else if (r === 'aur') {
+    if (ST.rep9 === 'back') t(todo, 'Bổ sung báo cáo tháng 9', (ST.note && ST.note.back) || 'Theo yêu cầu của chuyên viên VIFC', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    if (editing && um.length) t(todo, `Ghi nhận ${um.length} khoản chi tháng 9 đã có trên sao kê`, 'Mỗi khoản cần chứng từ', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    if (editing && ST.exp.length && V.every(v => v.st === 'ok')) t(todo, 'Gửi báo cáo sử dụng vốn tháng 9', `${ST.exp.length} khoản chi đã khớp sao kê và có chứng từ`, '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    if (q.needed && sp.st === 0) t(todo, 'Gửi đề xuất điều chỉnh ngân sách', propTxt, '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    if (!ann().sent) t(todo, 'Cập nhật dữ liệu năm 2026', 'Hạn 31/03/2027', '#/cap-nhat');
+    if (ST.rep9 === 'sent') t(watch, 'Báo cáo tháng 9', 'Đã gửi, chờ chuyên viên VIFC xác minh', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    if (ST.rep9 === 'ok') t(watch, 'Báo cáo tháng 9', 'Chuyên viên VIFC đã xác minh', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    if (q.needed && sp.st >= 1) t(watch, 'Đề xuất điều chỉnh ngân sách', sp.rej ? 'Bị từ chối: ' + sp.rej : sp.st >= 3 ? 'Ngân sách mới đã có hiệu lực' : sp.st === 1 ? 'Chờ Quỹ A duyệt' : 'Chờ chuyên viên VIFC ghi nhận', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    if ((S.deps || {}).aur) t(watch, `Quỹ A đăng ký mua ${usd(S.deps.aur)}`, `Tiền cọc ${usd(S.deps.aur * 0.1)} đã vào tài khoản phong tỏa`, '#/bang-dieu-khien');
+    t(watch, 'Mốc mở bậc 2', S.confirmed ? 'Chuyên viên đã xác nhận, bậc 2 được giải ngân' : 'Đạt mốc theo sao kê, chờ chuyên viên xác nhận', '#/bang-dieu-khien');
+  } else if (r === 'new') {
+    const cs = safe(() => D.crossSummary(A), { conMo: 0 });
+    if (!A.sub) t(todo, 'Hoàn tất hồ sơ gọi vốn', `Đang ở bước ${Math.min(6, +A.step || 1)}/6`, '#/dang-ky');
+    if (A.sub && A.req && !A.decision) t(todo, 'Bổ sung hồ sơ theo yêu cầu của chuyên viên', A.req.m || '', '#/trang-thai');
+    if (A.sub && !A.decision && cs.conMo > 0) t(todo, `Giải trình ${cs.conMo} điểm chênh lệch giữa câu khai và dữ liệu gốc`, 'Chưa giải trình thì nhãn cảnh báo được giữ nguyên', '#/trang-thai');
+    if (A.sub && !A.decision && !A.req) t(watch, 'Hồ sơ đã nộp', 'Chờ chuyên viên VIFC thẩm định', '#/trang-thai');
+    if (A.decision === 'ok') t(watch, 'Hồ sơ đã lên sàn', 'Nhà đầu tư đã thấy hồ sơ', '#/trang-thai');
+    if (A.decision === 'no') t(watch, 'Hồ sơ bị từ chối', A.rejectNote || '', '#/trang-thai');
+  } else {
+    if (A.sub && !A.decision && !A.req) t(todo, `Thẩm định hồ sơ ${nmNew}`, 'Mới nộp ' + A.sub, '#/duyet');
+    if (ST.rep9 === 'sent') t(todo, 'Xác minh báo cáo tháng 9 của Aurora Pay', `${ST.exp.length} khoản chi, tổng ${usd(ST.exp.reduce((s, e) => s + e.amt, 0))}`, '#/giai-ngan/aur', { sel: '[data-hv="rep"]' });
+    if (!S.confirmed) t(todo, 'Xác nhận kết quả mốc bậc 2 của Aurora Pay', 'Doanh thu tháng 8 đạt mốc theo sao kê', '#/giai-ngan/aur');
+    if (q.needed && sp.st === 2 && !sp.rej) t(todo, 'Ghi nhận điều chỉnh ngân sách của Aurora Pay', propTxt + ', Quỹ A đã duyệt', '#/giai-ngan/aur', { tab: 'adj', sel: '[data-hv="gn"]' });
+    if (held) t(watch, `${held} vụ Radar đang tạm giữ tiền`, 'Chờ nhà đầu tư giải trình', '#/la-chan');
+    t(watch, 'Keystone Credit: chờ bổ sung từ 12/12', 'Sao kê mới khớp 62% doanh thu trên báo cáo', '#/duyet');
+    if (A.sub && A.req && !A.decision) t(watch, `${nmNew}: đã yêu cầu bổ sung`, 'Chờ doanh nghiệp phản hồi', '#/duyet');
+  }
+  return { todo, watch };
+}
+
+/* ---------- nhật ký: ghi lại thay đổi ở các phần khác của trang ---------- */
+function diffLog() {
+  const A = app(), now = { sub: A.sub || '', dec: A.decision || '', req: !!A.req, conf: !!S.confirmed, deps: Object.assign({}, S.deps || {}), ann: ann().sent || '' };
+  const o = LK.snap; LK.snap = now; if (!o) return;
+  const nm = (A.info && A.info.nm) || 'Doanh nghiệp mới'; let n = 0; const log = (w, x) => { VU.log(w, x); n++ };
+  if (now.sub && !o.sub) log(nm, 'Nộp hồ sơ gọi vốn cho chuyên viên VIFC');
+  if (now.req && !o.req) log('Chuyên viên VIFC', `Yêu cầu ${nm} bổ sung hồ sơ`);
+  if (now.dec !== o.dec && now.dec) log('Chuyên viên VIFC', now.dec === 'ok' ? `Duyệt hồ sơ ${nm}, đưa lên sàn` : `Từ chối hồ sơ ${nm}`);
+  if (now.conf && !o.conf) log('Chuyên viên VIFC', 'Xác nhận Aurora Pay đạt mốc, bậc 2 được giải ngân');
+  if (now.ann && !o.ann) log('Aurora Pay', 'Nộp cập nhật dữ liệu năm 2026');
+  Object.keys(now.deps).forEach(id => { if (o.deps[id] !== now.deps[id]) log('Quỹ A', `Đăng ký mua ${usd(now.deps[id])} tại ${(firm(id) || {}).nm || id}, đặt cọc 10%`) });
+  Object.keys(o.deps).forEach(id => { if (!(id in now.deps)) log('Quỹ A', `Rút cọc tại ${(firm(id) || {}).nm || id}`) });
+  if (n) VU.save();
+}
+
+/* ---------- hộp việc trên thanh menu ---------- */
+const CSS = `.sc-lk-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:${T.brand};color:${T.ground};font-size:12px;font-weight:600}
+.sc-lk-box{position:absolute;top:calc(100% + 8px);right:56px;width:430px;max-width:calc(100vw - 32px);max-height:calc(100vh - 110px);overflow:auto;background:${T.raised};border:1px solid ${T.line};border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);z-index:40;display:flex;flex-direction:column;gap:16px;font-weight:300}
+.sc-lk-box h3{margin:0 0 4px;font-size:12.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:${T.muted}}
+.sc-lk-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:9px 10px;color:${T.ink};cursor:pointer;font-size:14px;line-height:1.45}
+.sc-lk-item:hover{background:rgba(236,234,244,.07)}
+.sc-lk-item i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px}
+.sc-lk-item small{display:block;color:${T.muted};font-size:12.5px}
+.sc-lk-log{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.5;color:${T.ink2}}
+.sc-lk-log li{padding:5px 10px}
+@media (max-width:760px){.sc-lk-box{right:12px}}`;
+if (!document.getElementById('sc-lk-style')) { const s = document.createElement('style'); s.id = 'sc-lk-style'; s.textContent = CSS; document.head.appendChild(s) }
+
+const item = (x, dot) => `<button class="sc-lk-item" data-lk="go" data-role="${x.role}" data-h="${x.h}"${x.tab ? ` data-tab="${x.tab}"` : ''}${x.sel ? ` data-sel='${x.sel}'` : ''}><i style="background:${dot}"></i><span>${esc(x.title)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`;
+function boxHTML() {
+  const r = me(), tk = tasks(r), logs = (ST.log || []).slice(0, 6);
+  const others = Object.keys(ROLE).filter(k => k !== r).map(k => { const n = tasks(k).todo.length; return `<button class="sc-btn ghost sm" data-lk="go" data-role="${k}" data-h="${ROLE[k][1]}">${ROLE[k][0]}${n ? `<span class="sc-lk-n">${n}</span>` : ''}</button>` }).join('');
+  return `<div class="sc-lk-box" data-lk="box" role="dialog" aria-label="Việc cần xử lý">
+   <div><h3>Cần ${esc(ROLE[r][0])} xử lý · ${tk.todo.length}</h3>${tk.todo.length ? tk.todo.map(x => item(x, T.brand)).join('') : `<p class="sc-muted" style="font-size:14px;padding:6px 10px">Không còn việc nào đang chờ bạn.</p>`}</div>
+   ${tk.watch.length ? `<div><h3>Đang theo dõi</h3>${tk.watch.map(x => item(x, T.lav)).join('')}</div>` : ''}
+   <div><h3>Hoạt động gần đây</h3>${logs.length ? `<ul class="sc-lk-log">${logs.map(l => `<li><span class="sc-muted">${esc(l.t)}</span> · <span style="color:${T.ink}">${esc(l.who)}</span>: ${esc(l.text)}</li>`).join('')}</ul>` : `<p class="sc-muted" style="font-size:13.5px;padding:2px 10px">Chưa có thao tác nào trong phiên này. Mỗi thao tác của ba bên sẽ được ghi ở đây.</p>`}</div>
+   <div><h3>Chuyển nhanh sang vai khác</h3><div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 10px 0">${others}</div></div></div>`;
+}
+function header() {
+  const top = ROOT.querySelector('header.sc-top'); if (!top) return;
+  top.querySelectorAll('[data-lk="inbox"],[data-lk="box"]').forEach(e => e.remove());
+  const who = top.querySelector('.sc-who'); if (!who) return;
+  const n = tasks(me()).todo.length, search = top.querySelector('.sc-search');
+  const b = document.createElement('button'); b.className = 'sc-btn ghost sm'; b.dataset.lk = 'inbox'; b.setAttribute('aria-expanded', LK.open ? 'true' : 'false');
+  b.style.cssText = `white-space:nowrap;${search ? '' : 'margin-left:auto'}`; b.innerHTML = `Việc cần xử lý${n ? `<span class="sc-lk-n">${n}</span>` : ''}`;
+  who.before(b); who.style.marginLeft = '0';
+  if (LK.open) { const t = document.createElement('template'); t.innerHTML = boxHTML(); top.append(t.content) }
+}
+
+/* ---------- hồ sơ doanh nghiệp đã nhận vốn: nối sang Giải ngân ---------- */
+function hoSo(main, id) {
+  const p = pf(id); if (!p || (S.ptab || 'tq') !== 'tq' || main.querySelector('[data-lks]')) return;
+  const f = L.performance(p, mOf(p)), e = L.effLabel(f.eff), col = { ok: T.sageInk, warn: T.amberInk, bad: T.brandInk, '': T.muted };
+  const rep = id === 'aur' && ST.exp.length ? 'Tháng 9: ' + VU.rep9()[0].toLowerCase() : `Tháng ${f.m}: đã xác minh`;
+  const tile = (lab, big, sub, c) => `<div class="sc-card" style="padding:18px;display:flex;flex-direction:column;gap:4px"><span class="sc-muted" style="font-size:13px">${lab}</span><span style="font-size:22px;${c ? `color:${c}` : ''}">${big}</span><span class="sc-faint">${sub}</span></div>`;
+  const html = `<section data-lks="hs"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Sau giải ngân bậc 1</h2><span class="sc-muted" style="font-size:13.5px">Số liệu tháng ${f.m} · Quỹ A đã giải ngân ${usd(p.rot)}</span></div>
+   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${tile('Vốn bậc 1 đã sử dụng', pc(f.used), `${usd(f.spent)} trên ${usd(f.b1)}`)}${tile('KPI đạt so với kỳ vọng', pc(f.kpiPct), 'Bình quân 4 chỉ số')}${tile('Hiệu quả vốn', e[0], 'KPI đạt chia cho tỷ lệ đã chi', col[e[1]])}${tile('Báo cáo gần nhất', rep.split(': ')[1].replace(/^./, c => c.toUpperCase()), rep.split(': ')[0])}</div>
+   <p style="margin-top:12px;font-size:14px;line-height:1.6;color:${f.warn.length ? T.amberInk : T.sageInk}">${f.warn.length ? 'Cảnh báo: ' + f.warn.slice(0, 3).join('; ') + '.' : 'Không có cảnh báo về sử dụng vốn.'}</p>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"><button class="sc-btn soft sm" data-lk="go" data-role="inv" data-h="#/giai-ngan/${id}" data-tab="cat" data-sel='[data-hv="gn"]'>Xem hiệu quả theo từng hạng mục</button><button class="sc-btn ghost sm" data-lk="go" data-role="inv" data-h="#/giai-ngan/${id}" data-tab="von">Xem tình trạng vốn</button></div></section>`;
+  const t = document.createElement('template'); t.innerHTML = html.trim();
+  const before = [...main.children].find(x => { const h = x.querySelector('h2'); return h && /^(Ba rủi ro chính|Câu hỏi thẩm định|Vị trí trên sàn)/.test(h.textContent.trim()) });
+  const last = [...main.children].reverse().find(x => x.matches('p.sc-faint'));
+  before ? before.before(t.content) : last ? last.before(t.content) : main.append(t.content);
+}
+
+function decorate() {
+  diffLog(); header();
+  const main = ROOT.querySelector('main'); if (!main) return;
+  const { k, args } = route();
+  try { if (k === 'ho-so' && S.role !== 'sme') hoSo(main, args[0]) } catch (e) { console.warn('StepCap liên kết:', e) }
+}
+
+/* ---------- thao tác ---------- */
+function go(role, h, tab, sel) {
+  if (role === 'vifc') S.role = 'vifc'; else if (role === 'inv') S.role = 'inv';
+  if (tab) { ST.tab = tab; VU.save() }
+  LK.open = false;
+  const cur = '__scHash' in window ? window.__scHash : location.hash;
+  if ('__scHash' in window) { window.__scHash = h; UI.render() } else if (cur === h) UI.render(); else location.hash = h;
+  setTimeout(() => { if (tab) VU.redrawAll(); header(); const el = sel && ROOT.querySelector(sel); if (el) { el.style.scrollMarginTop = '96px'; el.scrollIntoView({ block: 'start' }) } else if (!sel && cur !== h) window.scrollTo(0, 0) }, 80);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-lk]');
+  if (b && b.dataset.lk === 'inbox') { LK.open = !LK.open; header(); const n = ROOT.querySelector('.sc-lk-box .sc-lk-item'); LK.open && n && n.focus(); return }
+  if (b && b.dataset.lk === 'go') { e.preventDefault(); go(b.dataset.role, b.dataset.h, b.dataset.tab, b.dataset.sel); return }
+  if (b && b.dataset.lk === 'box') return;
+  if (LK.open && !e.target.closest('.sc-lk-box')) LK.open = false;
+  setTimeout(() => { diffLog(); header() }, 0);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && LK.open) { LK.open = false; header(); const b = ROOT.querySelector('[data-lk="inbox"]'); b && b.focus() } });
+document.addEventListener('click', e => { if (e.target.closest('[data-x="reset"]')) LK.snap = null }, true);
+new MutationObserver(decorate).observe(ROOT, { childList: true }); decorate();
+window.StepCapLink = { tasks, state: LK, refresh: header };
 })();
 </script>
 </body>
