@@ -3958,7 +3958,7 @@ function deposit(c, v) {
   const coc = Math.round(v * 0.1);
   if (W.avail < coc) { const need = coc - W.avail; toast(`Số dư khả dụng thiếu ${usd(need)} để đặt cọc ${usd(coc)}.`); topup(need); return }
   W.avail -= coc; W.orders[c.id] = { total: (o ? o.total : 0) + v, paid: (o ? o.paid : 0) + coc, stage: 'coc10' };
-  tx(`Đặt cọc 10% vào tài khoản phong tỏa: ${c.nm} (đăng ký mua ${usd(v)})`, -coc); S.dep2 = 0; rerender();
+  tx(`Đặt cọc 10% vào tài khoản phong tỏa: ${c.nm} (đăng ký mua ${usd(v)})`, -coc); rerender();
   toast(`Đã đặt cọc ${usd(coc)} vào tài khoản phong tỏa cho ${c.nm}. Số dư khả dụng còn ${usd(W.avail)} (mô phỏng)`);
 }
 function withdraw(id) { const o = W.orders[id], c = firm(id); if (!o || o.stage !== 'coc10') return;
