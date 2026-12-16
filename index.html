@@ -1378,9 +1378,10 @@ V['danh-muc'] = () => { const P=DATA.portfolio, tone={lav:T.lavInk,sage:T.sageIn
 };
 
 /* Trợ lý AI: câu trả lời soạn từ dữ liệu trên nền tảng */
-const SUGQ=['Dòng tiền Aurora Pay có ổn không?','Aurora Pay huy động vốn để làm gì?','Rủi ro chính của Aurora Pay là gì?','Sức khỏe tài chính của Aurora Pay thế nào?','Số liệu của LedgerLite chênh lệch ở đâu?','Doanh nghiệp nào tăng trưởng nhanh nhất?','Tìm doanh nghiệp còn đủ tiền từ 12 tháng trở lên','Crescent Remit vì sao dừng ở bậc 1?','Tôi có nên đầu tư vào Aurora Pay không?','Summarize Aurora Pay in English'];
+const SUGQ=['Dòng tiền Aurora Pay có ổn không?','Aurora Pay huy động vốn để làm gì?','Rủi ro chính của Aurora Pay là gì?','Sức khỏe tài chính của Aurora Pay thế nào?','Sau khi góp vốn, tôi thoái vốn thế nào?','Số liệu của LedgerLite chênh lệch ở đâu?','Doanh nghiệp nào tăng trưởng nhanh nhất?','Tìm doanh nghiệp còn đủ tiền từ 12 tháng trở lên','Crescent Remit vì sao dừng ở bậc 1?','Tôi có nên đầu tư vào Aurora Pay không?','Summarize Aurora Pay in English'];
 function answer(text){ const t=text.toLowerCase(), fc=C.find(x=>t.includes(x.nm.toLowerCase()))||C.find(x=>t.includes(x.nm.split(' ')[0].toLowerCase())), c=fc||firm('aur');
   if(/nên đầu tư|có nên|nên mua|should i/.test(t)) return ['Tôi không đưa ra khuyến nghị mua hay bán; quyết định đầu tư thuộc về bạn. Với Aurora Pay, bạn có thể tự xem ba điểm: mốc doanh thu tháng gấp đôi sau 6 tháng có khả thi với tốc độ hiện tại không; chi phí quảng cáo đang vượt kế hoạch 18%; và báo cáo tài chính từng cao hơn tiền thực thu.','dữ liệu đã kiểm chứng của Aurora Pay'];
+  if(/thoái vốn|thoai von|chuyển nhượng|bán lại cổ phần/.test(t)) return ['Sau thời hạn khóa chuyển nhượng 6 tháng theo Điều 55 Nghị định 324/2025/NĐ-CP, cổ đông có thể chuyển nhượng lại cổ phần cho thành viên khác trong VIFC. Bạn đăng lệnh chào bán ở Danh mục, bên mua được Lá chắn kiểm tra, tiền thanh toán qua tài khoản phong tỏa và sổ cổ đông được cập nhật trong 24 giờ theo Điều 59. Giá do hai bên thỏa thuận; tôi không định giá và không khuyến nghị mua bán.','Điều 55 và Điều 59 Nghị định 324/2025/NĐ-CP; mục Thoái vốn thứ cấp trong Danh mục'];
   if(/sức khỏe|suc khoe/.test(t)){ const h=hfOf(c); if(!h) return [`Chưa chấm sức khỏe tài chính của ${c.nm}: StepCap chỉ chấm khi số liệu đã khớp dữ liệu gốc và đủ bốn chỉ tiêu.`,'quy tắc chấm của StepCap'];
     return [`Sức khỏe tài chính của ${c.nm}: ${h.score}/100, mức ${h.lv[0]}${h.temp?' (tạm tính)':''}. ${h.P.map(p=>`${p[0]} ${p[3]}/25 (${p[1]})`).join('; ')}. Điểm này tách khỏi điểm tin cậy dữ liệu và chỉ để tham khảo, không phải khuyến nghị đầu tư.`,'báo cáo tài chính và sao kê đã kiểm chứng; ngưỡng chấm là giả định của nhóm'] }
   if(/english|summar|tiếng anh/.test(t)) return ['Aurora Pay is a payment gateway for small merchants in Ho Chi Minh City, with 7.2 billion VND in verified revenue over the last 12 months (+45% year on year). Revenue is matched across bank statements, e-invoices and financial statements. The company is raising USD 350,000 in its first milestone-based tranche, led by Fund A from Singapore.','verified data on StepCap'];
@@ -1403,6 +1404,7 @@ function aiLinks(q){ const t=String(q).toLowerCase(), c=C.find(x=>t.includes(x.n
   if(c) L.push(['#/ho-so/'+c.id,'Mở hồ sơ '+c.nm]);
   if(c&&/vốn|bậc|mốc|giải ngân|hiệu quả/.test(t)&&DATA.portfolio.some(p=>p.id===c.id)) L.push(['#/giai-ngan/'+c.id,'Xem giải ngân theo mốc']);
   if(/chênh lệch|rủi ro|radar|rửa tiền/.test(t)) L.push(['#/la-chan','Mở Lá chắn']);
+  if(/thoái vốn|chuyển nhượng/.test(t)) return [['#/danh-muc','Mở Danh mục để chào bán']];
   if(!c||/nhanh nhất|tìm doanh nghiệp|12 tháng trở lên/.test(t)) L.push(['#/kham-pha','Xem bảng doanh nghiệp']);
   return L.slice(0,3) }
 V['tro-ly'] = () => { if(!UX.chat.length){ const r=answer(SUGQ[0]); UX.chat.push({q:SUGQ[0],a:r[0],src:r[1]}) }
@@ -1860,7 +1862,7 @@ const LAWS=[
  [1,'Điều 57','Đặt cọc 10% vào tài khoản phong tỏa','Tiền đặt cọc 10% được giữ trong tài khoản phong tỏa tại ngân hàng thành viên VIFC. StepCap không được dùng số tiền này; đủ điều kiện mới chuyển cho doanh nghiệp.','ho-so/aur','Thử đặt cọc ở hồ sơ Aurora Pay'],
  [1,'Điều 57','Kiểm soát hoàn tất góp vốn và chuyển tiền','Đủ 80% số vốn huy động và nhà đầu tư nộp đủ phần còn lại thì trong 3 ngày làm việc nền tảng đề nghị ngân hàng chấm dứt phong tỏa và chuyển tiền cho doanh nghiệp. Bậc 2 không giữ tiền chờ: đó là một đợt huy động riêng, cách đợt 1 ít nhất 6 tháng (Điều 55), chỉ mở khi chuyên viên xác nhận mốc đã đạt.','giai-ngan/aur','Xem giải ngân của Aurora Pay'],
  [1,'Điều 58','Hủy đợt huy động và hoàn trả tiền','Hết hạn mà dưới 80% số vốn huy động thì đợt bị hủy, tiền được hoàn trong 7 ngày làm việc. StepCap chỉ hoàn về đúng tài khoản đã chuyển tiền đi.','ho-so/nes','Xem một đợt đã hủy: Nestegg Retire'],
- [2,'Điều 59','Chuyển nhượng cổ phần và cập nhật sổ cổ đông','Cổ phần chuyển nhượng qua dịch vụ sổ cổ đông và được ghi nhận trong 24 giờ. Thời hạn nắm giữ tối thiểu 6 tháng theo Điều 55 được kiểm trước khi ghi sổ.'],
+ [2,'Điều 59','Thoái vốn thứ cấp: chuyển nhượng cổ phần và cập nhật sổ cổ đông','Sau thời hạn khóa chuyển nhượng 6 tháng theo Điều 55, cổ đông có thể chuyển nhượng lại cổ phần cho thành viên khác trong VIFC. Giao dịch đi qua dịch vụ sổ cổ đông và được ghi sổ trong 24 giờ. Hệ thống kiểm thời hạn khóa và chủ sở hữu hưởng lợi của bên mua trước khi ghi sổ.','danh-muc','Xem thoái vốn thứ cấp trong Danh mục'],
  [2,'Điều 54','Thu hồi giấy phép và chuyển giao tài sản khách hàng','Nếu tổ chức cung cấp nền tảng bị thu hồi giấy phép, hoạt động phải dừng ngay và tài sản của khách hàng được chuyển giao trong 45 ngày cho nền tảng khác do khách hàng chọn hoặc do Cơ quan điều hành chỉ định. Tiền của đợt đang mở nằm ở ngân hàng thành viên, tách khỏi tài sản của StepCap và của đối tác vận hành.','truy-vet','Xem sổ cái và truy vết'],
  [2,'StepCap bổ sung','Theo dõi sử dụng vốn','Nghị định dừng ở lúc chuyển tiền. StepCap theo tiếp: mỗi khoản chi được đối chiếu với sao kê và chứng từ, so với kế hoạch theo từng hạng mục.','giai-ngan/aur','Xem tình hình sử dụng vốn',1],
  [2,'StepCap bổ sung','Đo lường hiệu quả đầu tư','Mỗi hạng mục gắn một chỉ số đo được. Nhà đầu tư thấy chỉ số trước và sau khi góp vốn, và hiệu quả trên mỗi đồng đã chi.','danh-muc','Xem hiệu quả đầu tư trong Danh mục',1],
@@ -3579,7 +3581,7 @@ window.StepCapCraft = { flatText };
 (() => {
 if (typeof StepCapUI === 'undefined') return;
 const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
-const REF = [['Lịch đợt huy động vốn theo Điều 57', 5, 'Điều 57'], ['Tài khoản phong tỏa', 6, 'Điều 57'], ['Hiệu quả sử dụng vốn', 11, 'StepCap bổ sung'], ['Hiệu quả đầu tư', 12, 'StepCap bổ sung'], ['Báo cáo sau đầu tư', 13, 'StepCap bổ sung']];
+const REF = [['Lịch đợt huy động vốn theo Điều 57', 5, 'Điều 57'], ['Tài khoản phong tỏa', 6, 'Điều 57'], ['Thoái vốn thứ cấp', 9, 'Điều 55, 59'], ['Hiệu quả sử dụng vốn', 11, 'StepCap bổ sung'], ['Hiệu quả đầu tư', 12, 'StepCap bổ sung'], ['Báo cáo sau đầu tư', 13, 'StepCap bổ sung']];
 const st = document.createElement('style'); st.textContent = `.sc-lawref{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;border:1px solid ${T.line};font-size:13px;font-weight:400;letter-spacing:0;color:${T.lavInk}!important;cursor:pointer;vertical-align:middle;white-space:nowrap}.sc-lawref:hover{border-color:${T.lav}}`; document.head.appendChild(st);
 const kenhOf = c => c.kenh || (['Thanh toán', 'Dữ liệu và nền tảng', 'Kế toán số', 'Chuyển tiền'].includes(c.cat) ? 'A' : 'B');
 const KN = { A: ['Kênh A · Huy động vốn cộng đồng', 'Doanh nghiệp có Giấy chứng nhận khởi nghiệp sáng tạo. Điều 51 đến 59, Nghị định 324/2025/NĐ-CP.', 0], B: ['Kênh B · Góp vốn, mua cổ phần', 'Doanh nghiệp tài chính chưa có giấy chứng nhận. Điều 21 Luật Đầu tư số 143/2025/QH15; các bước của đợt theo thỏa thuận.', 3] };
@@ -3700,7 +3702,7 @@ const STEPS = [
   ['inv', null, '#/ho-so/aur', 'Hồ sơ Aurora Pay', 'Ba nguồn dữ liệu, bậc thang vốn, mục đích sử dụng vốn, đặt cọc 10% vào tài khoản phong tỏa.', 50],
   ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Dùng phím ← → để tua tháng: đạt mốc thì mở bậc 2, không đạt thì đợt 2 không mở, nhà đầu tư chưa phải đặt cọc.', 55],
   ['inv', null, '#/la-chan', 'Lá chắn', 'Định danh, chủ sở hữu hưởng lợi và Radar: vụ việc Wagewell cho thấy tiến độ thực tế 63% thay vì 83%.', 40],
-  ['inv', null, '#/danh-muc', 'Hiệu quả sau đầu tư', 'Vốn đã sử dụng, chỉ số đạt, cảnh báo và báo cáo hằng tháng của từng doanh nghiệp.', 30],
+  ['inv', null, '#/danh-muc', 'Hiệu quả sau đầu tư', 'Vốn đã sử dụng, chỉ số đạt, cảnh báo và báo cáo hằng tháng. Cuối trang: thoái vốn thứ cấp sau 6 tháng khóa, ghi sổ trong 24 giờ.', 30],
   ['inv', null, '#/ve-stepcap', 'Hấp thụ vốn FDI và chuẩn mực quốc tế', 'Từ cam kết đến kết quả đo được; đối chiếu FATF, IOSCO; lộ trình ba giai đoạn.', 40, 'Hấp thụ vốn FDI'],
 ];
 const TOTAL = STEPS.reduce((s, x) => s + x[5], 0);
@@ -3820,6 +3822,92 @@ window.StepCapHealth = { health, rank };
 new MutationObserver(paint).observe(ROOT, { childList: true, subtree: true });
 /* vẽ lại một lần để bảng Khám phá, So sánh và Trợ lý lấy được điểm */
 if (['kham-pha', 'so-sanh', 'tro-ly'].includes((window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0])) UI.render(); paint();
+})();
+</script>
+<script>
+/* ===== Thoái vốn thứ cấp: chuyển nhượng cổ phần sau thời hạn khóa 6 tháng (Điều 55), ghi sổ trong 24 giờ (Điều 59) ===== */
+(() => {
+if (typeof StepCapUI === 'undefined' || typeof C === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
+const KEY = 'stepcap_exit_v1', TODAY = new Date(2026, 11, 16);
+/* Cổ phần Quỹ A đang nắm: [tỷ lệ sở hữu %, ngày ghi sổ cổ đông]. Số liệu giả định. */
+const HOLD = { aur: [6.7, '14/04/2026'], sil: [1.8, '10/12/2025'], cre: [2.0, '10/12/2025'], riv: [1.5, '28/06/2026'] };
+/* Lệnh chào bán của thành viên khác: [mã doanh nghiệp, bên bán, tỷ lệ %, giá chào USD] */
+const BOARD = [['tes', 'Quỹ D · Malaysia', 1.2, 42000], ['cob', 'Quỹ E · Úc', 0.9, 31000]];
+const BUYER = 'Quỹ B · Nhật Bản';
+const STEPS = [['Đăng lệnh chào bán', 'Quỹ A'], ['Thành viên VIFC đăng ký mua', BUYER], ['Lá chắn kiểm tra bên mua', 'Định danh, chủ sở hữu hưởng lợi, không phải người có liên quan của doanh nghiệp'], ['Thanh toán qua tài khoản phong tỏa', 'Ngân hàng thành viên VIFC'], ['Ghi sổ cổ đông', 'Trong 24 giờ theo Điều 59']];
+let ST = { L: {}, done: {}, buy: {}, open: null };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) ST = Object.assign(ST, s) } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)) } catch (e) {} };
+const fmt = n => Math.round(n).toLocaleString('vi-VN'), d1 = v => (Math.round(v * 100) / 100).toString().replace('.', ',');
+const firm = id => C.find(c => c.id === id) || { nm: id, cat: '' };
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const dmy = s => { const a = s.split('/').map(Number); return new Date(a[2], a[1] - 1, a[0]) };
+const str = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+function lock(id) { const d = dmy(HOLD[id][1]), u = new Date(d.getFullYear(), d.getMonth() + 6, d.getDate()), left = Math.ceil((u - TODAY) / 864e5); return { until: str(u), left, free: left <= 0 } }
+const kenhB = c => !(c.kenh ? c.kenh === 'A' : ['Thanh toán', 'Dữ liệu và nền tảng', 'Kế toán số', 'Chuyển tiền'].includes(c.cat));
+const toast = msg => { const t = document.createElement('div'); t.textContent = msg; t.setAttribute('role', 'status'); t.style.cssText = `position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:${T.ink};color:${T.ground};padding:12px 18px;border-radius:14px;font:500 14px ${T.font};z-index:9999`; document.body.appendChild(t); setTimeout(() => t.remove(), 2800) };
+const pill = (t, k) => `<span class="sc-pill ${k}" style="${k ? '' : `background:rgba(181,168,232,.14);color:${T.lavInk}`}">${t}</span>`;
+
+function rows() {
+  const P = UI.DATA.portfolio;
+  return P.map(p => { const c = firm(p.id), h = HOLD[p.id]; if (!h) return ''; const lk = lock(p.id), sold = ST.done[p.id] || 0, own = h[0] * (1 - sold / 100), L = ST.L[p.id];
+    const st = L ? pill(`Đang chào bán ${L.pct}% · bước ${L.st + 1}/5`, 'amber') : sold >= 100 ? pill('Đã chuyển nhượng hết', 'sage') : !lk.free ? pill(`Còn khóa ${lk.left} ngày`, 'rose') : sold ? pill(`Đã chuyển nhượng ${sold}%`, 'sage') : pill('Được chuyển nhượng', 'sage');
+    const act = L ? `<button class="sc-btn text sm" data-tv="open" data-v="${p.id}">${ST.open === p.id ? 'Thu gọn' : 'Xem tiến trình'}</button>` : (!lk.free || sold >= 100) ? `<span class="sc-faint">${lk.free ? '' : 'Mở từ ' + lk.until}</span>` : `<button class="sc-btn ghost sm" data-tv="open" data-v="${p.id}">${ST.open === p.id ? 'Thu gọn' : 'Chào bán'}</button>`;
+    return `<tr><th scope="row"><a href="#/ho-so/${p.id}">${c.nm}</a><br><span class="sc-faint">${kenhB(c) ? 'Khóa theo thỏa thuận, mẫu Điều 55' : 'Khóa theo Điều 55'}</span></th><td class="n">${d1(own)}%</td><td class="n">${fmt(p.rot * (1 - sold / 100))} USD</td><td>${h[1]}</td><td>${lk.until}</td><td>${st}</td><td style="text-align:right">${act}</td></tr>` }).join('');
+}
+function panel() {
+  const id = ST.open, p = id && UI.DATA.portfolio.find(x => x.id === id); if (!p || !HOLD[id]) return '';
+  const c = firm(id), L = ST.L[id], sold = ST.done[id] || 0, base = p.rot * (1 - sold / 100);
+  if (!L) { const pct = ST.pick || 50, ref = Math.round(base * pct / 100);
+    return `<div class="sc-card" data-tv-panel style="padding:24px;margin-top:14px;display:flex;flex-direction:column;gap:14px;background:#262B44"><h3 style="font:500 17px Lexend,sans-serif;margin:0">Chào bán cổ phần ${c.nm}</h3>
+     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="sc-muted" style="font-size:14px">Phần muốn chuyển nhượng</span>${[25, 50, 100].map(v => `<button class="sc-opt ${pct === v ? 'on' : ''}" data-tv="pick" data-v="${v}" style="background:transparent;color:${T.ink};font-family:inherit">${v}% số cổ phần đang nắm</button>`).join('')}</div>
+     <label class="sc-field" style="max-width:320px">Giá chào bán<span class="sc-unit" style="background:${T.ground}"><input id="tv-price" value="${fmt(ST.price || ref)}" inputmode="numeric" aria-describedby="tv-hint"><span>USD</span></span></label>
+     <p id="tv-hint" class="sc-faint" style="line-height:1.6">Giá vốn của phần này: ${fmt(ref)} USD (theo giá đợt 1). Giá do hai bên tự thỏa thuận; StepCap không định giá và không khuyến nghị mua bán.</p>
+     <p id="tv-err" role="alert" style="display:none;color:${T.brandInk};font-size:13.5px"></p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="sc-btn sm" data-tv="list" data-v="${id}">Đăng lệnh chào bán</button><button class="sc-btn ghost sm" data-tv="open" data-v="${id}">Đóng</button></div></div>` }
+  const ref = Math.round(base * L.pct / 100), diff = Math.round((L.price / ref - 1) * 100);
+  return `<div class="sc-card" data-tv-panel style="padding:24px;margin-top:14px;display:flex;flex-direction:column;gap:14px;background:#262B44"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline"><h3 style="font:500 17px Lexend,sans-serif;margin:0">Lệnh chào bán ${L.pct}% cổ phần ${c.nm}</h3><span class="sc-muted" style="font-size:14px">Giá chào ${fmt(L.price)} USD · ${diff === 0 ? 'bằng giá vốn' : (diff > 0 ? 'cao hơn' : 'thấp hơn') + ' giá vốn ' + Math.abs(diff) + '%'}</span></div>
+   <ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">${STEPS.map((s, i) => `<li style="border-radius:14px;padding:12px;border:1px solid ${i === L.st + 1 ? T.lav : 'rgba(236,234,244,.1)'};background:${i <= L.st ? 'rgba(140,207,192,.08)' : 'transparent'}"><span style="font-size:12.5px;color:${i <= L.st ? T.sageInk : i === L.st + 1 ? T.lavInk : T.faint}">${i <= L.st ? 'Xong' : i === L.st + 1 ? 'Bước kế tiếp' : 'Bước ' + (i + 1)}</span><p style="font-size:14px;margin-top:4px;line-height:1.4">${s[0]}</p><p class="sc-muted" style="font-size:12.5px;margin-top:3px;line-height:1.45">${s[1]}</p></li>`).join('')}</ol>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="sc-btn soft sm" data-tv="next" data-v="${id}">Mô phỏng bước kế tiếp: ${STEPS[L.st + 1][0].toLowerCase()}</button>${L.st === 0 ? `<button class="sc-btn ghost sm" data-tv="cancel" data-v="${id}">Hủy lệnh chào bán</button>` : ''}<span class="sc-faint">Các bước sau do bên mua, ngân hàng và dịch vụ sổ cổ đông thực hiện.</span></div></div>`;
+}
+function board() {
+  return `<div style="margin-top:22px"><h3 style="font:500 16px Lexend,sans-serif;margin:0 0 10px">Cổ phần thành viên khác đang chào bán</h3><div style="overflow-x:auto"><table class="sc-t" style="min-width:640px"><thead><tr><th scope="col">Doanh nghiệp</th><th scope="col">Bên bán</th><th scope="col" class="n">Tỷ lệ</th><th scope="col" class="n">Giá chào</th><th scope="col"></th></tr></thead><tbody>
+   ${BOARD.map((b, i) => { const c = firm(b[0]); return `<tr><th scope="row"><a href="#/ho-so/${b[0]}">${c.nm}</a><br><span class="sc-faint">${c.cat || ''}</span></th><td>${b[1]}</td><td class="n">${d1(b[2])}%</td><td class="n">${fmt(b[3])} USD</td><td style="text-align:right">${ST.buy[i] ? pill('Đã đăng ký mua, chờ Lá chắn kiểm tra', 'amber') : `<button class="sc-btn ghost sm" data-tv="buy" data-v="${i}">Đăng ký mua</button>`}</td></tr>` }).join('')}</tbody></table></div></div>`;
+}
+function html() {
+  const log = Object.keys(ST.log || {}).map(id => `<p style="font-size:14px;line-height:1.6;color:${T.sageInk}">${esc(ST.log[id])}</p>`).join('');
+  return `<section data-tv><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px"><h2 class="sc-h2">Thoái vốn thứ cấp</h2><span class="sc-muted" style="font-size:13.5px">Hôm nay ${str(TODAY)} · tỷ lệ sở hữu là số giả định</span></div>
+   <p class="sc-lead" style="margin-bottom:16px;max-width:820px">Sau thời hạn khóa chuyển nhượng 6 tháng theo Điều 55 Nghị định 324/2025/NĐ-CP, cổ đông có thể chuyển nhượng lại cổ phần cho thành viên khác trong VIFC. Giao dịch được ghi sổ cổ đông trong 24 giờ theo Điều 59.</p>
+   <div style="overflow-x:auto"><table class="sc-t" style="min-width:820px"><thead><tr><th scope="col">Doanh nghiệp</th><th scope="col" class="n">Quỹ A sở hữu</th><th scope="col" class="n">Giá vốn</th><th scope="col">Ngày ghi sổ</th><th scope="col">Hết khóa</th><th scope="col">Trạng thái</th><th scope="col"></th></tr></thead><tbody>${rows()}</tbody></table></div>
+   ${panel()}${log}${board()}
+   <p class="sc-faint" style="margin-top:12px;line-height:1.6">Bên mua phải là thành viên VIFC đã định danh. Lá chắn kiểm tra chủ sở hữu hưởng lợi của bên mua trước khi khớp lệnh, để người có liên quan của doanh nghiệp không mua lại cổ phần qua bên thứ ba. Bản trình diễn: không có giao dịch thật.</p></section>`;
+}
+function decorate() {
+  const k = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0]; const main = ROOT.querySelector('main');
+  if (k !== 'danh-muc' || !main || S.role !== 'inv' || main.querySelector('[data-tv]')) return;
+  const rep = main.querySelector('[data-hv="rep"]'); if (!rep) return;
+  const t = document.createElement('template'); t.innerHTML = html().trim(); rep.after(t.content);
+}
+function redraw() { const el = ROOT.querySelector('section[data-tv]'); if (!el) return; const t = document.createElement('template'); t.innerHTML = html().trim(); el.replaceWith(t.content) }
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-x="reset"]')) { try { localStorage.removeItem(KEY) } catch (x) {} ST = { L: {}, done: {}, buy: {}, open: null }; return }
+  const b = e.target.closest('[data-tv]'); if (!b || !ROOT.contains(b) || b.tagName === 'SECTION') return; const a = b.dataset.tv, v = b.dataset.v;
+  if (a === 'open') { ST.open = ST.open === v ? null : v; ST.pick = 50; ST.price = 0 }
+  else if (a === 'pick') { ST.pick = +v; ST.price = 0 }
+  else if (a === 'list') { const p = UI.DATA.portfolio.find(x => x.id === v), inp = document.getElementById('tv-price'), price = +String(inp.value).replace(/\D/g, ''), err = document.getElementById('tv-err');
+    if (!price || price < 1000) { err.textContent = 'Nhập giá chào bán từ 1.000 USD trở lên.'; err.style.display = 'block'; inp.classList.add('err'); inp.focus(); return }
+    ST.L[v] = { pct: ST.pick || 50, price, st: 0 }; toast(`Đã đăng lệnh chào bán cổ phần ${firm(v).nm} (mô phỏng)`) }
+  else if (a === 'cancel') { delete ST.L[v]; toast('Đã hủy lệnh chào bán') }
+  else if (a === 'next') { const L = ST.L[v]; if (!L) return; L.st++;
+    if (L.st >= STEPS.length - 1) { ST.done[v] = Math.min(100, (ST.done[v] || 0) + (100 - (ST.done[v] || 0)) * L.pct / 100); ST.log = ST.log || {}; ST.log[v] = `${firm(v).nm}: đã chuyển nhượng ${L.pct}% số cổ phần cho ${BUYER} với giá ${fmt(L.price)} USD. Sổ cổ đông cập nhật sau 6 giờ, trong hạn 24 giờ của Điều 59.`; delete ST.L[v]; ST.open = null; toast('Đã ghi sổ cổ đông. Giao dịch hoàn tất (mô phỏng)') }
+    else toast(STEPS[L.st][0] + ': xong') }
+  else if (a === 'buy') { ST.buy[v] = 1; toast('Đã đăng ký mua (mô phỏng). Lá chắn kiểm tra trước khi khớp lệnh') }
+  else return;
+  save(); redraw();
+});
+new MutationObserver(decorate).observe(ROOT, { childList: true, subtree: true }); decorate();
+window.StepCapExit = { state: () => ST, lock, HOLD };
 })();
 </script>
 </body>
