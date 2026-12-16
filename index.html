@@ -4044,11 +4044,11 @@ function vifcPanel() {
 function topbar() {
   const top = ROOT.querySelector('header.sc-top'); if (!top) return; const old = top.querySelector('[data-wl="bal"]');
   if (S.role !== 'inv') { if (old) old.remove(); return }
-  const txt = 'Số dư: ' + usd(W.avail);
-  if (old) { const a = old.querySelector('a'); if (a.textContent !== txt) a.textContent = txt; return }
+  const txt = 'Số dư: ' + usd(W.avail), inner = `<span class="l">Số dư: </span>${usd(W.avail)}`;
+  if (old) { const a = old.querySelector('a'); if (a.textContent !== txt) a.innerHTML = inner; return }
   const anchor = top.querySelector('[data-lk="inbox"]') || top.querySelector('.sc-who'); if (!anchor) return;
   const el = document.createElement('span'); el.dataset.wl = 'bal'; el.className = 'sc-wl-bal';
-  el.innerHTML = `<a href="#/danh-muc" title="Xem tài khoản của Quỹ A">${txt}</a><button data-w="topup" title="Nạp tiền vào tài khoản ký quỹ VIFC">+ Nạp tiền</button>`;
+  el.innerHTML = `<a href="#/danh-muc" title="Số dư khả dụng của Quỹ A. Bấm để xem tài khoản">${inner}</a><button data-w="topup" title="Nạp tiền vào tài khoản ký quỹ VIFC">+ Nạp tiền</button>`;
   anchor.before(el);
 }
 function decorate() {
@@ -4073,7 +4073,9 @@ document.addEventListener('click', e => {
 }, true);
 const st = document.createElement('style'); st.textContent = `.sc-wl-bal{display:inline-flex;align-items:stretch;border:1px solid rgba(169,221,209,.35);border-radius:999px;overflow:hidden;white-space:nowrap;flex:none;font-size:13px}
 .sc-wl-bal a{padding:8px 12px;color:#A9DDD1!important;font-weight:500}.sc-wl-bal a:hover{background:rgba(169,221,209,.1)}
-.sc-wl-bal button{border:0;border-left:1px solid rgba(169,221,209,.35);background:rgba(140,207,192,.16);color:#A9DDD1;padding:8px 12px;font:inherit;font-weight:500;cursor:pointer}.sc-wl-bal button:hover{background:rgba(140,207,192,.3)}`; document.head.appendChild(st);
+.sc-wl-bal button{border:0;border-left:1px solid rgba(169,221,209,.35);background:rgba(140,207,192,.16);color:#A9DDD1;padding:8px 12px;font:inherit;font-weight:500;cursor:pointer}.sc-wl-bal button:hover{background:rgba(140,207,192,.3)}
+.sc-root .sc-top:has(.sc-wl-bal){gap:10px;padding-left:32px;padding-right:32px}.sc-root .sc-top:has(.sc-wl-bal) .sc-nav{gap:2px}.sc-root .sc-top:has(.sc-wl-bal) .sc-nav a{padding:8px 11px}
+@media (max-width:1380px){.sc-wl-bal .l{display:none}.sc-root .sc-top:has(.sc-wl-bal){padding-left:20px;padding-right:20px;gap:8px}.sc-root .sc-top:has(.sc-wl-bal) .sc-nav a{padding:8px 8px;font-size:13.5px}}`; document.head.appendChild(st);
 sync();
 window.StepCapWallet = { state: () => W, left, deposit, withdraw, pay90, disburse, credit, note, pending, canInvest, frozen, disbursed, topup };
 new MutationObserver(decorate).observe(ROOT, { childList: true, subtree: true });
