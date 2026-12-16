@@ -1317,7 +1317,7 @@ V['kham-pha'] = () => { const s=DATA.summary; s.firms=C.length; s.matched=C.filt
    .replace(/<a href="#\/kham-pha" style="font-size:14px">Xem cả \d+ doanh nghiệp<\/a>/,`<span style="display:flex;gap:10px;flex-wrap:wrap"><a class="sc-btn ghost sm" href="#/thien-ha">Bản đồ thiên hà</a><button class="sc-btn ghost sm" data-x="all">${S.all?'Chỉ xem hồ sơ nổi bật':'Xem cả '+C.length+' doanh nghiệp'}</button></span>`)
    .replace('Đợt đang mở và sắp mở',S.all?`Cả ${C.length} doanh nghiệp trên nền tảng`:'Đợt đang mở và sắp mở')
    .replace('<input class="sc-bare" placeholder="Hỏi về số liệu của doanh nghiệp" style="font-size:14px"><button class="sc-btn soft sm" style="padding:9px 16px">Hỏi</button>','<input id="sc-ask" class="sc-bare" placeholder="Hỏi về số liệu của doanh nghiệp" style="font-size:14px"><button class="sc-btn soft sm" data-x="ask" style="padding:9px 16px">Hỏi</button>')
-   .replace('<a class="sc-btn ghost" href="#/ho-so/aur">Đặt cọc 10%</a>','<a class="sc-btn ghost" href="#/so-sanh/aur/sen">So sánh với Sentinel Insure</a>');
+   .replace('<a class="sc-btn ghost" href="#/ho-so/aur">Đặt cọc 10%</a>','<button class="sc-btn ghost" data-w="invest" data-v="aur">Đầu tư ngay</button><a class="sc-btn ghost" href="#/so-sanh/aur/sen">So sánh với Sentinel Insure</a>');
 };
 
 /* Hồ sơ: Aurora Pay giữ bản vẽ; các doanh nghiệp khác dùng cùng kiểu trình bày */
@@ -1330,7 +1330,7 @@ function profile(c){ const t=tsc(c), open=isOpen(c), tr=c.tr||[];
   return top('kham-pha','inv')+`<main class="sc-main" style="padding-top:40px">
   <section style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end"><div style="flex:1 1 560px;display:flex;flex-direction:column;gap:12px"><a href="#/kham-pha" style="font-size:14px">Khám phá / ${c.cat}</a><h1 style="font-size:48px;line-height:1.1;font-weight:400;letter-spacing:-.8px">${c.nm}</h1><p class="sc-lead">${(c.d||c.sec).replace(/ · /g,', ')}. Nhà đầu tư dẫn dắt: ${c.lead}.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="sc-pill ${c.data==='ok'?'sage':c.data==='warn'?'amber':'rose'}">${dataTxt(c)}</span>${t?`<span class="sc-pill" style="background:${T.surface};color:${tcol(t.score)}">Điểm tin cậy ${t.score}</span>`:''}<span class="sc-pill" style="background:${T.surface};color:${T.ink2}">${c.st}</span></div></div>
-   <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="sc-btn ghost" data-x="askq" data-v="${esc(c.nm)} có điểm gì cần chú ý?">Hỏi trợ lý</button><a class="sc-btn ${open?'':'ghost'}" href="#/so-sanh/${c.id}/${c.id==='aur'?'sen':'aur'}">So sánh</a></div></section>
+   <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="sc-btn ghost" data-x="askq" data-v="${esc(c.nm)} có điểm gì cần chú ý?">Hỏi trợ lý</button>${open&&S.role==='inv'?`<button class="sc-btn" data-w="invest" data-v="${c.id}">Đầu tư ngay</button>`:''}<a class="sc-btn ${open&&S.role!=='inv'?'':'ghost'}" href="#/so-sanh/${c.id}/${c.id==='aur'?'sen':'aur'}">So sánh</a></div></section>
   ${c.data==='bad'?`<p style="background:rgba(227,107,118,.12);color:${T.brandInk};border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.6">${c.ai||'Số liệu giữa các nguồn chưa khớp và doanh nghiệp chưa giải trình.'}</p>`:''}
   <section class="sc-panel" aria-label="Bậc thang vốn" style="padding:36px 40px 32px"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:24px"><h2 class="sc-h2">Bậc thang vốn</h2><span class="sc-muted" style="font-size:14px">${kenhOf(c)==='A'?'Kênh huy động vốn cộng đồng: tối đa 700.000 USD trong 12 tháng theo Nghị định 324':'Kênh góp vốn, mua cổ phần: tối đa 2.000.000 USD trong 12 tháng theo giới hạn của StepCap'}</span></div>
    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">${stair.map((x,i)=>`<div style="flex:1 1 200px;min-height:${x[4]}px;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;justify-content:flex-end;${x[2]==='Bậc tiếp theo'?`border:1px dashed ${T.lav}`:`background:${x[0]}${Math.round(x[1]*255).toString(16).padStart(2,'0')}`}"><span style="font-size:15px;font-weight:500">${x[2]}</span><span style="font-size:13px;line-height:1.5;color:${T.ink2}">${x[3]}</span>${i===1&&c.sub?`<span class="sc-bar" style="flex:none"><i style="width:${Math.min(100,c.sub)}%;background:${T.lav}"></i></span>`:''}</div>`).join('')}</div>
@@ -1341,12 +1341,12 @@ function profile(c){ const t=tsc(c), open=isOpen(c), tr=c.tr||[];
     ${tr.length?`<div class="sc-list">${tr.map(x=>`<p><span class="sc-muted">${x[0]}:</span> ${x[1]}</p>`).join('')}</div>`:''}</div>
    <div style="flex:1 1 520px;display:flex;flex-direction:column;gap:18px"><h2 class="sc-h2">Dòng tiền vào 12 tháng</h2>${inflowSvg(SER[c.id]||series(c.rev,c.g))}<p class="sc-muted" style="font-size:14px">Tỷ đồng mỗi tháng${c.data==='ok'?', theo sao kê.':'. Số liệu chưa khớp đủ 3 nguồn.'}</p></div></section>
   ${extraRow(c)}
-  <p class="sc-faint">Dữ liệu mô phỏng. Ô đặt cọc trong bản trình diễn chỉ mở ở hồ sơ Aurora Pay.</p></main>`;
+  <p class="sc-faint">Dữ liệu mô phỏng. Mọi đợt đang mở đều cho phép đặt cọc thử từ số dư khả dụng của Quỹ A.</p></main>`;
 }
 V['ho-so'] = () => { const id=(S.args||[])[0]||'aur', c=firm(id);
   if(!c||id==='aur') return hs0()
     .replace('<a class="sc-btn ghost" href="#/kham-pha">Hỏi trợ lý</a>','<button class="sc-btn ghost" data-x="askq" data-v="Dòng tiền Aurora Pay có ổn không?">Hỏi trợ lý</button><a class="sc-btn ghost" href="#/so-sanh/aur/sen">So sánh</a><a class="sc-btn ghost" href="#/truy-vet">Truy vết và định giá</a>')
-    .replace('<a class="sc-btn" href="#sc-datcoc">Đặt cọc</a>','<button class="sc-btn" data-x="todep">Đặt cọc</button>')
+    .replace('<a class="sc-btn" href="#sc-datcoc">Đặt cọc</a>','<button class="sc-btn" data-x="todep">Đầu tư ngay</button>')
     .replace('<section id="sc-datcoc"',extraRow(firm('aur'))+'<section id="sc-datcoc"');
   return profile(c);
 };
@@ -1965,7 +1965,7 @@ function pickPanel(c){ const t=tsc(c), p=purOf(c), tot=p.a.reduce((s,x)=>s+x[1],
    <p style="font-size:13.5px;line-height:1.5"><span class="sc-muted">Huy động vốn để:</span> ${p.t}</p>
    ${tot?`<div style="display:flex;height:8px;border-radius:9px;overflow:hidden;gap:2px">${p.a.map((x,i)=>`<i title="${x[0]}: ${x[1]} nghìn USD" style="width:${(x[1]/tot*100).toFixed(1)}%;background:${PCOL[i%7]}"></i>`).join('')}</div>`:''}
    <p class="sc-muted" style="font-size:13px;line-height:1.5">Dẫn dắt: ${c.lead}. Mốc: ${c.mil||'chưa công bố'}.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="sc-btn sm" href="#/ho-so/${c.id}">Mở hồ sơ</a><a class="sc-btn ghost sm" href="#/so-sanh/${c.id}/${c.id==='aur'?'sen':'aur'}">So sánh</a><button class="sc-btn ghost sm" data-x="askq" data-v="${esc(c.nm)} có điểm gì cần chú ý?">Hỏi trợ lý</button></div></div>` }
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${isOpen(c)&&S.role==='inv'?`<button class="sc-btn sm" data-w="invest" data-v="${c.id}">Đầu tư ngay</button>`:''}<a class="sc-btn ${isOpen(c)&&S.role==='inv'?'ghost ':''}sm" href="#/ho-so/${c.id}">Mở hồ sơ</a><a class="sc-btn ghost sm" href="#/so-sanh/${c.id}/${c.id==='aur'?'sen':'aur'}">So sánh</a><button class="sc-btn ghost sm" data-x="askq" data-v="${esc(c.nm)} có điểm gì cần chú ý?">Hỏi trợ lý</button></div></div>` }
 const kp2=V['kham-pha'];
 V['kham-pha'] = () => { const open=C.filter(isOpen); DATA.summary.calling=fmt(open.reduce((s,c)=>s+c.raise,0))+' USD';
   const filt=S.q||S.fcat||S.fst||S.sort, n=firmList().length, pc=firm(S.pick);
@@ -2124,7 +2124,7 @@ function depBox(c){ const k=dep2Calc(c);
 const hs3=V['ho-so'];
 V['ho-so'] = () => { const id=(S.args||[])[0]||'aur', c=firm(id)||firm('aur'); let h=hs3().replace('<a class="sc-btn ghost" href="#/truy-vet">Truy vết và định giá</a>','');
   if(S.ptab==='dot'){ const mk='<section><h2 class="sc-h2" style="margin-bottom:14px">Nhà đầu tư đã đăng ký mua</h2>', i=h.indexOf(mk);
-    if(i>=0) h=h.slice(0,i)+(c.id==='aur'?`<section class="sc-card" style="padding:24px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between"><p style="font-size:15px">Còn 133.000 USD chưa được đăng ký mua trong đợt 1.</p><button class="sc-btn" data-x="ptabdep">Tới ô đặt cọc</button></section>`:isOpen(c)?depBox(c):'')+h.slice(i) }
+    if(i>=0) h=h.slice(0,i)+(c.id==='aur'?`<section class="sc-card" style="padding:24px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between"><p style="font-size:15px">Còn ${fmt(dep2Calc(c).left)} USD chưa được đăng ký mua trong đợt 1.</p><button class="sc-btn" data-x="ptabdep">Tới ô đặt cọc</button></section>`:isOpen(c)?depBox(c):'')+h.slice(i) }
   return h };
 
 /* Tiêu đề trang theo mục đang xem */
@@ -2208,14 +2208,14 @@ V['giai-ngan'] = () => { let h=gn4(); const i=h.indexOf('Tình hình sử dụng
 /* ---------- 15. SỬA THEO GÓP Ý: ĐẶT CỌC AURORA, HỒ SƠ CHƯA LÊN SÀN, NHÃN TẠM GIỮ, ĐIỆN THOẠI ---------- */
 S.deps=S.deps||{};
 /* (1) Một ô đặt cọc dùng chung cho mọi đợt đang mở, kể cả Aurora Pay */
-function dep2Calc(c){ const left=Math.round(c.raise*(100-(c.sub||0))/100), v=+S.dep2||0, bad=v<1000||v>left, aur=c.id==='aur';
+function dep2Calc(c){ const WL=window.StepCapWallet, left=WL?WL.left(c):Math.round(c.raise*(100-(c.sub||0))/100), v=+S.dep2||0, bad=v<1000||v>left, aur=c.id==='aur';
   return {left,v,bad,coc:v*.1,rest:v*.9,lab:aur?'Cổ phần dự kiến':'Tỷ lệ trong đợt',part:aur?(v/c.raise*20).toFixed(2).replace('.',','):(v/c.raise*100).toFixed(1).replace('.',',')} }
 const depHint=k=>k.bad?(k.v>k.left?`Đợt chỉ còn ${fmt(k.left)} USD chưa được đăng ký mua. Nhập từ 1.000 đến ${fmt(k.left)} USD.`:`Mức tối thiểu là 1.000 USD. Nhập từ 1.000 đến ${fmt(k.left)} USD.`):`Còn ${fmt(k.left)} USD chưa được đăng ký mua. Tối thiểu 1.000 USD.`;
-function depBox(c,id){ const k=dep2Calc(c), done=S.deps[c.id];
+function depBox(c,id){ const k=dep2Calc(c), done=S.deps[c.id], wn=window.StepCapWallet?StepCapWallet.note(c):'';
   return `<section ${id?`id="${id}"`:''} class="sc-panel" style="padding:32px 36px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
    <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">${c.id==='aur'?'Đặt cọc vào bậc 1':'Đặt cọc vào đợt này'}</h2><p class="sc-muted" style="font-size:14px;line-height:1.6">Nộp trước 10% vào tài khoản phong tỏa. Đợt dưới 80% khi hết hạn thì hủy và hoàn tiền trong 7 ngày làm việc.</p>
     <div><button class="sc-btn ${k.bad?'soft':''}" data-x="${k.bad?'depmax':'dep2'}" data-v="${c.id}" id="sc-dep2btn">${k.bad?`Đăng ký toàn bộ ${fmt(k.left)} USD`:`Đặt cọc ${fmt(k.coc)} USD`}</button></div>
-    ${done?`<p style="font-size:14px;line-height:1.6;color:${T.sageInk}">Đã đặt cọc ${fmt(done*.1)} USD cho ${fmt(done)} USD đăng ký mua. <a href="#/danh-muc">Xem trong Danh mục</a></p>`:''}</div>
+    ${wn?wn:done?`<p style="font-size:14px;line-height:1.6;color:${T.sageInk}">Đã đặt cọc ${fmt(done*.1)} USD cho ${fmt(done)} USD đăng ký mua. <a href="#/danh-muc">Xem trong Danh mục</a></p>`:''}</div>
    <label class="sc-field" style="flex:1 1 240px">Giá trị đăng ký mua (USD)<input id="sc-dep2" data-firm="${c.id}" class="sc-input ${k.bad?'err':''}" inputmode="numeric" value="${fmt(k.v)}" aria-invalid="${k.bad}" aria-describedby="sc-dep2hint"><span id="sc-dep2hint" class="sc-faint" style="color:${k.bad?T.brandInk:T.faint}">${depHint(k)}</span></label>
    <dl style="flex:1 1 260px;margin:0;display:flex;flex-direction:column;gap:12px;font-size:14px">${[['Cọc 10% nộp ngay','sc-d1',fmt(k.coc)+' USD'],['Phần còn lại khi chốt','sc-d2',fmt(k.rest)+' USD'],[k.lab,'sc-d3',k.part+'%']].map(x=>`<div style="display:flex;justify-content:space-between;gap:12px"><dt class="sc-muted">${x[0]}</dt><dd id="${x[1]}" style="margin:0;font-weight:500">${x[2]}</dd></div>`).join('')}</dl></section>` }
 function inp3(t){ if(t.id!=='sc-dep2') return false; S.dep2=+String(t.value).replace(/\D/g,'')||0; const c=firm(t.dataset.firm); if(!c) return true; const k=dep2Calc(c), e=(id,x)=>{const n=gid(id); if(n) n.textContent=x};
@@ -2225,9 +2225,9 @@ function inp3(t){ if(t.id!=='sc-dep2') return false; S.dep2=+String(t.value).rep
 function act4(a,k,v){
   if(a==='mon'){ monStep(+v); return true }
   if(a==='monset'){ S.month=+v; render(); return true }
-  if(a==='dep2'){ const c=firm(v); if(!c) return true; const d=dep2Calc(c); if(d.bad){ toast(depHint(d)); return true } S.deps[c.id]=d.v; render(); toast(`Đã đặt cọc ${fmt(d.coc)} USD vào tài khoản phong tỏa cho ${c.nm} (mô phỏng)`); return true }
+  if(a==='dep2'){ const c=firm(v); if(!c) return true; const d=dep2Calc(c); if(d.bad){ toast(depHint(d)); return true } if(window.StepCapWallet){ StepCapWallet.deposit(c,d.v); return true } S.deps[c.id]=d.v; render(); toast(`Đã đặt cọc ${fmt(d.coc)} USD vào tài khoản phong tỏa cho ${c.nm} (mô phỏng)`); return true }
   if(a==='depmax'){ const c=firm(v); if(c){ S.dep2=dep2Calc(c).left; render(); const i=gid('sc-dep2'); if(i) i.focus() } return true }
-  if(a==='depundo'){ const c=firm(v); delete S.deps[v]; render(); toast(`Đã rút khoản đặt cọc${c?' ở '+c.nm:''}; tiền hoàn về tài khoản gốc (mô phỏng)`); return true }
+  if(a==='depundo'){ if(window.StepCapWallet){ StepCapWallet.withdraw(v); return true } const c=firm(v); delete S.deps[v]; render(); toast(`Đã rút khoản đặt cọc${c?' ở '+c.nm:''}; tiền hoàn về tài khoản gốc (mô phỏng)`); return true }
   if(a==='ptabdep'){ S.ptab='tq'; render(); setTimeout(()=>{ const s=gid('sc-datcoc'); if(s) s.scrollIntoView({behavior:'smooth',block:'center'}) },60); return true }
   return false }
 
@@ -2260,7 +2260,7 @@ V['ho-so'] = () => { const id=(S.args||[])[0]; if(id&&!firm(id)) return notListe
 
 /* Khoản đặt cọc vừa đặt hiện trong Danh mục */
 const dm5=V['danh-muc'];
-V['danh-muc'] = () => { const h=dm5(), ids=Object.keys(S.deps).filter(firm); if(!ids.length) return h; const m=h.indexOf('<main'), i=h.indexOf('</section>',m); if(m<0||i<0) return h;
+V['danh-muc'] = () => { const h=dm5(), ids=Object.keys(S.deps).filter(firm); if(!ids.length||window.StepCapWallet) return h; const m=h.indexOf('<main'), i=h.indexOf('</section>',m); if(m<0||i<0) return h;
   const sum=ids.reduce((s,x)=>s+S.deps[x]*.1,0);
   return h.slice(0,i+10)+`<section><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Khoản đặt cọc đang giữ</h2><span class="sc-muted" style="font-size:14px">${fmt(sum)} USD trong tài khoản phong tỏa</span></div>
    <div style="overflow-x:auto"><table class="sc-t" style="min-width:560px"><thead><tr><th scope="col">Doanh nghiệp</th><th scope="col" class="n">Đăng ký mua</th><th scope="col" class="n">Cọc 10% đã nộp</th><th scope="col">Trạng thái đợt</th><th scope="col"></th></tr></thead><tbody>
@@ -3022,7 +3022,8 @@ function tasks(r) {
     if (ST.rep9 === 'ok') t(watch, 'Báo cáo tháng 9 của Aurora Pay', 'Đã xác minh, xem được từng khoản chi', '#/danh-muc', { sel: '[data-hv="rep"]' });
     t(watch, 'Aurora Pay: mốc mở bậc 2', S.confirmed ? 'Chuyên viên đã xác nhận, bậc 2 được giải ngân' : 'Đạt mốc theo sao kê, chờ chuyên viên xác nhận', '#/giai-ngan/aur');
     DATA.portfolio.forEach(p => { const f = L.performance(p, mOf(p)), e = L.effLabel(f.eff); if (e[1] === 'bad') t(watch, `${p.nm}: hiệu quả vốn kém`, f.warn[0] || `KPI đạt ${pc(f.kpiPct)} mức kỳ vọng`, '#/giai-ngan/' + p.id, { tab: 'cat', sel: '[data-hv="gn"]' }) });
-    if (deps.length) t(watch, `${deps.length} khoản đặt cọc đang giữ trong tài khoản phong tỏa`, deps.map(id => (firm(id) || {}).nm || id).join(', '), '#/danh-muc');
+    { const WP = window.StepCapWallet ? StepCapWallet.pending() : []; if (WP.length) t(watch, `${WP.length} khoản đã nộp đủ 100%`, 'Chờ chuyên viên VIFC xác nhận giải ngân', '#/danh-muc', { sel: '[data-wl="ord"]' }) }
+    if (deps.length) t(watch, `${deps.length} khoản đầu tư đang giữ trong tài khoản phong tỏa`, deps.map(id => (firm(id) || {}).nm || id).join(', '), '#/danh-muc');
     if (A.decision === 'ok') t(watch, `${nmNew} vừa được công bố`, 'Hồ sơ đã được chuyên viên VIFC duyệt', '#/ho-so/cel');
   } else if (r === 'aur') {
     if (ST.rep9 === 'back') t(todo, 'Bổ sung báo cáo tháng 9', (ST.note && ST.note.back) || 'Theo yêu cầu của chuyên viên VIFC', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
@@ -3044,6 +3045,7 @@ function tasks(r) {
     if (A.decision === 'ok') t(watch, 'Hồ sơ đã công bố', 'Nhà đầu tư đã thấy hồ sơ', '#/trang-thai');
     if (A.decision === 'no') t(watch, 'Hồ sơ bị từ chối', A.rejectNote || '', '#/trang-thai');
   } else {
+    { const WP = window.StepCapWallet ? StepCapWallet.pending() : []; if (WP.length) t(todo, `Xác nhận giải ngân ${WP.length} khoản từ tài khoản phong tỏa`, 'Quỹ A đã nộp đủ 100%', '#/duyet', { sel: '[data-wl="vifc"]' }) }
     if (A.sub && !A.decision && !A.req) t(todo, `Thẩm định hồ sơ ${nmNew}`, 'Mới nộp ' + A.sub, '#/duyet');
     if (ST.rep9 === 'sent') t(todo, 'Xác minh báo cáo tháng 9 của Aurora Pay', `${ST.exp.length} khoản chi, tổng ${usd(ST.exp.reduce((s, e) => s + e.amt, 0))}`, '#/giai-ngan/aur', { sel: '[data-hv="rep"]' });
     if (!S.confirmed) t(todo, 'Xác nhận kết quả mốc bậc 2 của Aurora Pay', 'Doanh thu tháng 8 đạt mốc theo sao kê', '#/giai-ngan/aur');
@@ -3900,7 +3902,7 @@ document.addEventListener('click', e => {
     ST.L[v] = { pct: ST.pick || 50, price, st: 0 }; toast(`Đã đăng lệnh chào bán cổ phần ${firm(v).nm} (mô phỏng)`) }
   else if (a === 'cancel') { delete ST.L[v]; toast('Đã hủy lệnh chào bán') }
   else if (a === 'next') { const L = ST.L[v]; if (!L) return; L.st++;
-    if (L.st >= STEPS.length - 1) { ST.done[v] = Math.min(100, (ST.done[v] || 0) + (100 - (ST.done[v] || 0)) * L.pct / 100); ST.log = ST.log || {}; ST.log[v] = `${firm(v).nm}: đã chuyển nhượng ${L.pct}% số cổ phần cho ${BUYER} với giá ${fmt(L.price)} USD. Sổ cổ đông cập nhật sau 6 giờ, trong hạn 24 giờ của Điều 59.`; delete ST.L[v]; ST.open = null; toast('Đã ghi sổ cổ đông. Giao dịch hoàn tất (mô phỏng)') }
+    if (L.st >= STEPS.length - 1) { ST.done[v] = Math.min(100, (ST.done[v] || 0) + (100 - (ST.done[v] || 0)) * L.pct / 100); ST.log = ST.log || {}; ST.log[v] = `${firm(v).nm}: đã chuyển nhượng ${L.pct}% số cổ phần cho ${BUYER} với giá ${fmt(L.price)} USD. Sổ cổ đông cập nhật sau 6 giờ, trong hạn 24 giờ của Điều 59.`; if (window.StepCapWallet) StepCapWallet.credit(L.price, `Nhận tiền chuyển nhượng ${L.pct}% cổ phần ${firm(v).nm}`); delete ST.L[v]; ST.open = null; toast('Đã ghi sổ cổ đông. Giao dịch hoàn tất (mô phỏng)') }
     else toast(STEPS[L.st][0] + ': xong') }
   else if (a === 'buy') { ST.buy[v] = 1; toast('Đã đăng ký mua (mô phỏng). Lá chắn kiểm tra trước khi khớp lệnh') }
   else return;
@@ -3908,6 +3910,174 @@ document.addEventListener('click', e => {
 });
 new MutationObserver(decorate).observe(ROOT, { childList: true, subtree: true }); decorate();
 window.StepCapExit = { state: () => ST, lock, HOLD };
+})();
+</script>
+<script id="stepcap-wallet-module">
+/* ===== Tài khoản nhà đầu tư (Quỹ A): số dư, nạp tiền, đặt cọc 10%, nộp 90%, giải ngân theo Điều 57 ===== */
+(() => {
+if (typeof StepCapUI === 'undefined' || typeof C === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
+const KEY = 'stepcap_wallet_v2', LTR = 15385, RATE = 26000;
+const SRC = ['DBS Bank Singapore •••• 8841', 'OCBC Singapore •••• 3109'];
+const fresh = () => ({ avail: 250000, orders: {}, done: [], baseDisbursed: 350000, last: null, txs: [
+  { t: '28/06/2026 10:00', what: 'Giải ngân bậc 1 cho 4 doanh nghiệp (cộng dồn)', amt: -350000, bal: 250000, ltr: 1 },
+  { t: '01/12/2025 09:00', what: 'Nạp vốn định kỳ từ DBS Bank Singapore •••• 8841', amt: 600000, bal: 600000, ltr: 1 }] });
+let W = fresh();
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.txs) W = Object.assign(fresh(), s) } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(W)) } catch (e) {} };
+const fmt = n => Math.round(n).toLocaleString('vi-VN'), usd = n => fmt(n) + ' USD';
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const firm = id => C.find(c => c.id === id);
+const now = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}` };
+const vnd = a => { const m = a * RATE / 1e6; return m >= 1000 ? (Math.round(m / 100) / 10).toString().replace('.', ',') + ' tỷ đồng' : fmt(m) + ' triệu đồng' };
+const toast = msg => { const t = document.createElement('div'); t.textContent = msg; t.setAttribute('role', 'status'); t.style.cssText = `position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:${T.ink};color:${T.ground};padding:12px 18px;border-radius:14px;font:500 14px ${T.font};z-index:10001;max-width:min(92vw,640px)`; document.body.appendChild(t); setTimeout(() => t.remove(), 3200) };
+const tx = (what, amt, move) => W.txs.unshift({ t: now(), what, amt, bal: W.avail, ltr: Math.abs(amt) >= LTR ? 1 : 0, move: move ? 1 : 0 });
+
+/* tỷ lệ đã đăng ký của doanh nghiệp luôn tính từ mức gốc, nên rút tiền đặt cọc là về đúng mức ban đầu */
+const BASE = {};
+const base = c => (c.id in BASE ? BASE[c.id] : (BASE[c.id] = c.sub || 0));
+const mine = id => ((W.orders[id] || {}).total || 0) + W.done.filter(d => d.id === id).reduce((s, d) => s + d.total, 0);
+const left = c => Math.max(0, Math.round(c.raise * (100 - base(c)) / 100) - mine(c.id));
+function sync() {
+  C.forEach(c => { const b = base(c), m = mine(c.id); if (m || c.sub !== b) c.sub = m ? Math.min(100, Math.round(b + m / c.raise * 100)) : b });
+  S.deps = {}; Object.keys(W.orders).forEach(id => { if (firm(id)) S.deps[id] = W.orders[id].total });
+}
+const frozen = () => Object.values(W.orders).reduce((s, o) => s + o.paid, 0);
+const disbursed = () => W.baseDisbursed + W.done.reduce((s, d) => s + d.total, 0);
+const pending = () => Object.keys(W.orders).filter(id => W.orders[id].stage === 'paid100' && firm(id));
+const canInvest = c => !!c && c.stc === 'Đang mở' && S.role === 'inv';
+function rerender() { const y = window.scrollY; sync(); save(); UI.render(); window.scrollTo(0, y) }
+
+/* ---------- thao tác ---------- */
+function deposit(c, v) {
+  const o = W.orders[c.id];
+  if (o && o.stage === 'paid100') { toast(`Khoản đăng ký mua ở ${c.nm} đã nộp đủ và đang chờ giải ngân. Đăng ký thêm sau khi chuyên viên xử lý xong.`); return }
+  const coc = Math.round(v * 0.1);
+  if (W.avail < coc) { const need = coc - W.avail; toast(`Số dư khả dụng thiếu ${usd(need)} để đặt cọc ${usd(coc)}.`); topup(need); return }
+  W.avail -= coc; W.orders[c.id] = { total: (o ? o.total : 0) + v, paid: (o ? o.paid : 0) + coc, stage: 'coc10' };
+  tx(`Đặt cọc 10% vào tài khoản phong tỏa: ${c.nm} (đăng ký mua ${usd(v)})`, -coc); S.dep2 = 0; rerender();
+  toast(`Đã đặt cọc ${usd(coc)} vào tài khoản phong tỏa cho ${c.nm}. Số dư khả dụng còn ${usd(W.avail)} (mô phỏng)`);
+}
+function withdraw(id) { const o = W.orders[id], c = firm(id); if (!o || o.stage !== 'coc10') return;
+  W.avail += o.paid; delete W.orders[id]; tx(`Rút tiền đặt cọc: ${c ? c.nm : id}`, o.paid); rerender(); toast(`Đã hoàn ${usd(o.paid)} tiền đặt cọc về số dư khả dụng (mô phỏng)`) }
+function pay90(id) { const o = W.orders[id], c = firm(id); if (!o || o.stage !== 'coc10') return; const need = o.total - o.paid;
+  if (W.avail < need) { const lack = need - W.avail; toast(`Số dư khả dụng thiếu ${usd(lack)} để nộp phần còn lại ${usd(need)}.`); topup(lack); return }
+  W.avail -= need; o.paid = o.total; o.stage = 'paid100'; tx(`Nộp 90% còn lại vào tài khoản phong tỏa: ${c.nm}`, -need); rerender(); toast(`Đã nộp đủ ${usd(o.total)} cho ${c.nm}. Chờ chuyên viên VIFC xác nhận giải ngân (mô phỏng)`) }
+function disburse(id) { const o = W.orders[id], c = firm(id); if (!o || o.stage !== 'paid100') return;
+  W.done.push({ id, total: o.total, t: now() }); delete W.orders[id]; W.last = { id, total: o.total };
+  tx(`Giải ngân cho ${c.nm}: ngân hàng thành viên giải tỏa và chuyển tiền từ tài khoản phong tỏa`, -o.total, true); rerender(); toast(`Đã giải ngân ${usd(o.total)} cho ${c.nm} (mô phỏng)`) }
+function credit(amt, what) { W.avail += amt; tx(what, amt); sync(); save(); setTimeout(refresh, 0) }
+function refresh() { topbar(); [['kpi', kpis], ['ord', orders], ['his', history]].forEach(x => { const el = ROOT.querySelector(`section[data-wl="${x[0]}"]`); if (el) el.replaceWith(frag(x[1]())) }) }
+
+/* ---------- hộp thoại nạp tiền ---------- */
+let MOD = null;
+function closeTop() { if (MOD) { MOD.remove(); MOD = null; document.removeEventListener('keydown', escTop, true) } }
+function escTop(e) { if (e.key === 'Escape') { e.stopPropagation(); closeTop() } }
+function topup(pre) {
+  closeTop(); const v0 = pre ? Math.ceil(pre / 100) * 100 : 50000;
+  MOD = document.createElement('div'); MOD.setAttribute('role', 'dialog'); MOD.setAttribute('aria-modal', 'true'); MOD.setAttribute('aria-label', 'Nạp tiền vào tài khoản ký quỹ VIFC');
+  MOD.style.cssText = `position:fixed;inset:0;z-index:10000;background:rgba(12,14,24,.66);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;font-family:${getComputedStyle(ROOT).fontFamily};color:${T.ink}`;
+  MOD.innerHTML = `<div data-box style="width:min(540px,100%);max-height:92vh;overflow:auto;background:#252A3D;border:1px solid rgba(236,234,244,.16);border-radius:24px;padding:28px 30px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 70px rgba(0,0,0,.5)">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><h2 style="font:500 20px/1.3 Lexend,sans-serif;margin:0">Nạp tiền vào tài khoản ký quỹ VIFC</h2><p style="margin:6px 0 0;font-size:13.5px;color:${T.muted}">Số dư khả dụng hiện tại: ${usd(W.avail)}</p></div><button data-wm="close" aria-label="Đóng" style="border:0;background:rgba(236,234,244,.08);color:${T.ink};width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;flex:none">✕</button></div>
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><legend style="font-size:14px;color:${T.ink2};margin-bottom:8px;padding:0">Tài khoản nguồn (đã định danh chủ sở hữu hưởng lợi)</legend>
+     ${SRC.map((s, i) => `<label class="sc-opt" style="border-radius:14px;justify-content:space-between"><span style="display:flex;gap:10px;align-items:center"><input type="radio" name="wm-src" value="${i}" ${i ? '' : 'checked'}>${s}</span><span style="font-size:12.5px;color:${T.sageInk}">Đã định danh</span></label>`).join('')}</fieldset>
+    <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:${T.ink2}">Số tiền nạp<span class="sc-unit" style="background:${T.ground}"><input id="wm-amt" inputmode="numeric" value="${fmt(v0)}" aria-describedby="wm-conv"><span>USD</span></span></label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${[10000, 50000, 100000, 250000].map(q => `<button class="sc-btn ghost sm" data-wm="add" data-v="${q}" style="padding:8px 14px;font-size:13.5px">+${usd(q)}</button>`).join('')}</div>
+    <p id="wm-conv" style="margin:0;font-size:13.5px;color:${T.muted}"></p>
+    <p id="wm-ltr" style="display:none;margin:0;font-size:13.5px;line-height:1.6;color:#F1DDB1;background:rgba(232,194,122,.1);border:1px solid rgba(232,194,122,.35);border-radius:14px;padding:12px 14px">Giao dịch từ 400 triệu đồng: hệ thống tự lập báo cáo giao dịch giá trị lớn (LTR) gửi chuyên viên VIFC.</p>
+    <p id="wm-err" role="alert" style="display:none;margin:0;font-size:13.5px;color:${T.brandInk}"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="sc-btn" data-wm="ok">Xác nhận nạp tiền</button><button class="sc-btn ghost" data-wm="close">Hủy</button></div>
+    <p style="margin:0;font-size:12.5px;color:${T.faint};line-height:1.6">Bản trình diễn: không có giao dịch thật, không kết nối ngân hàng. Chỉ nhận tiền từ tài khoản đã định danh (quy tắc AML-05).</p></div>`;
+  document.body.appendChild(MOD);
+  const inp = MOD.querySelector('#wm-amt'), val = () => +String(inp.value).replace(/\D/g, '') || 0;
+  const upd = () => { const a = val(); MOD.querySelector('#wm-conv').textContent = a ? `Quy đổi tham chiếu: khoảng ${vnd(a)} (tỷ giá giả định ${fmt(RATE)} đồng/USD). Số dư sau khi nạp: ${usd(W.avail + a)}.` : 'Nhập số tiền cần nạp.'; MOD.querySelector('#wm-ltr').style.display = a >= LTR ? 'block' : 'none'; MOD.querySelector('#wm-err').style.display = 'none' };
+  inp.addEventListener('input', () => { const a = val(); inp.value = a ? fmt(a) : ''; upd() });
+  MOD.addEventListener('click', e => { if (e.target === MOD) return closeTop(); const b = e.target.closest('[data-wm]'); if (!b) return; const a = b.dataset.wm;
+    if (a === 'close') return closeTop();
+    if (a === 'add') { inp.value = fmt(val() + +b.dataset.v); upd(); return }
+    if (a === 'ok') { const amt = val(), err = MOD.querySelector('#wm-err');
+      if (amt < 1000 || amt > 5000000) { err.textContent = 'Nhập số tiền từ 1.000 đến 5.000.000 USD.'; err.style.display = 'block'; inp.focus(); return }
+      const s = SRC[+(MOD.querySelector('input[name=wm-src]:checked') || {}).value || 0];
+      W.avail += amt; tx(`Nạp tiền từ ${s}`, amt); closeTop(); rerender(); toast(`Đã nạp ${usd(amt)}. Số dư khả dụng: ${usd(W.avail)}${amt >= LTR ? '. Đã lập báo cáo giao dịch giá trị lớn' : ''} (mô phỏng)`) } });
+  document.addEventListener('keydown', escTop, true); upd(); setTimeout(() => { inp.focus(); inp.select() }, 30);
+}
+
+/* ---------- các khối chèn vào trang ---------- */
+const pill = (t, k) => `<span class="sc-pill ${k}">${t}</span>`;
+const frag = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content };
+const note = c => { const o = W.orders[c.id], d = W.done.filter(x => x.id === c.id).reduce((s, x) => s + x.total, 0);
+  return `<p style="font-size:14px;line-height:1.6;color:${T.ink2}">Số dư khả dụng của Quỹ A: <strong style="font-weight:500;color:${T.sageInk}">${usd(W.avail)}</strong> · <button data-w="topup" style="border:0;background:none;padding:0;color:${T.lavInk};cursor:pointer;font:inherit">Nạp thêm</button></p>`
+   + (o ? `<p style="font-size:14px;line-height:1.6;color:${T.sageInk}">${o.stage === 'coc10' ? `Đã đặt cọc ${usd(o.paid)} cho ${usd(o.total)} đăng ký mua.` : `Đã nộp đủ ${usd(o.total)}, chờ chuyên viên VIFC giải ngân.`} <a href="#/danh-muc">Xem trong Danh mục</a></p>` : '')
+   + (d ? `<p style="font-size:14px;line-height:1.6;color:${T.sageInk}">Đã giải ngân ${usd(d)} cho doanh nghiệp qua đợt này.</p>` : '') };
+function kpis() {
+  const k = (lab, v, sub, col, extra = '') => `<div class="sc-card" style="padding:22px 24px;display:flex;flex-direction:column;gap:6px"><span class="sc-muted" style="font-size:13.5px">${lab}</span><span style="font:500 28px/1.15 Lexend,sans-serif;color:${col}">${usd(v)}</span><span class="sc-faint" style="line-height:1.5">${sub}</span>${extra}</div>`;
+  return `<section data-wl="kpi"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Tài khoản của Quỹ A</h2><span class="sc-muted" style="font-size:13.5px">Tại ngân hàng thành viên VIFC · dữ liệu mô phỏng</span></div>
+   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    ${k('Số dư khả dụng', W.avail, 'Dùng để đặt cọc và nộp phần còn lại', T.sageInk, `<div style="margin-top:6px"><button class="sc-btn soft sm" data-w="topup">+ Nạp tiền</button></div>`)}
+    ${k('Đang giữ trong tài khoản phong tỏa', frozen(), 'Tiền đặt cọc 10% và các khoản đã nộp đủ, chờ giải ngân', T.amberInk)}
+    ${k('Vốn đã giải ngân cho doanh nghiệp', disbursed(), `Bậc 1 có sẵn ${usd(W.baseDisbursed)}${W.done.length ? ` và ${W.done.length} khoản mới` : ''}`, T.lavInk)}</div></section>`;
+}
+function orders() {
+  const ids = Object.keys(W.orders).filter(firm);
+  if (!ids.length && !W.done.length) return `<section data-wl="ord"><h2 class="sc-h2" style="margin-bottom:10px">Khoản đầu tư đang trong tài khoản phong tỏa</h2><p class="sc-muted" style="font-size:14.5px;line-height:1.6">Chưa có khoản nào. Mở một đợt đang huy động ở <a href="#/kham-pha">Khám phá</a> và bấm Đầu tư ngay để đặt cọc 10% từ số dư khả dụng.</p></section>`;
+  const frm = c => `<a class="sc-firm" href="#/ho-so/${c.id}" style="color:${T.ink}"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span>${c.nm}<br><span class="sc-muted" style="font-size:13px">${c.cat || c.sec || ''}</span></span></a>`;
+  const rows = ids.map(id => { const c = firm(id), o = W.orders[id], p100 = o.stage === 'paid100';
+    return `<tr><th scope="row">${frm(c)}</th><td class="n">${usd(o.total)}</td><td class="n" style="font-weight:500">${usd(o.paid)}</td><td>${p100 ? pill('Đủ 100% · Chờ chuyên viên VIFC giải ngân', 'amber') : pill(`Đã đặt cọc 10% · đợt đạt ${c.sub || 0}%`, 'sage')}</td>
+     <td style="text-align:right;white-space:nowrap">${p100 ? `<button class="sc-btn ghost sm" data-w="tovifc">Mở vai Chuyên viên để giải ngân →</button>` : `<button class="sc-btn sm" data-w="pay90" data-v="${id}">Nộp 90% còn lại · ${usd(o.total - o.paid)}</button> <button class="sc-btn text sm" data-w="undo" data-v="${id}">Rút tiền đặt cọc</button>`}</td></tr>` }).join('');
+  const done = W.done.filter(d => firm(d.id)).map(d => { const c = firm(d.id); return `<tr><th scope="row">${frm(c)}</th><td class="n">${usd(d.total)}</td><td class="n" style="font-weight:500">${usd(d.total)}</td><td>${pill('Đã giải ngân cho doanh nghiệp', '')}</td><td style="text-align:right" class="sc-faint">${d.t} · đã cộng vào vốn đã giải ngân</td></tr>` }).join('');
+  return `<section data-wl="ord"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Khoản đầu tư đang trong tài khoản phong tỏa</h2><span class="sc-muted" style="font-size:13.5px">Căn cứ: Điều 57 Nghị định 324/2025/NĐ-CP</span></div>
+   <div style="overflow-x:auto"><table class="sc-t" style="min-width:860px"><thead><tr><th scope="col">Doanh nghiệp</th><th scope="col" class="n">Đăng ký mua</th><th scope="col" class="n">Đã nộp</th><th scope="col">Trạng thái</th><th scope="col"></th></tr></thead><tbody>${rows}${done}</tbody></table></div>
+   <p class="sc-faint" style="margin-top:10px;line-height:1.6">Đợt đạt từ 80% thì nhà đầu tư nộp phần còn lại trong 5 ngày làm việc; nút Nộp 90% mô phỏng thời điểm chốt đợt. Nhà đầu tư không tự chuyển tiền cho doanh nghiệp: sau khi đợt hoàn tất, nền tảng đề nghị ngân hàng thành viên giải tỏa tài khoản phong tỏa và chuyển tiền.</p></section>`;
+}
+function history() {
+  return `<section data-wl="his"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Lịch sử dòng tiền tài khoản Quỹ A</h2><span class="sc-muted" style="font-size:13.5px">${W.txs.length} giao dịch · mới nhất ở trên</span></div>
+   <div style="overflow-x:auto;max-height:420px;overflow-y:auto"><table class="sc-t" style="min-width:720px"><thead><tr><th scope="col">Thời điểm</th><th scope="col">Nội dung</th><th scope="col" class="n">Số tiền</th><th scope="col" class="n">Số dư khả dụng sau giao dịch</th></tr></thead><tbody>
+   ${W.txs.map(x => `<tr><td style="white-space:nowrap" class="sc-muted">${esc(x.t)}</td><td>${esc(x.what)}${x.ltr ? ` <span class="sc-pill amber" style="padding:3px 9px;font-size:12px;margin-left:6px" title="Báo cáo giao dịch giá trị lớn, từ 400 triệu đồng">LTR</span>` : ''}</td><td class="n" style="white-space:nowrap;color:${x.move ? T.muted : x.amt > 0 ? T.sageInk : T.brandInk}">${x.move ? `${usd(-x.amt)} · từ tài khoản phong tỏa` : (x.amt > 0 ? '+' : '−') + usd(Math.abs(x.amt))}</td><td class="n">${usd(x.bal)}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function vifcPanel() {
+  const ids = pending(); let h = '';
+  if (ids.length) h += `<section data-wl="vifc" class="sc-panel" style="padding:26px 30px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 0 0 1px ${T.brand}"><div><h2 class="sc-h2">Lệnh giải ngân từ tài khoản phong tỏa (Điều 57 Nghị định 324/2025/NĐ-CP)</h2><p class="sc-muted" style="font-size:14px;line-height:1.6;margin-top:6px">Nhà đầu tư đã nộp đủ 100%. Chuyên viên xác nhận đợt hoàn tất; nền tảng đề nghị ngân hàng thành viên giải tỏa và chuyển tiền cho doanh nghiệp trong 3 ngày làm việc.</p></div>
+    ${ids.map(id => { const c = firm(id), o = W.orders[id]; return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;border-top:1px solid ${T.hair}"><span class="sc-firm"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span>${c.nm}<br><span class="sc-muted" style="font-size:13px">Quỹ A · Singapore · đã nộp đủ ${usd(o.total)}${o.total >= LTR ? ' · đã có báo cáo giao dịch giá trị lớn' : ''}</span></span></span><button class="sc-btn" data-w="disb" data-v="${id}">Xác nhận &amp; Giải ngân cho doanh nghiệp</button></div>` }).join('')}</section>`;
+  if (W.last && firm(W.last.id)) h += `<section data-wl="vifc" class="sc-card" style="padding:22px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:rgba(140,207,192,.08)"><p style="font-size:15px;line-height:1.6;color:${T.sageInk}">Đã giải ngân ${usd(W.last.total)} cho ${firm(W.last.id).nm}. Khoản này đã ghi vào lịch sử dòng tiền của Quỹ A.</p><button class="sc-btn soft sm" data-w="toinv">Quay lại Danh mục Quỹ A xem kết quả →</button></section>`;
+  return h;
+}
+function topbar() {
+  const top = ROOT.querySelector('header.sc-top'); if (!top) return; const old = top.querySelector('[data-wl="bal"]');
+  if (S.role !== 'inv') { if (old) old.remove(); return }
+  const txt = 'Số dư: ' + usd(W.avail);
+  if (old) { const a = old.querySelector('a'); if (a.textContent !== txt) a.textContent = txt; return }
+  const anchor = top.querySelector('[data-lk="inbox"]') || top.querySelector('.sc-who'); if (!anchor) return;
+  const el = document.createElement('span'); el.dataset.wl = 'bal'; el.className = 'sc-wl-bal';
+  el.innerHTML = `<a href="#/danh-muc" title="Xem tài khoản của Quỹ A">${txt}</a><button data-w="topup" title="Nạp tiền vào tài khoản ký quỹ VIFC">+ Nạp tiền</button>`;
+  anchor.before(el);
+}
+function decorate() {
+  topbar(); const main = ROOT.querySelector('main'); if (!main) return;
+  const k = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0];
+  if (k === 'danh-muc' && S.role === 'inv' && !main.querySelector('[data-wl="kpi"]')) {
+    const first = main.firstElementChild; if (first) first.after(frag(kpis() + orders()));
+    const tv = main.querySelector('section[data-tv]') || main.querySelector('[data-hv="rep"]'); tv ? tv.after(frag(history())) : main.append(frag(history()));
+  } else if (k === 'danh-muc' && S.role === 'inv' && !main.querySelector('[data-wl="his"]')) { main.append(frag(history())) }
+  if (k === 'duyet' && !main.querySelector('[data-wl="vifc"]')) { const h = vifcPanel(), first = main.firstElementChild; if (h && first) first.after(frag(h)) }
+}
+function goInvest(id) { const c = firm(id); if (!c) return; S.role = 'inv'; S.ptab = id === 'aur' ? 'tq' : 'dot'; const h = '#/ho-so/' + id;
+  if (location.hash === h) UI.render(); else location.hash = h;
+  setTimeout(() => { const i = document.getElementById('sc-dep2'), s = document.getElementById('sc-datcoc') || (i && i.closest('section')); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (i) setTimeout(() => { i.focus({ preventScroll: true }); i.select() }, 450) }, 350) }
+function go(role, hash) { S.role = role; if (location.hash === hash) UI.render(); else location.hash = hash; window.scrollTo(0, 0) }
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-x="reset"]')) { try { localStorage.removeItem(KEY) } catch (x) {} W = fresh(); S.dep2 = 0; sync(); return }
+  const b = e.target.closest('[data-w]'); if (!b) return; const a = b.dataset.w, v = b.dataset.v; e.preventDefault();
+  if (a === 'topup') topup(); else if (a === 'invest') goInvest(v); else if (a === 'pay90') pay90(v); else if (a === 'undo') withdraw(v);
+  else if (a === 'disb') disburse(v); else if (a === 'tovifc') go('vifc', '#/duyet'); else if (a === 'toinv') { W.last = null; save(); go('inv', '#/danh-muc') }
+}, true);
+const st = document.createElement('style'); st.textContent = `.sc-wl-bal{display:inline-flex;align-items:stretch;border:1px solid rgba(169,221,209,.35);border-radius:999px;overflow:hidden;white-space:nowrap;flex:none;font-size:13px}
+.sc-wl-bal a{padding:8px 12px;color:#A9DDD1!important;font-weight:500}.sc-wl-bal a:hover{background:rgba(169,221,209,.1)}
+.sc-wl-bal button{border:0;border-left:1px solid rgba(169,221,209,.35);background:rgba(140,207,192,.16);color:#A9DDD1;padding:8px 12px;font:inherit;font-weight:500;cursor:pointer}.sc-wl-bal button:hover{background:rgba(140,207,192,.3)}`; document.head.appendChild(st);
+sync();
+window.StepCapWallet = { state: () => W, left, deposit, withdraw, pay90, disburse, credit, note, pending, canInvest, frozen, disbursed, topup };
+new MutationObserver(decorate).observe(ROOT, { childList: true, subtree: true });
+UI.render(); decorate();
 })();
 </script>
 </body>
