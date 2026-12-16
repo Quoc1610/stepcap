@@ -1378,9 +1378,10 @@ V['danh-muc'] = () => { const P=DATA.portfolio, tone={lav:T.lavInk,sage:T.sageIn
 };
 
 /* Trợ lý AI: câu trả lời soạn từ dữ liệu trên nền tảng */
-const SUGQ=['Dòng tiền Aurora Pay có ổn không?','Aurora Pay huy động vốn để làm gì?','Rủi ro chính của Aurora Pay là gì?','Sức khỏe tài chính của Aurora Pay thế nào?','Sau khi góp vốn, tôi thoái vốn thế nào?','Số liệu của LedgerLite chênh lệch ở đâu?','Doanh nghiệp nào tăng trưởng nhanh nhất?','Tìm doanh nghiệp còn đủ tiền từ 12 tháng trở lên','Crescent Remit vì sao dừng ở bậc 1?','Tôi có nên đầu tư vào Aurora Pay không?','Summarize Aurora Pay in English'];
+const SUGQ=['Dòng tiền Aurora Pay có ổn không?','Aurora Pay huy động vốn để làm gì?','Rủi ro chính của Aurora Pay là gì?','Sức khỏe tài chính của Aurora Pay thế nào?','Quy trình đầu tư từ nạp tiền đến giải ngân thế nào?','Sau khi góp vốn, tôi thoái vốn thế nào?','Số liệu của LedgerLite chênh lệch ở đâu?','Doanh nghiệp nào tăng trưởng nhanh nhất?','Tìm doanh nghiệp còn đủ tiền từ 12 tháng trở lên','Crescent Remit vì sao dừng ở bậc 1?','Tôi có nên đầu tư vào Aurora Pay không?','Summarize Aurora Pay in English'];
 function answer(text){ const t=text.toLowerCase(), fc=C.find(x=>t.includes(x.nm.toLowerCase()))||C.find(x=>t.includes(x.nm.split(' ')[0].toLowerCase())), c=fc||firm('aur');
   if(/nên đầu tư|có nên|nên mua|should i/.test(t)) return ['Tôi không đưa ra khuyến nghị mua hay bán; quyết định đầu tư thuộc về bạn. Với Aurora Pay, bạn có thể tự xem ba điểm: mốc doanh thu tháng gấp đôi sau 6 tháng có khả thi với tốc độ hiện tại không; chi phí quảng cáo đang vượt kế hoạch 18%; và báo cáo tài chính từng cao hơn tiền thực thu.','dữ liệu đã kiểm chứng của Aurora Pay'];
+  if(/quy trình đầu tư|nạp tiền|số dư|nap tien|so du/.test(t)){ const WL=window.StepCapWallet, w=WL?WL.state():null; return [`Quy trình gồm bốn bước qua tài khoản phong tỏa tại ngân hàng thành viên VIFC (Điều 57 Nghị định 324/2025/NĐ-CP). Một: nạp tiền từ tài khoản ngân hàng đã định danh. Hai: bấm Đầu tư ngay ở một đợt đang mở để đặt cọc 10%. Ba: khi đợt đạt từ 80%, nộp 90% còn lại trong 5 ngày làm việc. Bốn: chuyên viên VIFC xác nhận, ngân hàng giải tỏa và chuyển tiền cho doanh nghiệp; nhà đầu tư không tự chuyển tiền.${w?` Hiện Quỹ A có ${fmt(w.avail)} USD khả dụng, ${fmt(WL.frozen())} USD trong tài khoản phong tỏa và ${fmt(WL.disbursed())} USD đã giải ngân.`:''}`,'Điều 57 Nghị định 324/2025/NĐ-CP; tài khoản của Quỹ A trong Danh mục (dữ liệu mô phỏng)'] }
   if(/thoái vốn|thoai von|chuyển nhượng|bán lại cổ phần/.test(t)) return ['Sau thời hạn khóa chuyển nhượng 6 tháng theo Điều 55 Nghị định 324/2025/NĐ-CP, cổ đông có thể chuyển nhượng lại cổ phần cho thành viên khác trong VIFC. Bạn đăng lệnh chào bán ở Danh mục, bên mua được Lá chắn kiểm tra, tiền thanh toán qua tài khoản phong tỏa và sổ cổ đông được cập nhật trong 24 giờ theo Điều 59. Giá do hai bên thỏa thuận; tôi không định giá và không khuyến nghị mua bán.','Điều 55 và Điều 59 Nghị định 324/2025/NĐ-CP; mục Thoái vốn thứ cấp trong Danh mục'];
   if(/sức khỏe|suc khoe/.test(t)){ const h=hfOf(c); if(!h) return [`Chưa chấm sức khỏe tài chính của ${c.nm}: StepCap chỉ chấm khi số liệu đã khớp dữ liệu gốc và đủ bốn chỉ tiêu.`,'quy tắc chấm của StepCap'];
     return [`Sức khỏe tài chính của ${c.nm}: ${h.score}/100, mức ${h.lv[0]}${h.temp?' (tạm tính)':''}. ${h.P.map(p=>`${p[0]} ${p[3]}/25 (${p[1]})`).join('; ')}. Điểm này tách khỏi điểm tin cậy dữ liệu và chỉ để tham khảo, không phải khuyến nghị đầu tư.`,'báo cáo tài chính và sao kê đã kiểm chứng; ngưỡng chấm là giả định của nhóm'] }
@@ -1404,6 +1405,7 @@ function aiLinks(q){ const t=String(q).toLowerCase(), c=C.find(x=>t.includes(x.n
   if(c) L.push(['#/ho-so/'+c.id,'Mở hồ sơ '+c.nm]);
   if(c&&/vốn|bậc|mốc|giải ngân|hiệu quả/.test(t)&&DATA.portfolio.some(p=>p.id===c.id)) L.push(['#/giai-ngan/'+c.id,'Xem giải ngân theo mốc']);
   if(/chênh lệch|rủi ro|radar|rửa tiền/.test(t)) L.push(['#/la-chan','Mở Lá chắn']);
+  if(/quy trình đầu tư|nạp tiền|số dư/.test(t)) return [['#/danh-muc','Mở tài khoản của Quỹ A'],['#/kham-pha','Xem các đợt đang mở']];
   if(/thoái vốn|chuyển nhượng/.test(t)) return [['#/danh-muc','Mở Danh mục để chào bán']];
   if(!c||/nhanh nhất|tìm doanh nghiệp|12 tháng trở lên/.test(t)) L.push(['#/kham-pha','Xem bảng doanh nghiệp']);
   return L.slice(0,3) }
@@ -1811,7 +1813,7 @@ V['bang-dieu-khien'] = () => { const a=firm('aur'), t=tsc(a), todo=D.annualTodo(
   ${head('Aurora Pay trên nền tảng','Bạn không phải làm lại khảo sát. Việc của bạn là giữ dữ liệu luôn mới, trả lời nhà đầu tư và báo cáo việc sử dụng vốn đúng kế hoạch.')}
   ${rev?`<p style="background:rgba(232,194,122,.1);color:${T.amberInk};border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6">Bạn đang thu hồi một luồng dữ liệu: hồ sơ tạm ẩn với nhà đầu tư và đợt đang mở tạm dừng. <a href="#/quyen-du-lieu">Mở Quyền dữ liệu</a></p>`:''}
   <section class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
-   ${stat(a.sub+'%','Đợt 1 đang mở','217.000 / 350.000 USD, 16 nhà đầu tư, còn 18 ngày')}${stat(t?t.score:91,'Điểm tin cậy dữ liệu',ANN.sent?'Tính lại lúc '+ANN.sent:'Cập nhật '+(t?t.fresh:''),T.sageInk)}${stat('×2','Mốc đã cam kết','Doanh thu tháng từ 0,50 lên 1,00 tỷ, kiểm ở tháng 8')}${stat(ANN.sent?'Đã nộp':'Chưa nộp','Báo cáo năm 2026',ANN.sent?'Nộp lúc '+ANN.sent:'Hạn 31/03/2027',ANN.sent?T.sageInk:T.amberInk)}</section>
+   ${stat(a.sub+'%','Đợt 1 đang mở',fmt(Math.round(a.raise*a.sub/100000)*1000)+' / '+fmt(a.raise)+' USD, 16 nhà đầu tư, còn 18 ngày')}${stat(t?t.score:91,'Điểm tin cậy dữ liệu',ANN.sent?'Tính lại lúc '+ANN.sent:'Cập nhật '+(t?t.fresh:''),T.sageInk)}${stat('×2','Mốc đã cam kết','Doanh thu tháng từ 0,50 lên 1,00 tỷ, kiểm ở tháng 8')}${stat(ANN.sent?'Đã nộp':'Chưa nộp','Báo cáo năm 2026',ANN.sent?'Nộp lúc '+ANN.sent:'Hạn 31/03/2027',ANN.sent?T.sageInk:T.amberInk)}</section>
   <section class="sc-row"><div class="sc-grow sc-list" style="flex-basis:520px"><h2 class="sc-h2" style="margin-bottom:8px">Việc cần làm</h2>
     ${todo.map(x=>`<p style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="sc-pill ${x.nhan==='Đã nộp'||x.nhan==='Tự động'?'sage':'amber'}" style="flex:none">${x.nhan}</span><span style="flex:1 1 280px">${x.viec}</span>${x.mo?`<a href="#/${x.mo.replace('dn-','')}" style="font-size:14px">Mở</a>`:''}</p>`).join('')}
     <h2 class="sc-h2" style="margin:24px 0 8px">Nhà đầu tư đang hỏi</h2>${(QS.aur||[]).map(q=>`<p>${q}<br><span class="sc-muted" style="font-size:13px">Gửi qua nền tảng, cần trả lời trước 16/12</span></p>`).join('')}</div>
@@ -3034,6 +3036,7 @@ function tasks(r) {
     if (ST.rep9 === 'sent') t(watch, 'Báo cáo tháng 9', 'Đã gửi, chờ chuyên viên VIFC xác minh', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
     if (ST.rep9 === 'ok') t(watch, 'Báo cáo tháng 9', 'Chuyên viên VIFC đã xác minh', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
     if (q.needed && sp.st >= 1) t(watch, 'Đề xuất điều chỉnh ngân sách', sp.rej ? 'Bị từ chối: ' + sp.rej : sp.st >= 3 ? 'Ngân sách mới đã có hiệu lực' : sp.st === 1 ? 'Chờ Quỹ A duyệt' : 'Chờ chuyên viên VIFC ghi nhận', '#/bang-dieu-khien', { sel: '[data-hv="sme"]' });
+    { const WS = window.StepCapWallet ? StepCapWallet.state() : null, dn = WS ? WS.done.filter(d => d.id === 'aur').reduce((s, d) => s + d.total, 0) : 0; if (dn) t(watch, `Đã nhận ${usd(dn)} từ tài khoản phong tỏa`, 'Chuyên viên VIFC đã xác nhận giải ngân phần của Quỹ A', '#/bang-dieu-khien') }
     if ((S.deps || {}).aur) t(watch, `Quỹ A đăng ký mua ${usd(S.deps.aur)}`, `Tiền đặt cọc ${usd(S.deps.aur * 0.1)} đã vào tài khoản phong tỏa`, '#/bang-dieu-khien');
     t(watch, 'Mốc mở bậc 2', S.confirmed ? 'Chuyên viên đã xác nhận, bậc 2 được giải ngân' : 'Đạt mốc theo sao kê, chờ chuyên viên xác nhận', '#/bang-dieu-khien');
   } else if (r === 'new') {
@@ -3701,10 +3704,10 @@ const STEPS = [
   ['sme', 'new', '#/dang-ky', 'Doanh nghiệp đăng ký', 'Bấm "Điền nhanh hồ sơ mẫu", đi qua 6 bước và nộp. Ở Trạng thái hồ sơ, bấm "Gửi giải trình" cho điểm chênh lệch 9% và 14%.', 60],
   ['vifc', null, '#/duyet', 'Chuyên viên thẩm định', 'Bảng câu khai và dữ liệu gốc, mười mục kiểm tra, rồi "Duyệt và công bố". Nếu còn mục chưa đạt, phải ghi lý do mới duyệt được.', 45],
   ['inv', null, '#/kham-pha', 'Nhà đầu tư nước ngoài tìm cơ hội', 'Quỹ A từ Singapore thấy hồ sơ mới công bố, lọc và so sánh theo dữ liệu đã kiểm chứng.', 35],
-  ['inv', null, '#/ho-so/aur', 'Hồ sơ Aurora Pay', 'Ba nguồn dữ liệu, bậc thang vốn, mục đích sử dụng vốn, đặt cọc 10% vào tài khoản phong tỏa.', 50],
+  ['inv', null, '#/ho-so/aur', 'Hồ sơ Aurora Pay', 'Ba nguồn dữ liệu, sức khỏe tài chính, bậc thang vốn. Bấm "Đầu tư ngay": đặt cọc 10% trừ thẳng vào số dư trên thanh trên cùng, tỷ lệ đăng ký của đợt tăng theo.', 50],
   ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Dùng phím ← → để tua tháng: đạt mốc thì mở bậc 2, không đạt thì đợt 2 không mở, nhà đầu tư chưa phải đặt cọc.', 55],
   ['inv', null, '#/la-chan', 'Lá chắn', 'Định danh, chủ sở hữu hưởng lợi và Radar: vụ việc Wagewell cho thấy tiến độ thực tế 63% thay vì 83%.', 40],
-  ['inv', null, '#/danh-muc', 'Hiệu quả sau đầu tư', 'Vốn đã sử dụng, chỉ số đạt, cảnh báo và báo cáo hằng tháng. Cuối trang: thoái vốn thứ cấp sau 6 tháng khóa, ghi sổ trong 24 giờ.', 30],
+  ['inv', null, '#/danh-muc', 'Hiệu quả sau đầu tư', 'Tài khoản của Quỹ A: bấm "Nộp 90% còn lại", rồi "Mở vai Chuyên viên" để xác nhận giải ngân (Điều 57). Bên dưới: hiệu quả vốn, báo cáo hằng tháng và thoái vốn thứ cấp.', 30],
   ['inv', null, '#/ve-stepcap', 'Hấp thụ vốn FDI và chuẩn mực quốc tế', 'Từ cam kết đến kết quả đo được; đối chiếu FATF, IOSCO; lộ trình ba giai đoạn.', 40, 'Hấp thụ vốn FDI'],
 ];
 const TOTAL = STEPS.reduce((s, x) => s + x[5], 0);
@@ -4017,15 +4020,18 @@ function kpis() {
     ${k('Đang giữ trong tài khoản phong tỏa', frozen(), 'Tiền đặt cọc 10% và các khoản đã nộp đủ, chờ giải ngân', T.amberInk)}
     ${k('Vốn đã giải ngân cho doanh nghiệp', disbursed(), `Bậc 1 có sẵn ${usd(W.baseDisbursed)}${W.done.length ? ` và ${W.done.length} khoản mới` : ''}`, T.lavInk)}</div></section>`;
 }
+function flow() { const O = Object.values(W.orders), cur = O.some(o => o.stage === 'paid100') ? 3 : O.length ? 2 : W.done.length ? 4 : 1;
+  const st = [['Nạp tiền', 'Từ tài khoản ngân hàng đã định danh'], ['Đặt cọc 10%', 'Vào tài khoản phong tỏa, đợt tăng tỷ lệ đăng ký'], ['Nộp 90% còn lại', 'Khi đợt đạt từ 80%, trong 5 ngày làm việc'], ['Giải ngân', 'Chuyên viên VIFC xác nhận, ngân hàng chuyển tiền']];
+  return `<ol style="list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">${st.map((s, i) => { const on = i + 1 <= cur, now = i + 1 === cur; return `<li style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1px solid ${now ? T.lav : 'rgba(236,234,244,.1)'};background:${on ? 'rgba(140,207,192,.07)' : 'transparent'}"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:500;background:${on ? T.sage : 'transparent'};color:${on ? T.ground : T.muted};border:1px solid ${on ? T.sage : 'rgba(236,234,244,.25)'}">${i + 1}</span><span style="font-size:14px;line-height:1.4">${s[0]}<br><span class="sc-muted" style="font-size:12.5px">${s[1]}</span></span></li>` }).join('')}</ol>` }
 function orders() {
   const ids = Object.keys(W.orders).filter(firm);
-  if (!ids.length && !W.done.length) return `<section data-wl="ord"><h2 class="sc-h2" style="margin-bottom:10px">Khoản đầu tư đang trong tài khoản phong tỏa</h2><p class="sc-muted" style="font-size:14.5px;line-height:1.6">Chưa có khoản nào. Mở một đợt đang huy động ở <a href="#/kham-pha">Khám phá</a> và bấm Đầu tư ngay để đặt cọc 10% từ số dư khả dụng.</p></section>`;
+  if (!ids.length && !W.done.length) return `<section data-wl="ord"><h2 class="sc-h2" style="margin-bottom:14px">Khoản đầu tư đang trong tài khoản phong tỏa</h2>${flow()}<p class="sc-muted" style="font-size:14.5px;line-height:1.6">Chưa có khoản nào. Mở một đợt đang huy động ở <a href="#/kham-pha">Khám phá</a> và bấm Đầu tư ngay để đặt cọc 10% từ số dư khả dụng.</p></section>`;
   const frm = c => `<a class="sc-firm" href="#/ho-so/${c.id}" style="color:${T.ink}"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span>${c.nm}<br><span class="sc-muted" style="font-size:13px">${c.cat || c.sec || ''}</span></span></a>`;
   const rows = ids.map(id => { const c = firm(id), o = W.orders[id], p100 = o.stage === 'paid100';
     return `<tr><th scope="row">${frm(c)}</th><td class="n">${usd(o.total)}</td><td class="n" style="font-weight:500">${usd(o.paid)}</td><td>${p100 ? pill('Đủ 100% · Chờ chuyên viên VIFC giải ngân', 'amber') : pill(`Đã đặt cọc 10% · đợt đạt ${c.sub || 0}%`, 'sage')}</td>
      <td style="text-align:right;white-space:nowrap">${p100 ? `<button class="sc-btn ghost sm" data-w="tovifc">Mở vai Chuyên viên để giải ngân →</button>` : `<button class="sc-btn sm" data-w="pay90" data-v="${id}">Nộp 90% còn lại · ${usd(o.total - o.paid)}</button> <button class="sc-btn text sm" data-w="undo" data-v="${id}">Rút tiền đặt cọc</button>`}</td></tr>` }).join('');
   const done = W.done.filter(d => firm(d.id)).map(d => { const c = firm(d.id); return `<tr><th scope="row">${frm(c)}</th><td class="n">${usd(d.total)}</td><td class="n" style="font-weight:500">${usd(d.total)}</td><td>${pill('Đã giải ngân cho doanh nghiệp', '')}</td><td style="text-align:right" class="sc-faint">${d.t} · đã cộng vào vốn đã giải ngân</td></tr>` }).join('');
-  return `<section data-wl="ord"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Khoản đầu tư đang trong tài khoản phong tỏa</h2><span class="sc-muted" style="font-size:13.5px">Căn cứ: Điều 57 Nghị định 324/2025/NĐ-CP</span></div>
+  return `<section data-wl="ord"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Khoản đầu tư đang trong tài khoản phong tỏa</h2><span class="sc-muted" style="font-size:13.5px">Căn cứ: Điều 57 Nghị định 324/2025/NĐ-CP</span></div>${flow()}
    <div style="overflow-x:auto"><table class="sc-t" style="min-width:860px"><thead><tr><th scope="col">Doanh nghiệp</th><th scope="col" class="n">Đăng ký mua</th><th scope="col" class="n">Đã nộp</th><th scope="col">Trạng thái</th><th scope="col"></th></tr></thead><tbody>${rows}${done}</tbody></table></div>
    <p class="sc-faint" style="margin-top:10px;line-height:1.6">Đợt đạt từ 80% thì nhà đầu tư nộp phần còn lại trong 5 ngày làm việc; nút Nộp 90% mô phỏng thời điểm chốt đợt. Nhà đầu tư không tự chuyển tiền cho doanh nghiệp: sau khi đợt hoàn tất, nền tảng đề nghị ngân hàng thành viên giải tỏa tài khoản phong tỏa và chuyển tiền.</p></section>`;
 }
@@ -4036,9 +4042,9 @@ function history() {
 }
 function vifcPanel() {
   const ids = pending(); let h = '';
-  if (ids.length) h += `<section data-wl="vifc" class="sc-panel" style="padding:26px 30px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 0 0 1px ${T.brand}"><div><h2 class="sc-h2">Lệnh giải ngân từ tài khoản phong tỏa (Điều 57 Nghị định 324/2025/NĐ-CP)</h2><p class="sc-muted" style="font-size:14px;line-height:1.6;margin-top:6px">Nhà đầu tư đã nộp đủ 100%. Chuyên viên xác nhận đợt hoàn tất; nền tảng đề nghị ngân hàng thành viên giải tỏa và chuyển tiền cho doanh nghiệp trong 3 ngày làm việc.</p></div>
+  if (ids.length) h += `<section data-wl="vifc" class="sc-panel" style="flex:1 1 100%;padding:26px 30px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 0 0 1px ${T.brand}"><div><h2 class="sc-h2">Lệnh giải ngân từ tài khoản phong tỏa (Điều 57 Nghị định 324/2025/NĐ-CP)</h2><p class="sc-muted" style="font-size:14px;line-height:1.6;margin-top:6px">Nhà đầu tư đã nộp đủ 100%. Chuyên viên xác nhận đợt hoàn tất; nền tảng đề nghị ngân hàng thành viên giải tỏa và chuyển tiền cho doanh nghiệp trong 3 ngày làm việc.</p></div>
     ${ids.map(id => { const c = firm(id), o = W.orders[id]; return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;border-top:1px solid ${T.hair}"><span class="sc-firm"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span>${c.nm}<br><span class="sc-muted" style="font-size:13px">Quỹ A · Singapore · đã nộp đủ ${usd(o.total)}${o.total >= LTR ? ' · đã có báo cáo giao dịch giá trị lớn' : ''}</span></span></span><button class="sc-btn" data-w="disb" data-v="${id}">Xác nhận &amp; Giải ngân cho doanh nghiệp</button></div>` }).join('')}</section>`;
-  if (W.last && firm(W.last.id)) h += `<section data-wl="vifc" class="sc-card" style="padding:22px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:rgba(140,207,192,.08)"><p style="font-size:15px;line-height:1.6;color:${T.sageInk}">Đã giải ngân ${usd(W.last.total)} cho ${firm(W.last.id).nm}. Khoản này đã ghi vào lịch sử dòng tiền của Quỹ A.</p><button class="sc-btn soft sm" data-w="toinv">Quay lại Danh mục Quỹ A xem kết quả →</button></section>`;
+  if (W.last && firm(W.last.id)) h += `<section data-wl="vifc" class="sc-card" style="flex:1 1 100%;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:rgba(140,207,192,.08)"><p style="font-size:15px;line-height:1.6;color:${T.sageInk}">Đã giải ngân ${usd(W.last.total)} cho ${firm(W.last.id).nm}. Khoản này đã ghi vào lịch sử dòng tiền của Quỹ A.</p><button class="sc-btn soft sm" data-w="toinv">Quay lại Danh mục Quỹ A xem kết quả →</button></section>`;
   return h;
 }
 function topbar() {
@@ -4058,15 +4064,17 @@ function decorate() {
     const first = main.firstElementChild; if (first) first.after(frag(kpis() + orders()));
     const tv = main.querySelector('section[data-tv]') || main.querySelector('[data-hv="rep"]'); tv ? tv.after(frag(history())) : main.append(frag(history()));
   } else if (k === 'danh-muc' && S.role === 'inv' && !main.querySelector('[data-wl="his"]')) { main.append(frag(history())) }
-  if (k === 'duyet' && !main.querySelector('[data-wl="vifc"]')) { const h = vifcPanel(), first = main.firstElementChild; if (h && first) first.after(frag(h)) }
+  if (k === 'duyet' && !main.querySelector('[data-wl="vifc"]')) { const h = vifcPanel(); if (h) main.prepend(frag(h)) }
 }
-function goInvest(id) { const c = firm(id); if (!c) return; S.role = 'inv'; S.ptab = id === 'aur' ? 'tq' : 'dot'; const h = '#/ho-so/' + id;
+function goInvest(id) { const c = firm(id); if (!c) return; const tab = id === 'aur' ? 'tq' : 'dot', h = '#/ho-so/' + id; S.role = 'inv'; S.ptab = tab;
   if (location.hash === h) UI.render(); else location.hash = h;
+  /* đổi trang làm tab quay về Tổng quan, nên đặt lại tab sau khi trang mới đã vẽ */
+  setTimeout(() => { if (S.ptab !== tab || !(document.getElementById('sc-dep2') || document.getElementById('sc-datcoc'))) { S.ptab = tab; UI.render() } }, 120);
   setTimeout(() => { const i = document.getElementById('sc-dep2'), s = document.getElementById('sc-datcoc') || (i && i.closest('section')); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (i) setTimeout(() => { i.focus({ preventScroll: true }); i.select() }, 450) }, 350) }
 function go(role, hash) { S.role = role; if (location.hash === hash) UI.render(); else location.hash = hash; window.scrollTo(0, 0) }
 
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-x="reset"]')) { try { localStorage.removeItem(KEY) } catch (x) {} W = fresh(); S.dep2 = 0; sync(); return }
+  if (e.target.closest('[data-x="reset"]')) { try { localStorage.removeItem(KEY) } catch (x) {} W = fresh(); sync(); return }
   const b = e.target.closest('[data-w]'); if (!b) return; const a = b.dataset.w, v = b.dataset.v; e.preventDefault();
   if (a === 'topup') topup(); else if (a === 'invest') goInvest(v); else if (a === 'pay90') pay90(v); else if (a === 'undo') withdraw(v);
   else if (a === 'disb') disburse(v); else if (a === 'tovifc') go('vifc', '#/duyet'); else if (a === 'toinv') { W.last = null; save(); go('inv', '#/danh-muc') }
