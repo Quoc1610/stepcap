@@ -1355,7 +1355,7 @@ V['ho-so'] = () => { const id=(S.args||[])[0]||'aur', c=firm(id);
 V['so-sanh'] = () => { const a=firm((S.args||[])[0])||firm('aur'), b=firm((S.args||[])[1])||firm('sen');
   const sel=(cur,k)=>`<select class="sc-input" data-cmp="${k}" style="font-size:15px">${C.map(c=>`<option value="${c.id}" ${c.id===cur.id?'selected':''}>${c.nm}</option>`).join('')}</select>`;
   const ts=c=>{const t=tsc(c);return t?`<span style="color:${tcol(t.score)}">${t.score} / 100</span>`:'Chưa có'};
-  const rows=[['Lĩnh vực',c=>c.cat],['Mục đích sử dụng vốn',c=>purOf(c).t],['Số vốn huy động',c=>fmt(c.raise)+' USD'],['Trạng thái đợt',c=>c.st],['Đã đăng ký',c=>c.sub?c.sub+'%':'Chưa mở'],['Doanh thu 12 tháng',c=>ty(c.rev)],['Tăng trưởng',c=>'+'+c.g+'%'],['Runway',c=>c.run+' tháng'],['Biên lợi nhuận',c=>c.mg||'Chưa công bố'],['Số liệu',c=>`<span class="${dataCls(c)}">${dataTxt(c)}</span>`],['Điểm tin cậy dữ liệu',ts],['Mốc mở bậc tiếp theo',c=>c.mil||'Chưa công bố'],['Nhà đầu tư dẫn dắt',c=>c.lead]];
+  const rows=[['Lĩnh vực',c=>c.cat],['Mục đích sử dụng vốn',c=>purOf(c).t],['Số vốn huy động',c=>fmt(c.raise)+' USD'],['Trạng thái đợt',c=>c.st],['Đã đăng ký',c=>c.sub?c.sub+'%':'Chưa mở'],['Doanh thu 12 tháng',c=>ty(c.rev)],['Tăng trưởng',c=>'+'+c.g+'%'],['Runway',c=>c.run+' tháng'],['Biên lợi nhuận',c=>c.mg||'Chưa công bố'],['Số liệu',c=>`<span class="${dataCls(c)}">${dataTxt(c)}</span>`],['Điểm tin cậy dữ liệu',ts],['Sức khỏe tài chính',c=>{ const h=hfOf(c); return h?`<span style="color:${h.lv[1]}">${h.score}/100 · ${h.lv[0]}${h.temp?' (tạm tính)':''}</span>`:'Chưa chấm' }],['Mốc mở bậc tiếp theo',c=>c.mil||'Chưa công bố'],['Nhà đầu tư dẫn dắt',c=>c.lead]];
   return top('kham-pha','inv')+`<main class="sc-main" style="padding-top:44px;gap:32px">
   <section><a href="#/kham-pha" style="font-size:14px">Khám phá / So sánh</a><h1 class="sc-h1s" style="margin-top:10px">${a.nm} và ${b.nm}</h1><p class="sc-lead" style="margin-top:12px">Hai hồ sơ đặt cạnh nhau trên cùng một bộ số liệu đã kiểm chứng. Bảng chỉ nêu số, không xếp hạng và không khuyến nghị mua bán.</p></section>
   <section class="sc-panel" style="padding:28px 32px"><div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:26%"></th><th scope="col" style="width:37%">${sel(a,0)}</th><th scope="col" style="width:37%">${sel(b,1)}</th></tr></thead><tbody>
@@ -1378,9 +1378,11 @@ V['danh-muc'] = () => { const P=DATA.portfolio, tone={lav:T.lavInk,sage:T.sageIn
 };
 
 /* Trợ lý AI: câu trả lời soạn từ dữ liệu trên nền tảng */
-const SUGQ=['Dòng tiền Aurora Pay có ổn không?','Aurora Pay huy động vốn để làm gì?','Rủi ro chính của Aurora Pay là gì?','Số liệu của LedgerLite chênh lệch ở đâu?','Doanh nghiệp nào tăng trưởng nhanh nhất?','Tìm doanh nghiệp còn đủ tiền từ 12 tháng trở lên','Crescent Remit vì sao dừng ở bậc 1?','Tôi có nên đầu tư vào Aurora Pay không?','Summarize Aurora Pay in English'];
+const SUGQ=['Dòng tiền Aurora Pay có ổn không?','Aurora Pay huy động vốn để làm gì?','Rủi ro chính của Aurora Pay là gì?','Sức khỏe tài chính của Aurora Pay thế nào?','Số liệu của LedgerLite chênh lệch ở đâu?','Doanh nghiệp nào tăng trưởng nhanh nhất?','Tìm doanh nghiệp còn đủ tiền từ 12 tháng trở lên','Crescent Remit vì sao dừng ở bậc 1?','Tôi có nên đầu tư vào Aurora Pay không?','Summarize Aurora Pay in English'];
 function answer(text){ const t=text.toLowerCase(), fc=C.find(x=>t.includes(x.nm.toLowerCase()))||C.find(x=>t.includes(x.nm.split(' ')[0].toLowerCase())), c=fc||firm('aur');
   if(/nên đầu tư|có nên|nên mua|should i/.test(t)) return ['Tôi không đưa ra khuyến nghị mua hay bán; quyết định đầu tư thuộc về bạn. Với Aurora Pay, bạn có thể tự xem ba điểm: mốc doanh thu tháng gấp đôi sau 6 tháng có khả thi với tốc độ hiện tại không; chi phí quảng cáo đang vượt kế hoạch 18%; và báo cáo tài chính từng cao hơn tiền thực thu.','dữ liệu đã kiểm chứng của Aurora Pay'];
+  if(/sức khỏe|suc khoe/.test(t)){ const h=hfOf(c); if(!h) return [`Chưa chấm sức khỏe tài chính của ${c.nm}: StepCap chỉ chấm khi số liệu đã khớp dữ liệu gốc và đủ bốn chỉ tiêu.`,'quy tắc chấm của StepCap'];
+    return [`Sức khỏe tài chính của ${c.nm}: ${h.score}/100, mức ${h.lv[0]}${h.temp?' (tạm tính)':''}. ${h.P.map(p=>`${p[0]} ${p[3]}/25 (${p[1]})`).join('; ')}. Điểm này tách khỏi điểm tin cậy dữ liệu và chỉ để tham khảo, không phải khuyến nghị đầu tư.`,'báo cáo tài chính và sao kê đã kiểm chứng; ngưỡng chấm là giả định của nhóm'] }
   if(/english|summar|tiếng anh/.test(t)) return ['Aurora Pay is a payment gateway for small merchants in Ho Chi Minh City, with 7.2 billion VND in verified revenue over the last 12 months (+45% year on year). Revenue is matched across bank statements, e-invoices and financial statements. The company is raising USD 350,000 in its first milestone-based tranche, led by Fund A from Singapore.','verified data on StepCap'];
   if(/thất bại|phản biện|rủi ro/.test(t)){ const b=BEAR[c.id]||[]; return [b.length?`Ba rủi ro chính của ${c.nm}: ${b.map((x,i)=>`(${i+1}) ${x}`).join(' ')}`:`Chưa có dữ liệu phản biện cho ${c.nm}.`,'trợ lý tự phản biện từ dữ liệu đã kiểm chứng'] }
   if(/để làm gì|dùng vốn|sử dụng vốn|mục đích|vào đâu/.test(t)){ const p=purOf(c); return [`${c.nm} huy động ${fmt(c.raise)} USD để ${p.t.toLowerCase()}. Phân bổ (nghìn USD): ${p.a.map(x=>x[0]+' '+x[1]).join(', ')}.`,'kế hoạch sử dụng vốn doanh nghiệp đã nộp'] }
@@ -1917,10 +1919,12 @@ const stPill = c => `<span class="sc-pill ${c.stc==='Đang mở'?'sage':c.stc===
 const mini = (l,v,cls='') => `<div><dt class="sc-muted" style="font-size:12px">${l}</dt><dd class="${cls}" style="margin:2px 0 0;font-size:15px">${v}</dd></div>`;
 
 /* --- Khám phá: bốn số tổng có hình, bộ lọc, hai kiểu xem, bảng xem nhanh --- */
+const hfOf=f=>{ const H=window.StepCapHealth; return (H&&H.health(f))||null };
+const hfCol=h=>h.lv[1];
 function firmList(){ const q=S.q.trim().toLowerCase(), cel=firm('cel'), filt=q||S.fcat||S.fst||S.sort;
   let l=(S.all||filt)?C.slice():[...(cel?[cel]:[]),...FEAT.map(firm).filter(Boolean)];
   l=l.filter(f=>(!q||(f.nm+' '+f.cat+' '+f.sec).toLowerCase().includes(q))&&(!S.fcat||f.cat===S.fcat)&&(!S.fst||f.stc===S.fst));
-  const k={g:f=>f.g,rev:f=>f.rev,run:f=>f.run,tin:f=>{const t=tsc(f);return t?t.score:0}}[S.sort]; if(k) l.sort((a,b)=>k(b)-k(a)); return l }
+  const k={g:f=>f.g,rev:f=>f.rev,run:f=>f.run,tin:f=>{const t=tsc(f);return t?t.score:0},sk:f=>{const h=hfOf(f);return h?h.score:-1}}[S.sort]; if(k) l.sort((a,b)=>k(b)-k(a)); return l }
 function firmCard(f){ const t=tsc(f), on=S.pick===f.id;
   return `<article class="sc-card sc-fc ${on?'on':''}" data-x="pick" data-v="${f.id}" style="padding:18px;display:flex;flex-direction:column;gap:12px;cursor:pointer">
    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><a class="sc-firm" href="#/ho-so/${f.id}" style="color:${T.ink};min-width:0"><span class="sc-lg" style="background:${f.col}">${f.nm[0]}</span><span style="font-size:15px;font-weight:500">${f.nm}<br><span class="sc-muted" style="font-size:12.5px;font-weight:300">${f.cat}</span></span></a>${stPill(f)}</div>
@@ -1935,14 +1939,14 @@ function firmRows3(){ const list=firmList();
   return `<div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:34%">Doanh nghiệp</th><th scope="col" class="n" style="width:13%">Doanh thu 12T</th><th scope="col" class="n" style="width:11%">Tăng trưởng</th><th scope="col" class="n" style="width:10%"><abbr title="Số tháng tiền mặt hiện có đủ duy trì hoạt động" style="text-decoration:none">Runway</abbr></th><th scope="col" style="width:16%">Số liệu</th><th scope="col" style="width:16%">Đã đăng ký</th></tr></thead><tbody>
   ${list.map(f=>{const t=tsc(f);return `<tr data-x="pick" data-v="${f.id}" class="${S.pick===f.id?'hl':''}" style="cursor:pointer"><th scope="row"><a class="sc-firm" href="#/ho-so/${f.id}" style="color:${T.ink}"><span class="sc-lg" style="background:${f.col}">${f.nm[0]}</span><span>${f.nm}${f.fresh?` <span class="sc-pill sage" style="padding:2px 8px;font-size:11.5px">Mới công bố</span>`:''}<br><span class="sc-muted" style="font-size:13px">${f.cat}</span><br><span class="sc-faint">Huy động ${fmt(f.raise)} USD · mục đích: ${purOf(f).t.toLowerCase()}</span></span></a></th>
    <td class="n">${ty(f.rev)}</td><td class="n sc-ok">+${f.g}%</td><td class="n">${f.run} tháng</td>
-   <td class="${dataCls(f)}">${dataTxt(f)}${t?`<br><span class="sc-faint">Tin cậy ${t.score}</span>`:''}</td>
+   <td class="${dataCls(f)}">${dataTxt(f)}${t?`<br><span class="sc-faint">Tin cậy ${t.score}</span>`:''}${(h=>h?`<br><span style="font-size:12.5px;color:${hfCol(h)}">Sức khỏe ${h.score}</span>`:'')(hfOf(f))}</td>
    <td>${f.sub?`<div style="display:flex;align-items:center;gap:8px"><span class="sc-bar"><i style="width:${Math.min(100,f.sub)}%;background:${T.lav}"></i></span><span style="font-size:13px">${f.sub}%</span></div><span class="sc-faint">${f.st}</span>`:`<span class="sc-muted" style="font-size:13px">${f.st}</span>`}</td></tr>`}).join('')}
   </tbody></table></div>`;
 }
 const fchip = (act,v,txt,on) => `<button type="button" class="sc-opt ${on?'on':''}" data-x="${act}" data-v="${esc(v)}" aria-pressed="${on}" style="padding:7px 14px;font-size:13px">${txt}</button>`;
 function filterBar(){ const cats=[...new Set(C.map(c=>c.cat))], sts=[...new Set(C.map(c=>c.stc))], any=S.fcat||S.fst||S.sort||S.q;
   return `<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
-   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="sc-muted" style="font-size:13px;width:74px">Kiểu xem</span>${fchip('view','bang','Bảng',S.view==='bang')}${fchip('view','the','Thẻ có biểu đồ',S.view==='the')}<span class="sc-muted" style="font-size:13px;margin-left:14px">Xếp theo</span>${[['','Nổi bật'],['g','Tăng trưởng'],['rev','Doanh thu'],['run','Runway'],['tin','Điểm tin cậy']].map(x=>fchip('sort',x[0],x[1],S.sort===x[0])).join('')}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="sc-muted" style="font-size:13px;width:74px">Kiểu xem</span>${fchip('view','bang','Bảng',S.view==='bang')}${fchip('view','the','Thẻ có biểu đồ',S.view==='the')}<span class="sc-muted" style="font-size:13px;margin-left:14px">Xếp theo</span>${[['','Nổi bật'],['g','Tăng trưởng'],['rev','Doanh thu'],['run','Runway'],['tin','Điểm tin cậy'],['sk','Sức khỏe tài chính']].map(x=>fchip('sort',x[0],x[1],S.sort===x[0])).join('')}</div>
    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="sc-muted" style="font-size:13px;width:74px">Lĩnh vực</span>${fchip('fcat','','Tất cả',!S.fcat)}${cats.map(x=>fchip('fcat',x,x,S.fcat===x)).join('')}</div>
    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="sc-muted" style="font-size:13px;width:74px">Trạng thái</span>${fchip('fst','','Tất cả',!S.fst)}${sts.map(x=>fchip('fst',x,x,S.fst===x)).join('')}${any?`<button class="sc-btn text sm" data-x="fclear" style="padding:6px 8px">Bỏ lọc</button>`:''}</div></div>` }
 function kpiRow(){ const open=C.filter(isOpen), sum=open.reduce((s,c)=>s+c.raise,0), ok=C.filter(c=>c.data==='ok').length, avg=open.length?Math.round(open.reduce((s,c)=>s+(c.sub||0),0)/open.length):0;
@@ -2105,7 +2109,7 @@ function filterBar(){ const cats=[...new Set(C.map(c=>c.cat))], sts=[...new Set(
   const sel=(k,lab,opts)=>`<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:${T.muted}">${lab}<select class="sc-input sc-sel" data-flt="${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${S[k]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`;
   return `<div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:18px">
    <div role="group" aria-label="Kiểu xem" class="sc-seg"><button type="button" data-x="view" data-v="bang" aria-pressed="${S.view==='bang'}" class="${S.view==='bang'?'on':''}">Bảng</button><button type="button" data-x="view" data-v="the" aria-pressed="${S.view==='the'}" class="${S.view==='the'?'on':''}">Thẻ có biểu đồ</button></div>
-   ${sel('fcat','Lĩnh vực',[['','Tất cả'],...cats.map(x=>[x,x])])}${sel('fst','Trạng thái',[['','Tất cả'],...sts.map(x=>[x,x])])}${sel('sort','Xếp theo',[['','Nổi bật'],['g','Tăng trưởng'],['rev','Doanh thu'],['run','Runway'],['tin','Điểm tin cậy']])}
+   ${sel('fcat','Lĩnh vực',[['','Tất cả'],...cats.map(x=>[x,x])])}${sel('fst','Trạng thái',[['','Tất cả'],...sts.map(x=>[x,x])])}${sel('sort','Xếp theo',[['','Nổi bật'],['g','Tăng trưởng'],['rev','Doanh thu'],['run','Runway'],['tin','Điểm tin cậy'],['sk','Sức khỏe tài chính']])}
    ${any?`<button class="sc-btn text sm" data-x="fclear" style="padding:6px 8px">Bỏ lọc</button>`:''}</div>` }
 
 /* Đặt cọc cho mọi đợt đang mở (Aurora Pay giữ ô đặt cọc riêng ở tab Tổng quan) */
@@ -3739,6 +3743,83 @@ function entry() { const lg = ROOT.querySelector('.sc-login'); if (!lg || lg.que
   const a = document.createElement('button'); a.type = 'button'; a.className = 'sc-tour-go'; a.dataset.tour = 'start'; a.textContent = '▶ Chế độ thuyết trình · 7 phút'; a.title = 'Đi lần lượt qua các màn hình theo kịch bản (Shift + P)'; const w = document.createElement('div'); w.appendChild(a); btn.after(w) }
 new MutationObserver(entry).observe(ROOT, { childList: true, subtree: true }); entry();
 window.StepCapTour = { start, stop, STEPS, total: TOTAL };
+})();
+</script>
+<script>
+/* ===== Sức khỏe tài chính: chấm kết quả kinh doanh, tách khỏi điểm tin cậy dữ liệu ===== */
+(() => {
+if (typeof StepCapUI === 'undefined' || typeof C === 'undefined' || typeof X === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
+const DISC = 'Mọi điểm số trên StepCap chỉ để tham khảo, không phải khuyến nghị đầu tư. Quyết định đầu tư cuối cùng là của bạn, và bạn tự chịu trách nhiệm với quyết định đó.';
+const vn = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
+const lin = (v, lo, hi, max) => Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * max;
+const pct = s => { if (!s || /—/.test(s)) return null; const n = parseFloat(String(s).replace('−', '-').replace(',', '.')); return isNaN(n) ? null : n };
+const mgOf = c => c.mg || (X[c.id] || {}).mg;
+
+/* Bốn nhóm, mỗi nhóm 25 điểm. Ngưỡng là giả định của nhóm, ghi rõ trên màn hình. */
+function health(c) {
+  if (!c) return null; const mg = mgOf(c), m = pct(mg);
+  if (c.data === 'bad' || m === null || c.rev == null || c.g == null || c.run == null) return null;
+  const P = [
+    ['Khả năng sinh lời', `Biên lợi nhuận sau thuế ${mg}`, 'Từ 8% trở lên: 25. Bằng 0%: 10. Lỗ từ 8% trở lên: 0', m >= 0 ? 10 + Math.min(m, 8) / 8 * 15 : Math.max(0, 10 + m / 8 * 10)],
+    ['Tăng trưởng doanh thu', `${c.g >= 0 ? '+' : '−'}${Math.abs(c.g)}% so với cùng kỳ`, 'Từ 50% trở lên: 25. Không tăng: 0', lin(c.g, 0, 50, 25)],
+    ['Khả năng duy trì hoạt động', `Runway ${c.run} tháng`, 'Từ 18 tháng trở lên: 25. Từ 6 tháng trở xuống: 0', lin(c.run, 6, 18, 25)],
+    ['Quy mô doanh thu', `${vn(c.rev)} tỷ đồng trong 12 tháng`, 'Từ 8 tỷ trở lên: 25. Từ 1 tỷ trở xuống: 0', lin(c.rev, 1, 8, 25)],
+  ].map(p => [p[0], p[1], p[2], Math.round(p[3])]);
+  const score = P.reduce((s, p) => s + p[3], 0);
+  const lv = score >= 75 ? ['Khỏe', T.sageInk, 'sage'] : score >= 55 ? ['Ổn định', T.lavInk, ''] : score >= 35 ? ['Cần theo dõi', T.amberInk, 'amber'] : ['Yếu', T.brandInk, 'rose'];
+  const loss = m < 0 && score >= 55; if (loss) lv.splice(0, 3, 'Cần theo dõi', T.amberInk, 'amber');
+  const by = [...P].sort((a, b) => b[3] - a[3]);
+  return { P, score, lv, temp: c.data === 'warn', loss, best: by[0], worst: by[by.length - 1] };
+}
+/* thứ hạng trong các doanh nghiệp được chấm */
+function rank(c) { const L = C.map(f => [f.id, health(f)]).filter(x => x[1]).sort((a, b) => b[1].score - a[1].score); const i = L.findIndex(x => x[0] === c.id); return i < 0 ? null : { pos: i + 1, n: L.length, avg: Math.round(L.reduce((s, x) => s + x[1].score, 0) / L.length) } }
+
+function block(c) {
+  const h = health(c);
+  const head = `<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Sức khỏe tài chính</h2><span class="sc-muted" style="font-size:13.5px">Chấm từ báo cáo tài chính và sao kê đã kiểm chứng · để tham khảo</span></div>`;
+  const disc = `<p style="margin-top:14px;font-size:13.5px;line-height:1.6;color:${T.ink2};border-left:3px solid ${T.amber};padding:10px 14px;background:rgba(232,194,122,.08);border-radius:0 12px 12px 0">${DISC}</p>`;
+  if (!h) { const why = c.data === 'bad' ? `số liệu của ${c.nm} còn chênh lệch chưa giải trình. StepCap chỉ chấm điểm này khi số liệu đã khớp dữ liệu gốc, vì chấm trên số liệu chưa đáng tin thì điểm cũng không đáng tin.` : `${c.nm} chưa công bố đủ bốn chỉ tiêu cần chấm (biên lợi nhuận, tăng trưởng, runway, doanh thu).`;
+    return `<section data-hf>${head}<p class="sc-muted" style="font-size:14.5px;line-height:1.6">Chưa chấm sức khỏe tài chính: ${why}</p>${disc}</section>` }
+  const r = rank(c);
+  const bar = v => `<span style="display:inline-block;width:72px;height:6px;border-radius:3px;background:rgba(236,234,244,.12);vertical-align:middle;margin-right:8px"><i style="display:block;height:6px;border-radius:3px;width:${v / 25 * 100}%;background:${v >= 18 ? T.sage : v >= 10 ? T.lav : T.amber}"></i></span>`;
+  const peer = S.role === 'inv' ? C.find(f => f.id !== c.id && f.id === (c.id === 'aur' ? 'sen' : 'aur')) : null;
+  return `<section data-hf>${head}
+   <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <div style="flex:0 1 270px">
+     <p style="font:500 46px/1 Lexend,sans-serif;color:${h.lv[1]}">${h.score}<span style="font-size:18px;color:${T.muted}"> / 100</span></p>
+     <p style="margin-top:10px"><span class="sc-pill ${h.lv[2]}" style="${h.lv[2] ? '' : `background:rgba(181,168,232,.14);color:${T.lavInk}`}">${h.lv[0]}</span>${h.temp ? ` <span class="sc-pill amber">Tạm tính</span>` : ''}</p>
+     ${r ? `<p style="font-size:14px;line-height:1.6;margin-top:12px">Xếp thứ ${r.pos} trên ${r.n} doanh nghiệp được chấm. Trung bình nền tảng: ${r.avg} điểm.</p>` : ''}
+     <p style="font-size:14px;line-height:1.6;margin-top:6px;color:${T.ink2}">Mạnh nhất: ${h.best[0].toLowerCase()} (${h.best[3]}/25). Yếu nhất: ${h.worst[0].toLowerCase()} (${h.worst[3]}/25).</p>
+     <p class="sc-muted" style="font-size:13.5px;line-height:1.6;margin-top:12px">Điểm tin cậy dữ liệu cho biết số liệu có thật và đầy đủ. Điểm này cho biết doanh nghiệp đang kinh doanh tốt đến đâu. Một doanh nghiệp có thể đạt điểm tin cậy tối đa mà sức khỏe tài chính vẫn yếu.</p>
+     ${h.temp ? `<p style="font-size:13.5px;line-height:1.6;margin-top:8px;color:${T.amberInk}">Tạm tính vì dữ liệu chưa khớp đủ ba nguồn.</p>` : ''}
+     ${h.loss ? `<p style="font-size:13.5px;line-height:1.6;margin-top:8px;color:${T.amberInk}">Doanh nghiệp đang thua lỗ nên được xếp tối đa ở mức Cần theo dõi, dù tổng điểm cao hơn.</p>` : ''}
+     ${peer ? `<p style="margin-top:12px;font-size:14px"><a href="#/so-sanh/${c.id}/${peer.id}">So sánh với ${peer.nm} →</a></p>` : ''}
+    </div>
+    <div style="flex:1 1 480px;overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col">Tiêu chí</th><th scope="col">Số liệu</th><th scope="col">Cách chấm</th><th scope="col" class="n">Điểm</th></tr></thead><tbody>
+     ${h.P.map(p => `<tr><th scope="row">${p[0]}</th><td>${p[1]}</td><td class="sc-muted" style="font-size:13px">${p[2]}</td><td class="n" style="white-space:nowrap">${bar(p[3])}${p[3]} / 25</td></tr>`).join('')}
+    </tbody></table>
+    <p class="sc-muted" style="font-size:13px;line-height:1.6;margin-top:10px">Khỏe từ 75 điểm · Ổn định 55 đến 74 · Cần theo dõi 35 đến 54 · Yếu dưới 35. Doanh nghiệp đang thua lỗ được xếp tối đa ở mức Cần theo dõi. Các ngưỡng chấm là giả định của nhóm cho bản trình diễn.</p></div>
+   </div>${disc}</section>`;
+}
+
+const before = main => [...main.children].find(e => { const t = e.querySelector('h2'); return t && /^(Mục đích sử dụng vốn|Ba rủi ro chính|Vị trí trên nền tảng|Câu hỏi thẩm định)/.test(t.textContent.trim()) });
+function paint() {
+  const main = ROOT.querySelector('main'); const k = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/');
+  if (main && k[0] === 'ho-so') {
+    const c = C.find(f => f.id === (k[1] || 'aur')) || C[0];
+    if ((S.ptab || 'tq') === 'tq' && !main.querySelector('[data-hf]')) {
+      const t = document.createElement('template'); t.innerHTML = block(c).trim();
+      const b = before(main); b ? b.before(t.content) : main.append(t.content);
+    }
+    if (S.ptab === 'uytin') { const p = [...main.querySelectorAll('p')].find(e => /không đo doanh nghiệp tốt hay xấu\.$/.test(e.textContent.trim())); if (p && !p.dataset.hf) { p.dataset.hf = '1'; p.insertAdjacentHTML('beforeend', ' Muốn biết doanh nghiệp kinh doanh tốt hay yếu, xem Sức khỏe tài chính ở tab Tổng quan.') } }
+  }
+  const f = ROOT.querySelector(':scope > footer.sc-foot'); if (f && !f.querySelector('[data-disc]')) f.insertAdjacentHTML('beforeend', `<div data-disc style="flex:1 1 100%;font-size:12.5px;color:#9998B4">${DISC}</div>`);
+}
+window.StepCapHealth = { health, rank };
+new MutationObserver(paint).observe(ROOT, { childList: true, subtree: true });
+/* vẽ lại một lần để bảng Khám phá, So sánh và Trợ lý lấy được điểm */
+if (['kham-pha', 'so-sanh', 'tro-ly'].includes((window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0])) UI.render(); paint();
 })();
 </script>
 </body>
