@@ -552,7 +552,7 @@ const AGREEMENT = {
     ['Điều 1. Căn cứ','Nghị định 324/2025/NĐ-CP (Điều 51 đến 59) về huy động vốn cộng đồng trong VIFC, áp dụng khi doanh nghiệp có Giấy chứng nhận khởi nghiệp sáng tạo; Luật Đầu tư số 143/2025/QH15 về góp vốn, mua cổ phần của nhà đầu tư nước ngoài, áp dụng cho các trường hợp còn lại; Nghị định 117/2018/NĐ-CP về giữ bí mật, cung cấp thông tin khách hàng của tổ chức tín dụng, là căn cứ để ngân hàng cung cấp dữ liệu khi doanh nghiệp chấp thuận; Thông tư 64/2024/TT-NHNN về chuẩn kỹ thuật giao diện lập trình ứng dụng mở (Open API) trong ngành Ngân hàng; Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15; pháp luật về phòng, chống rửa tiền.'],
     ['Điều 2. Dữ liệu được chia sẻ','(a) Số dư và lịch sử giao dịch của các tài khoản đã khai ở bước 4; (b) hóa đơn điện tử đã xuất; (c) báo cáo tài chính năm, quý và các tờ khai thuế đã tải; (d) báo cáo sử dụng vốn hằng tháng sau khi nhận giải ngân. StepCap không đọc dữ liệu ngoài danh mục này.'],
     ['Điều 3. Mục đích','Chỉ để đối chiếu số liệu giữa 3 nguồn, đối chiếu câu khai trong khảo sát, kiểm tra mốc giải ngân, phát hiện dấu hiệu rửa tiền và hiển thị cho nhà đầu tư theo tầng ở Điều 4. Không bán dữ liệu, không dùng để quảng cáo hay chấm điểm tín dụng cho bên thứ ba.'],
-    ['Điều 4. Ai được xem','Tầng 1, công khai trên nền tảng: số tổng hợp như doanh thu 12 tháng, tăng trưởng, điểm tin cậy. Tầng 2, nhà đầu tư đã định danh và đăng ký theo dõi: dòng tiền theo tháng, báo cáo tài chính. Tầng 3, chuyên viên công ty chứng khoán vận hành: sao kê gốc, hóa đơn, hợp đồng. Trợ lý AI chỉ đọc dữ liệu thuộc tầng của người hỏi.'],
+    ['Điều 4. Phạm vi truy cập','Tầng 1, công khai trên nền tảng: số tổng hợp như doanh thu 12 tháng, tăng trưởng, điểm tin cậy. Tầng 2, nhà đầu tư đã định danh và đăng ký theo dõi: dòng tiền theo tháng, báo cáo tài chính. Tầng 3, chuyên viên công ty chứng khoán vận hành: sao kê gốc, hóa đơn, hợp đồng. Trợ lý AI chỉ đọc dữ liệu thuộc tầng của người hỏi.'],
     ['Điều 5. Thời hạn','Từ ngày ký đến hết 12 tháng sau đợt huy động vốn cuối cùng của doanh nghiệp trên StepCap, trừ khi doanh nghiệp thu hồi quyền theo Điều 6.'],
     ['Điều 6. Thu hồi quyền','Doanh nghiệp thu hồi quyền bất cứ lúc nào ở mục Quyền dữ liệu. Khi thu hồi, hồ sơ tạm ẩn với nhà đầu tư và đợt đang mở tạm dừng. Dữ liệu đã sử dụng để xác nhận mốc trước đó vẫn được giữ trong sổ cái để bảo vệ nhà đầu tư đã góp vốn.'],
     ['Điều 7. Nghĩa vụ của doanh nghiệp','Khai đúng sự thật; giải trình mọi điểm chênh lệch trong 10 ngày làm việc; báo trước khi đổi hoặc đóng tài khoản đã khai; công bố người có liên quan tham gia mua cổ phần.'],
@@ -720,7 +720,7 @@ function reviewChecklist(app){
     [true,'Chủ sở hữu hưởng lợi không thuộc danh sách trừng phạt'],
     [okDocs===rq.length,`Tài liệu bắt buộc ${okDocs}/${rq.length}`],
     [!!app.signed&&allConnected(app),'Kết nối sao kê, hóa đơn qua Open API'],
-    [c.conMo===0,`Câu khai khớp ${c.khop}/${c.tong}${c.lech?`, ${c.daGiaiThich}/${c.lech} điểm chênh lệch đã giải trình`:''}`],
+    [c.conMo===0,`Thông tin khai báo khớp ${c.khop}/${c.tong}${c.lech?`, ${c.daGiaiThich}/${c.lech} điểm chênh lệch đã giải trình`:''}`],
     [allocSum(app)===100&&(+p.alloc.res||0)>=5,'Kế hoạch sử dụng vốn đủ 100%, dự phòng từ 5%'],
     [+p.tgt>+p.cur&&+p.cur>0,'Mốc đo được bằng dữ liệu'],
     [(+p.raise||0)+(+p.b2||0)<=capOf(app),`Trong giới hạn ${capTxt(app)} USD/12 tháng (${capOf(app)===CAP_12M?'kênh huy động vốn cộng đồng, Điều 55':'kênh góp vốn, mua cổ phần'})`],
@@ -756,7 +756,7 @@ function toInvestorFirm(app){
     mil:`${p.met} ×${mul} sau 6 tháng`,
     d:`Thu tiền QR cho hợp tác xã và đại lý nông sản · ${app.info.city||'Đắk Lắk'} · thành lập ${app.info.year||2023} · 1.800 điểm thu`,
     note:`Đợt 1 huy động ${(+p.raise).toLocaleString('vi-VN')} USD cho ${p.share}% cổ phần, mở khi có nhà đầu tư dẫn dắt cam kết.`,
-    tr:[['Hôm nay','Công bố hồ sơ, khớp 3 nguồn','ok'],['Câu khai',`Khớp ${c.khop}/${c.tong}${c.daGiaiThich?`, ${c.daGiaiThich} điểm chênh lệch đã giải trình`:''}${c.conMo?`, ${c.conMo} điểm chênh lệch chờ giải trình`:''}`,c.conMo?'warn':'info'],['Sắp mở','Đợt 1: chờ nhà đầu tư dẫn dắt','gray'],['Sau 6 tháng',`Kiểm mốc: ${p.met.toLowerCase()} ×${mul}`,'gray']],
+    tr:[['Hôm nay','Công bố hồ sơ, khớp 3 nguồn','ok'],['Thông tin khai báo',`Khớp ${c.khop}/${c.tong}${c.daGiaiThich?`, ${c.daGiaiThich} điểm chênh lệch đã giải trình`:''}${c.conMo?`, ${c.conMo} điểm chênh lệch chờ giải trình`:''}`,c.conMo?'warn':'info'],['Sắp mở','Đợt 1: chờ nhà đầu tư dẫn dắt','gray'],['Sau 6 tháng',`Kiểm mốc: ${p.met.toLowerCase()} ×${mul}`,'gray']],
     ai:`${app.info.nm||'Celadon Pay'} vừa được công bố: doanh thu 3,5 tỷ theo sao kê, tăng 49%, runway khoảng 12 tháng; số liệu khớp 3 nguồn. Khi nộp hồ sơ, doanh nghiệp khai đúng ${c.khop}/${c.tong} câu; ${c.daGiaiThich?'câu về khách hàng lớn nhất chênh lệch và đã có giải trình kèm hợp đồng.':c.conMo?'câu về khách hàng lớn nhất chênh lệch và chưa được giải trình: cần làm rõ trước khi đặt cọc.':'mọi câu kiểm được đều khớp.'}`,
     trust:{ver:0.98,mon:12,hrs:1,ue:c.conMo,ee:c.daGiaiThich,hit:0,miss:0,can:0},   // điểm tin cậy ≈ 90 khi đã giải trình
     qs:['Vì sao khách hàng lớn nhất chiếm 14% doanh thu theo sao kê, trong khi hồ sơ khai 9%?','Chi phí lắp một thiết bị thu tiền QR là bao nhiêu, bao lâu thì hoàn vốn?','Doanh thu phụ thuộc mùa vụ cà phê đến mức nào?'],
@@ -1073,7 +1073,7 @@ V['kham-pha'] = () => { const s=DATA.summary,a=DATA.aurora;
      <p style="align-self:flex-end;background:${T.raised};border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:14px">Dòng tiền Aurora Pay có ổn không?</p>
      <p style="font-size:14px;line-height:1.6;color:#DAD8E8">Dòng tiền vào lớn hơn dòng tiền ra 7 trong 12 tháng. Số dư 8,0 tỷ đồng tương đương runway khoảng 14 tháng.</p><p class="sc-muted" style="font-size:12.5px">Nguồn: sao kê qua Open API. Trợ lý không khuyến nghị mua bán.</p>
      <label style="display:flex;gap:8px;background:${T.ground};border-radius:999px;padding:6px 6px 6px 16px;align-items:center"><span class="sc-vh">Câu hỏi cho trợ lý</span><input class="sc-bare" placeholder="Hỏi về số liệu của doanh nghiệp" style="font-size:14px"><button class="sc-btn soft sm" style="padding:9px 16px">Hỏi</button></label></div>
-    <div class="sc-list"><h2 style="font-size:18px;font-weight:500;margin-bottom:6px">Cần chú ý</h2>${DATA.attention.map(x=>`<p><span style="color:${x[2]}">${x[0]}:</span> ${x[3]}<br><span class="sc-muted" style="font-size:13px">${x[4]}</span></p>`).join('')}</div>
+    <div class="sc-list"><h2 style="font-size:18px;font-weight:500;margin-bottom:6px">Cảnh báo cần lưu ý</h2>${DATA.attention.map(x=>`<p><span style="color:${x[2]}">${x[0]}:</span> ${x[3]}<br><span class="sc-muted" style="font-size:13px">${x[4]}</span></p>`).join('')}</div>
    </aside></section>
   <p class="sc-faint">Dữ liệu mô phỏng cho cuộc thi E-Banker VI 2026. Mọi tên doanh nghiệp và số liệu là giả định.</p></main>`;
 };
@@ -1111,12 +1111,12 @@ V['dang-ky'] = () => { const sv=S.survey;
   return top('','sme')+`<main class="sc-main" style="flex-direction:row;flex-wrap:wrap;gap:56px;align-items:flex-start">
   <nav aria-label="Các bước đăng ký" style="flex:0 1 240px"><ol class="sc-steps">${steps.map((s,i)=>`<li class="${i===1?'on':''}"><span class="sc-dot ${i<1?'done':i===1?'cur':''}">${i+1}</span>${s}</li>`).join('')}</ol><p class="sc-faint" style="margin-top:28px;line-height:1.6">Hồ sơ tự lưu. Chuyên viên phụ trách: Lê Minh, trả lời trong 1 ngày làm việc.</p></nav>
   <section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:32px">
-   <div><h1 style="font-size:36px;font-weight:400;letter-spacing:-.5px">Doanh nghiệp đang ở đâu?</h1><p class="sc-lead" style="margin-top:12px;font-size:16px">Câu trả lời không được chấm điểm. Hãy khai đúng thực tế: sau khi bạn cấp quyền dữ liệu, StepCap so từng số liệu với sao kê, hóa đơn và báo cáo tài chính, rồi cho nhà đầu tư xem cả câu khai lẫn nội dung giải trình của bạn.</p></div>
+   <div><h1 style="font-size:36px;font-weight:400;letter-spacing:-.5px">Thông tin hoạt động của doanh nghiệp</h1><p class="sc-lead" style="margin-top:12px;font-size:16px">Câu trả lời không được chấm điểm. Hãy khai đúng thực tế: sau khi bạn cấp quyền dữ liệu, StepCap so từng số liệu với sao kê, hóa đơn và báo cáo tài chính, rồi cho nhà đầu tư xem cả câu khai lẫn nội dung giải trình của bạn.</p></div>
    <fieldset style="border:0;margin:0;padding:0"><legend style="font-size:16px;font-weight:500;margin-bottom:12px">Quy mô theo Nghị định 80/2021/NĐ-CP</legend><div style="display:flex;flex-wrap:wrap;gap:10px">${opts('qm',['Siêu nhỏ, đến 10 lao động','Nhỏ, đến 50 lao động','Vừa, đến 100 lao động'])}</div></fieldset>
    <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">${unit('Doanh thu 12 tháng gần nhất','3,6','tỷ đồng','decimal')}${unit('Tăng trưởng so với cùng kỳ','52','%','decimal')}${unit('Tiền mặt hiện có đủ duy trì hoạt động trong','13','tháng','numeric')}${unit('Khách hàng lớn nhất chiếm','9','% doanh thu','decimal')}</div>
    <fieldset style="border:0;margin:0;padding:0"><legend style="font-size:16px;font-weight:500;margin-bottom:12px">Sản phẩm chính</legend><div style="display:flex;flex-wrap:wrap;gap:10px">${opts('sp',['Tài chính xanh','Chấm điểm tín dụng số','Thanh toán cho hộ kinh doanh, hợp tác xã','Bảo hiểm vi mô','Dịch vụ tài chính số khác'])}</div>
     <p style="margin-top:12px;color:${sv.sp<=2?T.sageInk:T.muted};font-size:14px">${sv.sp<=2?'Thuộc nhóm ngành ưu tiên. Nhãn này chỉ để xếp loại, không cộng điểm.':'Không thuộc nhóm ưu tiên. Hồ sơ vẫn được xét như mọi hồ sơ khác.'}</p></fieldset>
-   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:16px;border-top:1px solid ${T.hair}"><a class="sc-btn ghost" href="#/dang-nhap">Quay lại</a><span style="color:${T.amberInk};font-size:13px">Còn 4 câu chưa trả lời ở mục Tài sản và Quản trị</span><a class="sc-btn" href="#/duyet" style="margin-left:auto">Tiếp tục: huy động vốn để làm gì</a></div>
+   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:16px;border-top:1px solid ${T.hair}"><a class="sc-btn ghost" href="#/dang-nhap">Quay lại</a><span style="color:${T.amberInk};font-size:13px">Còn 4 câu chưa trả lời ở mục Tài sản và Quản trị</span><a class="sc-btn" href="#/duyet" style="margin-left:auto">Tiếp tục: mục đích huy động vốn</a></div>
   </section>
   <aside class="sc-card" style="flex:1 1 280px;display:flex;flex-direction:column;gap:14px"><h2 style="font-size:17px;font-weight:500">StepCap sẽ so với</h2>
    ${[['Doanh thu, tăng trưởng','sao kê qua Open API và hóa đơn điện tử'],['Số tháng duy trì hoạt động (runway)','số dư tài khoản chia chi bình quân 3 tháng'],['Khách hàng lớn nhất','khoản thu lớn nhất trên sao kê'],['Số lao động','dữ liệu bảo hiểm xã hội']].map(x=>`<p style="font-size:14px;line-height:1.5">${x[0]}<br><span class="sc-muted">${x[1]}</span></p>`).join('')}
@@ -1130,7 +1130,7 @@ V['duyet'] = () => { const r=DATA.review;
    <a href="#/duyet" class="sc-firm" style="border-radius:18px;padding:14px;color:${T.ink}"><span class="sc-lg" style="background:#8A6A2C">K</span><span style="font-size:14px">Keystone Credit<br><span style="color:${T.amberInk};font-size:12.5px">Chờ bổ sung từ 12/12</span></span></a></nav>
   <section style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:36px">
    <div style="display:flex;flex-direction:column;gap:10px"><h1 class="sc-h1s">${r.nm}</h1><p class="sc-lead">${r.d}</p><span class="sc-pill sage" style="align-self:flex-start;margin-top:6px">Ngành ưu tiên: tài chính cho hộ kinh doanh, hợp tác xã</span></div>
-   <div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Câu khai và dữ liệu gốc</h2><span class="sc-muted" style="font-size:14px">8 trên 9 câu khớp, 1 điểm chênh lệch đã có giải trình</span></div>
+   <div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Đối chiếu thông tin khai báo với dữ liệu gốc</h2><span class="sc-muted" style="font-size:14px">8 trên 9 câu khớp, 1 điểm chênh lệch đã có giải trình</span></div>
     <div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:34%">Câu hỏi</th><th scope="col" class="n" style="width:15%">Doanh nghiệp khai</th><th scope="col" class="n" style="width:15%">Dữ liệu gốc</th><th scope="col" style="width:22%">Nguồn</th><th scope="col" style="width:14%">Kết quả</th></tr></thead><tbody>
     ${r.rows.map(x=>`<tr class="${x[4]==='warn'?'warn':''}"><th scope="row">${x[0]}${x[5]?`<div style="margin-top:8px;color:${T.amberInk};font-size:13px;line-height:1.55">Giải trình: ${x[5]}</div>`:''}</th><td class="n">${x[1]}</td><td class="n">${x[2]}</td><td class="sc-muted" style="font-size:13px">${x[3]}</td><td class="${x[4]==='ok'?'sc-ok':'sc-warn'}">${x[4]==='ok'?'Khớp':'Chênh lệch, đã giải trình'}</td></tr>`).join('')}
     </tbody></table></div></div>
@@ -1179,11 +1179,11 @@ V['la-chan'] = () => `${top('la-chan','inv')}<main class="sc-main" style="paddin
     <path d="M140 46 C 220 46 230 130 300 130 M140 130 H300 M140 214 C 220 214 230 130 300 130" fill="none" stroke="${T.brand}" stroke-opacity=".7" stroke-width="1.6"/>
     <rect x="300" y="100" width="150" height="60" rx="16" fill="rgba(227,107,118,.16)" stroke="${T.brand}" stroke-opacity=".7"/><text x="375" y="126" text-anchor="middle" fill="${T.ink}" ${F} font-size="13">Ông T.</text><text x="375" y="144" text-anchor="middle" fill="${T.brandInk}" ${F} font-size="11.5">người có liên quan</text></svg>
     <figcaption class="sc-muted" style="font-size:13px;margin-top:6px">Chủ sở hữu hưởng lợi: cá nhân đứng sau và hưởng lợi cuối cùng.</figcaption></figure></section>
-  <section><h2 class="sc-h2" style="margin-bottom:14px">Năm dấu hiệu Radar theo dõi</h2><div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:22%">Dấu hiệu</th><th scope="col" style="width:30%">Vụ việc trên nền tảng</th><th scope="col" style="width:24%">StepCap làm gì</th><th scope="col" style="width:24%">Kết quả</th></tr></thead><tbody>
+  <section><h2 class="sc-h2" style="margin-bottom:14px">Năm dấu hiệu Radar theo dõi</h2><div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:22%">Dấu hiệu</th><th scope="col" style="width:30%">Vụ việc trên nền tảng</th><th scope="col" style="width:24%">Biện pháp của StepCap</th><th scope="col" style="width:24%">Kết quả</th></tr></thead><tbody>
    ${DATA.radar.map(x=>`<tr><th scope="row" style="font-weight:400">${x[0]}</th><td style="line-height:1.5">${x[1]}</td><td style="color:${T.ink2};line-height:1.5">${x[2]}</td><td style="line-height:1.5">${x[3]}</td></tr>`).join('')}</tbody></table></div></section>
   <p class="sc-faint">Dữ liệu mô phỏng. Tỷ giá giả định 26.000 đồng/USD.</p></main>`;
 
-V['tinh-huong'] = () => `${top('','inv')}<main class="sc-main" style="padding-top:44px;gap:32px"><div><h1 style="font-size:34px;font-weight:400;letter-spacing:-.4px">Khi có sự cố</h1><p class="sc-lead" style="margin-top:10px">Mỗi tình huống nói rõ chuyện gì xảy ra và bấm vào đâu để đi tiếp. Không có câu xin lỗi chung chung, không mã lỗi.</p></div>
+V['tinh-huong'] = () => `${top('','inv')}<main class="sc-main" style="padding-top:44px;gap:32px"><div><h1 style="font-size:34px;font-weight:400;letter-spacing:-.4px">Khi có sự cố</h1><p class="sc-lead" style="margin-top:10px">Mỗi tình huống nêu rõ nguyên nhân và thao tác xử lý tiếp theo. Không có câu xin lỗi chung chung, không mã lỗi.</p></div>
   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
    <section class="sc-card" style="padding:28px;display:flex;flex-direction:column;gap:14px"><h2 class="sc-muted" style="font-size:15px;font-weight:400">Ngân hàng chưa trả dữ liệu qua Open API</h2><p style="font-size:18px">Chưa đọc được sao kê BIDV •••• 0937</p><p class="sc-muted" style="font-size:14px;line-height:1.6">Ngân hàng không phản hồi sau 30 giây. Hồ sơ của bạn vẫn được lưu; tài khoản Vietcombank và hóa đơn điện tử đã đọc xong.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="sc-btn soft sm" data-sc="retry">Thử kết nối lại</button><button class="sc-btn ghost sm">Tải sao kê PDF thay thế</button></div></section>
    <section class="sc-card" style="padding:28px;display:flex;flex-direction:column;gap:14px"><h2 class="sc-muted" style="font-size:15px;font-weight:400">Danh mục còn trống</h2><svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><rect x="2" y="44" width="32" height="18" rx="7" fill="${T.sage}" fill-opacity=".25"/><rect x="44" y="26" width="32" height="36" rx="7" fill="${T.lav}" fill-opacity=".25"/><rect x="86" y="4" width="32" height="58" rx="7" fill="none" stroke="${T.brand}" stroke-opacity=".6" stroke-dasharray="4 4"/></svg><p style="font-size:18px">Bạn chưa góp vốn vào doanh nghiệp nào</p><p class="sc-muted" style="font-size:14px;line-height:1.6">Khi đặt cọc, mỗi doanh nghiệp sẽ hiện ở đây cùng bậc thang và tình hình sử dụng vốn. Bắt đầu với ${DATA.summary.open} đợt đang mở.</p><div><a class="sc-btn sm" href="#/kham-pha">Xem ${DATA.summary.open} đợt đang mở</a></div></section>
@@ -1468,7 +1468,7 @@ function st1(){ const g=APP.gates, bad=D.GATES.some(x=>g[x[0]]===0);
    ${bad?`<p style="margin-top:14px;background:rgba(227,107,118,.12);color:${T.brandInk};border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6">Doanh nghiệp chưa đáp ứng đủ điều kiện bắt buộc, nên hồ sơ dừng ở bước này.</p>`:''}</fieldset>`}
 
 function st2(){ const sv=APP.sv, tag=D.priorityTag(APP), req=D.ALL_Q.filter(q=>!q.opt), done=req.filter(q=>D.answered(APP,q)).length;
-  return h1s('Doanh nghiệp đang ở đâu?','Câu trả lời không được chấm điểm. Hãy khai đúng thực tế: sau khi bạn cấp quyền dữ liệu, StepCap so từng số liệu với sao kê, hóa đơn và báo cáo tài chính, rồi cho nhà đầu tư xem cả câu khai lẫn nội dung giải trình của bạn.')+
+  return h1s('Thông tin hoạt động của doanh nghiệp','Câu trả lời không được chấm điểm. Hãy khai đúng thực tế: sau khi bạn cấp quyền dữ liệu, StepCap so từng số liệu với sao kê, hóa đơn và báo cáo tài chính, rồi cho nhà đầu tư xem cả câu khai lẫn nội dung giải trình của bạn.')+
   D.SURVEY.map(grp=>`<section style="display:flex;flex-direction:column;gap:22px;padding-top:24px;border-top:1px solid ${T.hair}"><div><h2 class="sc-h2">${grp.nhom}</h2>${grp.ghichu?`<p class="sc-muted" style="font-size:14px;margin-top:6px">${grp.ghichu}.</p>`:''}</div>
    ${grp.qs.filter(q=>!q.t).map(q=>`<fieldset style="${FS}">${legend(q.q+(q.opt?' <span class="sc-faint">(không bắt buộc)</span>':''),q.h||'')}<div style="display:flex;flex-wrap:wrap;gap:10px">${q.o?q.o.map((o,i)=>chip(sv[q.id]===i,'sv',q.id,i,o)).join(''):q.m.map(o=>chip((sv[q.id]||[]).includes(o),'svm',q.id,o,o)).join('')}</div></fieldset>`).join('')}
    ${grp.qs.some(q=>q.t)?`<div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">${grp.qs.filter(q=>q.t).map(q=>unitF(q.q,'sv.'+q.id,q.u,q.h||'')).join('')}</div>`:''}
@@ -1535,15 +1535,15 @@ function st6(){ const p=APP.plan, tag=D.priorityTag(APP), rq=D.requiredDocs(), o
   const box=(a,b,cc)=>`<div class="sc-card" style="padding:20px"><p class="sc-muted" style="font-size:13px">${a}</p><p style="font-size:18px;margin-top:6px;line-height:1.35">${b}</p><p class="sc-faint" style="margin-top:6px">${cc}</p></div>`;
   return h1s('Xem lại và nộp','Chuyên viên và nhà đầu tư sẽ thấy cả câu khai, dữ liệu gốc và nội dung giải trình của bạn.')+`
   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">${box('Doanh nghiệp',esc(APP.info.nm||'Chưa nhập'),esc([APP.info.cat,APP.info.city].filter(Boolean).join(', ')))}${box('Điều kiện bắt buộc',g+'/6 đạt',tag?tag.text:'Chưa chọn sản phẩm chính')}${box('Số vốn huy động',(+p.raise?fmt(+p.raise):'0')+' USD ở bậc 1',(+p.b2?'thêm '+fmt(+p.b2)+' USD ở bậc 2 nếu đạt mốc':'chưa khai bậc 2'))}${box('Tài liệu và chữ ký',ok+'/'+rq.length+' tài liệu bắt buộc',APP.signed?'Đã ký lúc '+APP.signed.t:'Chưa ký thỏa thuận')}</div>
-  <section><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Câu khai và dữ liệu gốc</h2>${APP.signed?`<span class="sc-muted" style="font-size:14px">${c.khop} trên ${c.tong} câu khớp${c.lech?', '+c.lech+' điểm chênh lệch':''}</span>`:''}</div>
+  <section><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Đối chiếu thông tin khai báo với dữ liệu gốc</h2>${APP.signed?`<span class="sc-muted" style="font-size:14px">${c.khop} trên ${c.tong} câu khớp${c.lech?', '+c.lech+' điểm chênh lệch':''}</span>`:''}</div>
    ${APP.signed?xcTable(APP,false):`<p class="sc-muted" style="font-size:14px">Bảng đối chiếu hiện sau khi bạn ký và cấp quyền dữ liệu ở bước 5.</p>`}</section>
   <section style="display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Kế hoạch đã khai</h2>${planSum(APP)}</section>`}
 const ASIDE=[
- ['Vì sao hỏi sáu điều kiện',[['Hai kênh pháp lý','có Giấy chứng nhận khởi nghiệp sáng tạo thì huy động vốn cộng đồng theo Nghị định 324/2025/NĐ-CP; chưa có thì góp vốn, mua cổ phần theo Luật Đầu tư'],['Giới hạn 12 tháng','700.000 USD với kênh huy động vốn cộng đồng (Điều 55); 2.000.000 USD với kênh góp vốn, mua cổ phần'],['12 tháng dữ liệu','quy định riêng của StepCap, để có sao kê và hóa đơn đối chiếu']],'StepCap tự kiểm lại các điều kiện này ở bước duyệt.'],
+ ['Cơ sở của sáu điều kiện',[['Hai kênh pháp lý','có Giấy chứng nhận khởi nghiệp sáng tạo thì huy động vốn cộng đồng theo Nghị định 324/2025/NĐ-CP; chưa có thì góp vốn, mua cổ phần theo Luật Đầu tư'],['Giới hạn 12 tháng','700.000 USD với kênh huy động vốn cộng đồng (Điều 55); 2.000.000 USD với kênh góp vốn, mua cổ phần'],['12 tháng dữ liệu','quy định riêng của StepCap, để có sao kê và hóa đơn đối chiếu']],'StepCap tự kiểm lại các điều kiện này ở bước duyệt.'],
  ['StepCap sẽ so với',[['Doanh thu, tăng trưởng','sao kê qua Open API và hóa đơn điện tử'],['Số tháng duy trì hoạt động (runway)','số dư tài khoản chia chi bình quân 3 tháng'],['Khách hàng lớn nhất','khoản thu lớn nhất trên sao kê'],['Số lao động','dữ liệu bảo hiểm xã hội']],'Chênh lệch không làm hồ sơ bị loại. Bạn được viết giải trình, kèm chứng từ.'],
  ['Nhà đầu tư thấy gì',[['Mục đích huy động vốn','hiện ngay trên bảng Khám phá và trong hồ sơ'],['Hạng mục sử dụng vốn','được đối chiếu với tiền thực chi sau giải ngân'],['Mốc mở bậc 2','do bạn tự cam kết, hệ thống tự đo']],'Chi vượt kế hoạch trên 15% ở một hạng mục thì cần giải trình.'],
  ['Chín tài liệu bắt buộc',[['Pháp lý','đăng ký doanh nghiệp, điều lệ, cổ đông, giấy phép hoạt động tài chính'],['Kế toán và thuế','tờ khai, quyết toán, sổ cái'],['Báo cáo tài chính','hai năm gần nhất']],'Báo cáo tài chính không bắt buộc kiểm toán theo Nghị định 324.'],
- ['Bạn giữ quyền gì',[['Thu hồi bất cứ lúc nào','hồ sơ tạm ẩn và đợt đang mở tạm dừng'],['Xem nhật ký truy cập','ai đã xem dữ liệu nào, lúc nào'],['Ba tầng xem','công khai, nhà đầu tư đã định danh, chuyên viên']],'Căn cứ: Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 117/2018/NĐ-CP (doanh nghiệp chấp thuận cho ngân hàng cung cấp dữ liệu) và chuẩn Open API của Thông tư 64/2024/TT-NHNN.'],
+ ['Bạn giữ quyền gì',[['Thu hồi bất cứ lúc nào','hồ sơ tạm ẩn và đợt đang mở tạm dừng'],['Xem nhật ký truy cập','ai đã xem dữ liệu nào, lúc nào'],['Ba tầng truy cập','công khai, nhà đầu tư đã định danh, chuyên viên']],'Căn cứ: Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 117/2018/NĐ-CP (doanh nghiệp chấp thuận cho ngân hàng cung cấp dữ liệu) và chuẩn Open API của Thông tư 64/2024/TT-NHNN.'],
  ['Sau khi nộp',[['Đối chiếu tự động','từng câu khai được so với dữ liệu gốc'],['Chuyên viên thẩm định','Lê Minh trả lời trong 1 ngày làm việc'],['Công bố hồ sơ','nhà đầu tư thấy hồ sơ với nhãn Mới công bố']],'Bạn theo dõi ở mục Trạng thái hồ sơ.']];
 V['dang-ky'] = () => { const s=Math.min(6,Math.max(1,+APP.step||1)), A=ASIDE[s-1], body=[st1,st2,st3,st4,st5,st6][s-1]();
   return top('dang-ky','sme')+`<main class="sc-main" style="max-width:1320px;flex-direction:row;flex-wrap:wrap;gap:48px;align-items:flex-start">
@@ -1561,7 +1561,7 @@ V['trang-thai'] = () => { if(!APP.sub) return top('trang-thai','sme')+`<main cla
   <section class="sc-row" style="align-items:stretch"><div class="sc-card sc-side" style="flex-basis:340px;padding:28px;display:flex;flex-direction:column;gap:14px"><h2 class="sc-h2">Hồ sơ đăng ký</h2>
     <ol class="sc-steps">${['Doanh nghiệp','Khảo sát','Mục đích sử dụng vốn','Tải hồ sơ','Cấp quyền và ký','Nộp hồ sơ'].map((n,i)=>`<li style="padding:7px 0"><span class="sc-dot ${i+1<APP.step?'done':i+1===APP.step?'cur':''}">${i+1<APP.step?'✓':i+1}</span>${n}</li>`).join('')}</ol>
     <div><a class="sc-btn sm" href="#/dang-ky">Tiếp tục điền hồ sơ</a></div></div>
-   <div class="sc-grow" style="flex-basis:520px"><h2 class="sc-h2" style="margin-bottom:14px">Sau khi nộp, hồ sơ đi qua bốn bước</h2>
+   <div class="sc-grow" style="flex-basis:520px"><h2 class="sc-h2" style="margin-bottom:14px">Quy trình xử lý hồ sơ sau khi nộp</h2>
     <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${[['1','Đối chiếu tự động','Từng câu khai được so với sao kê, hóa đơn điện tử và báo cáo tài chính. Kết quả có trong vài phút.',T.sage],['2','Giải trình điểm chênh lệch','Chỗ nào chênh lệch, bạn giải trình ngay tại trang này. Giải trình hiển thị kèm số liệu cho nhà đầu tư.',T.amber],['3','Chuyên viên VIFC thẩm định','Chuyên viên Lê Minh kiểm mười mục và trả lời trong 1 ngày làm việc: duyệt, yêu cầu bổ sung hoặc từ chối kèm lý do.',T.lav],['4','Công bố cho nhà đầu tư','Hồ sơ hiện ở Khám phá với nhãn Mới công bố. Bạn theo dõi đợt huy động vốn tại Bảng điều khiển.',T.brand]].map(x=>`<div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:500;background:${x[3]};color:${T.ground}">${x[0]}</span><span style="font-size:16px;font-weight:500">${x[1]}</span><span class="sc-muted" style="font-size:14px;line-height:1.6">${x[2]}</span></div>`).join('')}</div>
     <p class="sc-faint" style="margin-top:12px">StepCap không chấm điểm câu trả lời. Khai đúng thực tế giúp hồ sơ qua bước đối chiếu nhanh hơn.</p></div></section></main>`;
   const TL=D.statusTimeline(APP), c=D.crossSummary(APP), d=APP.decision;
@@ -1571,7 +1571,7 @@ V['trang-thai'] = () => { if(!APP.sub) return top('trang-thai','sme')+`<main cla
   ${d==='ok'?`<section class="sc-panel" style="padding:28px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:rgba(140,207,192,.12)"><p style="flex:1 1 360px;font-size:17px;line-height:1.5;color:${T.sageInk}">Hồ sơ đã được duyệt. ${esc(APP.info.nm)} đang hiện trên nền tảng với nhãn "Mới công bố".</p><a class="sc-btn" href="#/ho-so/cel">Xem hồ sơ trên nền tảng như nhà đầu tư</a></section>`:''}
   ${d==='no'?`<p style="background:rgba(227,107,118,.12);color:${T.brandInk};border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.6">Hồ sơ bị từ chối. Lý do: ${esc(APP.rejectNote||'')}</p>`:''}
   ${APP.req&&!d?`<p style="background:rgba(232,194,122,.1);color:${T.amberInk};border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.6">Chuyên viên yêu cầu bổ sung lúc ${APP.req.t}: ${esc(APP.req.m)}</p>`:''}
-  <section><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Câu khai và dữ liệu gốc</h2><span class="sc-muted" style="font-size:14px">${c.khop} trên ${c.tong} câu khớp${c.lech?`, ${c.lech} điểm chênh lệch${c.daGiaiThich?' ('+c.daGiaiThich+' đã giải trình)':''}`:''}</span></div>
+  <section><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Đối chiếu thông tin khai báo với dữ liệu gốc</h2><span class="sc-muted" style="font-size:14px">${c.khop} trên ${c.tong} câu khớp${c.lech?`, ${c.lech} điểm chênh lệch${c.daGiaiThich?' ('+c.daGiaiThich+' đã giải trình)':''}`:''}</span></div>
    ${UX.xerr?`<p style="color:${T.brandInk};font-size:14px;margin-bottom:10px">${UX.xerr}</p>`:''}${xcTable(APP,!d)}</section>
   <p class="sc-faint">Dữ liệu gốc trong bản trình diễn là số giả định cho hồ sơ mẫu.</p></main>`;
 };
@@ -1587,7 +1587,7 @@ V['duyet'] = () => { const a=rvApp(), live=!!APP.sub, Q=D.reviewQueue(a), p=a.pl
     <p style="font-size:15px;line-height:1.6"><span class="sc-muted">Huy động vốn để:</span> ${esc(p.desc||'')}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${tag?`<span class="sc-pill ${tag.kind==='ok'?'sage':'amber'}">${tag.text}</span>`:''}<span class="sc-pill" style="background:${T.surface};color:${T.ink2}">${live?'Nộp lúc '+a.sub:'Hồ sơ mẫu để xem trước'}</span></div></div>
    ${live?'':`<p style="background:rgba(232,194,122,.1);color:${T.amberInk};border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6">Doanh nghiệp chưa nộp hồ sơ thật${APP.info.nm?` (đang ở bước ${APP.step}/6)`:''}. Bên dưới là hồ sơ mẫu Celadon Pay để xem trước bàn duyệt; bấm duyệt sẽ dùng hồ sơ mẫu này. <a href="#/dang-ky">Chuyển sang vai Doanh nghiệp</a></p>`}
-   <div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Câu khai và dữ liệu gốc</h2><span class="sc-muted" style="font-size:14px">${c.khop} trên ${c.tong} câu khớp${c.lech?`, ${c.lech} điểm chênh lệch${c.conMo?' chưa giải trình':' đã có giải trình'}`:''}</span></div>${xcTable(a,false)}</div>
+   <div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Đối chiếu thông tin khai báo với dữ liệu gốc</h2><span class="sc-muted" style="font-size:14px">${c.khop} trên ${c.tong} câu khớp${c.lech?`, ${c.lech} điểm chênh lệch${c.conMo?' chưa giải trình':' đã có giải trình'}`:''}</span></div>${xcTable(a,false)}</div>
    <div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2 class="sc-h2">Danh sách kiểm tra</h2><span class="sc-muted" style="font-size:14px">${okN} trên ${CK.length} mục đạt</span></div>
     <ul class="sc-check">${CK.map(x=>`<li>${x[0]?CHECK:`<span style="width:18px;text-align:center;color:${T.brandInk};font-weight:500">✕</span>`}<span style="${x[0]?'':`color:${T.brandInk}`}">${x[1]}</span></li>`).join('')}</ul></div>
    <div class="sc-card" style="padding:28px;display:flex;flex-direction:column;gap:16px">${d?`<p style="font-size:18px;line-height:1.5">${d==='ok'?`Đã duyệt. ${esc(a.info.nm)} hiện bên nhà đầu tư với nhãn "Mới công bố".`:'Đã từ chối hồ sơ. Lý do đã gửi cho doanh nghiệp.'}</p>${d==='ok'?`<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="sc-btn" href="#/ho-so/cel">Xem trên nền tảng như nhà đầu tư</a><a class="sc-btn ghost" href="#/kham-pha">Mở Khám phá</a></div>`:''}`:`
@@ -1789,13 +1789,13 @@ V['truy-vet'] = () => { const a=DATA.aurora, mx=Math.max(...a.inflow), Lg=LINEAG
    ${S.lm===11?`<div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:14%">Ngày</th><th scope="col" style="width:34%">Tiền đến từ</th><th scope="col" class="n" style="width:16%">Số tiền</th><th scope="col" style="width:24%">Hóa đơn điện tử</th><th scope="col" style="width:12%">Kết quả</th></tr></thead><tbody>
     ${Lg.mau.map(x=>`<tr><th scope="row" class="sc-muted" style="color:${T.muted}">${x.ngay}</th><td>${x.tu}</td><td class="n">${x.so}</td><td style="font-family:ui-monospace,Consolas,monospace;font-size:13px">${x.hoaDon}</td><td class="sc-ok">${x.khop?'Khớp':'Chênh lệch'}</td></tr>`).join('')}</tbody></table></div>
     <p class="sc-muted" style="font-size:14px;line-height:1.6">Tháng 12: ${n2(Lg.tong)} tỷ đồng từ ${fmt(Lg.soGiaoDich)} giao dịch. Năm dòng trên là các giao dịch lớn nhất, ${Lg.conLai}.</p>`:`<p class="sc-muted" style="font-size:14px;line-height:1.6">Tháng ${S.lm+1}: ${n2(a.inflow[S.lm])} tỷ đồng theo sao kê. Bản trình diễn chỉ có chi tiết từng giao dịch cho tháng 12.</p>`}</section>
-  <section style="display:flex;flex-direction:column;gap:18px"><h2 class="sc-h2">Giá của bậc 2 đã thỏa thuận từ đầu</h2>
+  <section style="display:flex;flex-direction:column;gap:18px"><h2 class="sc-h2">Giá bậc 2 được thỏa thuận trước</h2>
    <div class="sc-g2" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
     ${stat(usd(P.bac1.giaTriSauVon),'Bậc 1 · định giá sau vốn',usd(P.bac1.von)+' cho '+P.bac1.coPhan+' cổ phần')}
     ${stat(P.datMoc.coPhanBac2.replace('.',','),'Đạt mốc · 300.000 USD bậc 2 mua','Định giá trước vốn '+usd(P.datMoc.giaTriTruocVon)+', tức ×1,3: doanh nghiệp được thưởng',T.sageInk)}
     ${stat(P.truotMoc.coPhanBac2.replace('.',','),'Không đạt mốc · nếu cổ đông vẫn góp','Định giá trước vốn '+usd(P.truotMoc.giaTriTruocVon)+', tức ×0,85: nhà đầu tư được bù rủi ro',T.amberInk)}</div>
    <p class="sc-muted" style="font-size:14px;line-height:1.6;max-width:820px">Không đạt mốc thì bậc 2 không tự mở. Chỉ khi cổ đông biểu quyết vẫn góp vốn, cùng 300.000 USD mới mua được phần lớn hơn.</p></section>
-  <section class="sc-panel" style="padding:32px 36px;display:flex;flex-direction:column;gap:18px"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px"><h2 class="sc-h2">Thử sức chịu đựng của mốc</h2><span class="sc-muted" style="font-size:14px">Doanh thu tháng 8 dự kiến 1,02 tỷ, mục tiêu 1,00 tỷ</span></div>
+  <section class="sc-panel" style="padding:32px 36px;display:flex;flex-direction:column;gap:18px"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px"><h2 class="sc-h2">Kiểm tra sức chịu đựng của mốc</h2><span class="sc-muted" style="font-size:14px">Doanh thu tháng 8 dự kiến 1,02 tỷ, mục tiêu 1,00 tỷ</span></div>
    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="sc-muted" style="font-size:14px">Nếu doanh thu giảm</span>${STRESS.map((x,i)=>`<button type="button" class="sc-opt ${S.strs===i?'on':''}" data-x="strs" data-v="${i}" aria-pressed="${S.strs===i}">${x.giam}</button>`).join('')}</div>
    <div style="display:flex;flex-wrap:wrap;gap:36px;align-items:baseline"><p><span class="sc-muted" style="display:block;font-size:13px">Doanh thu tháng 8</span><span style="font-size:28px">${st.doanhThuThang8}</span></p><p><span class="sc-muted" style="display:block;font-size:13px">So với mốc</span><span style="font-size:28px;color:${okS?T.sageInk:T.brandInk}">${st.datMoc}</span></p><p style="flex:1 1 320px;font-size:15px;line-height:1.6;color:${okS?T.sageInk:T.brandInk}">${st.ketQua.replace(' → ',': ')}.</p></div>
    <p class="sc-muted" style="font-size:14px">Aurora Pay chỉ có 2% đệm an toàn cho mốc này.</p></section>
@@ -1816,12 +1816,12 @@ V['bang-dieu-khien'] = () => { const a=firm('aur'), t=tsc(a), todo=D.annualTodo(
    ${stat(a.sub+'%','Đợt 1 đang mở',fmt(Math.round(a.raise*a.sub/100000)*1000)+' / '+fmt(a.raise)+' USD, 16 nhà đầu tư, còn 18 ngày')}${stat(t?t.score:91,'Điểm tin cậy dữ liệu',ANN.sent?'Tính lại lúc '+ANN.sent:'Cập nhật '+(t?t.fresh:''),T.sageInk)}${stat('×2','Mốc đã cam kết','Doanh thu tháng từ 0,50 lên 1,00 tỷ, kiểm ở tháng 8')}${stat(ANN.sent?'Đã nộp':'Chưa nộp','Báo cáo năm 2026',ANN.sent?'Nộp lúc '+ANN.sent:'Hạn 31/03/2027',ANN.sent?T.sageInk:T.amberInk)}</section>
   <section class="sc-row"><div class="sc-grow sc-list" style="flex-basis:520px"><h2 class="sc-h2" style="margin-bottom:8px">Việc cần làm</h2>
     ${todo.map(x=>`<p style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="sc-pill ${x.nhan==='Đã nộp'||x.nhan==='Tự động'?'sage':'amber'}" style="flex:none">${x.nhan}</span><span style="flex:1 1 280px">${x.viec}</span>${x.mo?`<a href="#/${x.mo.replace('dn-','')}" style="font-size:14px">Mở</a>`:''}</p>`).join('')}
-    <h2 class="sc-h2" style="margin:24px 0 8px">Nhà đầu tư đang hỏi</h2>${(QS.aur||[]).map(q=>`<p>${q}<br><span class="sc-muted" style="font-size:13px">Gửi qua nền tảng, cần trả lời trước 16/12</span></p>`).join('')}</div>
+    <h2 class="sc-h2" style="margin:24px 0 8px">Câu hỏi từ nhà đầu tư</h2>${(QS.aur||[]).map(q=>`<p>${q}<br><span class="sc-muted" style="font-size:13px">Gửi qua nền tảng, cần trả lời trước 16/12</span></p>`).join('')}</div>
    <aside class="sc-side" style="flex-basis:380px;display:flex;flex-direction:column;gap:14px"><h2 class="sc-h2">Kế hoạch sử dụng vốn bậc 1 đã cam kết</h2>
     ${p.map((x,i)=>hbar(x[0],x[1],Math.max(...p.map(y=>y[1])),PCOL[i%7],x[1]+' nghìn USD')).join('')}
     <p class="sc-muted" style="font-size:14px;line-height:1.6">Tổng ${tot} nghìn USD. Sau khi giải ngân, mỗi tháng bạn báo cáo tiền thực chi theo đúng các hạng mục này.</p></aside></section>
   <section class="sc-row"><div style="flex:1 1 520px;display:flex;flex-direction:column;gap:14px"><h2 class="sc-h2">Dòng tiền vào 12 tháng</h2>${inflowSvg(AUR_IN)}<p class="sc-muted" style="font-size:14px">Tỷ đồng mỗi tháng, theo sao kê. Đồng bộ 3 giờ trước.</p></div>
-   <div class="sc-list" style="flex:1 1 420px"><h2 class="sc-h2" style="margin-bottom:8px">Ai vừa xem hồ sơ của bạn</h2>${ACCESS.slice(0,4).map(x=>`<p>${x.who}<br><span class="sc-muted" style="font-size:13px">${x.t} · tầng ${x.tier} · ${x.what}</span></p>`).join('')}<a href="#/quyen-du-lieu" style="font-size:14px">Xem cả nhật ký và quyền dữ liệu</a></div></section>
+   <div class="sc-list" style="flex:1 1 420px"><h2 class="sc-h2" style="margin-bottom:8px">Lượt truy cập hồ sơ gần đây</h2>${ACCESS.slice(0,4).map(x=>`<p>${x.who}<br><span class="sc-muted" style="font-size:13px">${x.t} · tầng ${x.tier} · ${x.what}</span></p>`).join('')}<a href="#/quyen-du-lieu" style="font-size:14px">Xem cả nhật ký và quyền dữ liệu</a></div></section>
   <div><a class="sc-btn ghost" href="#/ho-so/aur">Xem hồ sơ như nhà đầu tư</a></div></main>`;
 };
 V['cap-nhat'] = () => { const hasB=!!ANN.docs.bcn, s3=D.ANNUAL_3SRC, can=D.annualCanSend(ANN);
@@ -1842,12 +1842,12 @@ V['quyen-du-lieu'] = () => { const old=S.sme==='old', own=old?ANN:APP, rows=D.da
   const log=old?ACCESS.map(x=>[x.t,x.who,'Tầng '+x.tier,x.what]):D.accessLog(APP);
   return top('quyen-du-lieu','sme')+`<main class="sc-main" style="padding-top:44px;gap:36px">
   ${head('Quyền dữ liệu',`${old?'Aurora Pay':esc(APP.info.nm||'Doanh nghiệp')} quyết định StepCap được đọc gì và ai được xem. Căn cứ: Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 117/2018/NĐ-CP (doanh nghiệp chấp thuận cho ngân hàng cung cấp dữ liệu) và chuẩn Open API của Thông tư 64/2024/TT-NHNN.`)}
-  ${rows.length?`<section><h2 class="sc-h2" style="margin-bottom:14px">Luồng dữ liệu đã cấp quyền</h2><div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:28%">Luồng</th><th scope="col" style="width:26%">Dữ liệu đọc</th><th scope="col" style="width:13%">Ai được xem</th><th scope="col" style="width:11%">Cấp lúc</th><th scope="col" style="width:10%">Trạng thái</th><th scope="col" style="width:12%"></th></tr></thead><tbody>
+  ${rows.length?`<section><h2 class="sc-h2" style="margin-bottom:14px">Luồng dữ liệu đã cấp quyền</h2><div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:28%">Luồng</th><th scope="col" style="width:26%">Dữ liệu đọc</th><th scope="col" style="width:13%">Đối tượng truy cập</th><th scope="col" style="width:11%">Cấp lúc</th><th scope="col" style="width:10%">Trạng thái</th><th scope="col" style="width:12%"></th></tr></thead><tbody>
     ${rows.map(r=>`<tr class="${rv[r[0]]?'warn':''}"><th scope="row">${esc(r[1])}</th><td class="sc-muted">${r[2]}</td><td>${r[3]}</td><td class="sc-muted">${r[4]}</td><td class="${rv[r[0]]?'sc-warn':'sc-ok'}">${rv[r[0]]?'Đã thu hồi':'Đang cấp'}</td><td><button class="sc-btn ${rv[r[0]]?'soft':'ghost'} sm" data-x="revoke" data-k="${esc(r[0])}">${rv[r[0]]?'Cấp lại':'Thu hồi'}</button></td></tr>`).join('')}</tbody></table></div>
     ${any?`<p style="margin-top:16px;background:rgba(232,194,122,.1);color:${T.amberInk};border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.6">${D.REVOKE_NOTE}</p>`:''}</section>`:`<section class="sc-card" style="padding:28px;max-width:640px;display:flex;flex-direction:column;gap:12px"><p style="font-size:18px">Bạn chưa cấp quyền dữ liệu nào</p><p class="sc-muted" style="font-size:14px;line-height:1.6">Các luồng dữ liệu hiện ở đây sau khi bạn ký thỏa thuận ở bước 5 của hồ sơ đăng ký.</p><div><a class="sc-btn sm" href="#/dang-ky">Mở hồ sơ đăng ký</a></div></section>`}
   <section class="sc-row"><div class="sc-grow" style="flex-basis:560px"><h2 class="sc-h2" style="margin-bottom:14px">Nhật ký truy cập</h2>
-    ${log.length?`<div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:20%">Thời điểm</th><th scope="col" style="width:36%">Ai xem</th><th scope="col" style="width:12%">Tầng</th><th scope="col" style="width:32%">Đã xem</th></tr></thead><tbody>${log.map(x=>`<tr><th scope="row" class="sc-muted" style="color:${T.muted}">${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td><td class="sc-muted">${x[3]}</td></tr>`).join('')}</tbody></table></div>`:`<p class="sc-muted" style="font-size:14px">Chưa có lượt truy cập nào.</p>`}</div>
-   <aside class="sc-side sc-card" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:17px;font-weight:500">Ba tầng xem</h2>${[['Tầng 1, công khai','số tổng hợp: doanh thu 12 tháng, tăng trưởng, điểm tin cậy'],['Tầng 2, nhà đầu tư đã định danh','dòng tiền theo tháng, báo cáo tài chính'],['Tầng 3, chuyên viên vận hành','sao kê gốc, hóa đơn, hợp đồng']].map(x=>`<p style="font-size:14px;line-height:1.5">${x[0]}<br><span class="sc-muted">${x[1]}</span></p>`).join('')}<p class="sc-muted" style="font-size:13px;line-height:1.6">Trợ lý AI chỉ đọc dữ liệu thuộc tầng của người hỏi.</p></aside></section></main>`;
+    ${log.length?`<div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:20%">Thời điểm</th><th scope="col" style="width:36%">Bên truy cập</th><th scope="col" style="width:12%">Tầng</th><th scope="col" style="width:32%">Đã xem</th></tr></thead><tbody>${log.map(x=>`<tr><th scope="row" class="sc-muted" style="color:${T.muted}">${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td><td class="sc-muted">${x[3]}</td></tr>`).join('')}</tbody></table></div>`:`<p class="sc-muted" style="font-size:14px">Chưa có lượt truy cập nào.</p>`}</div>
+   <aside class="sc-side sc-card" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:17px;font-weight:500">Ba tầng truy cập</h2>${[['Tầng 1, công khai','số tổng hợp: doanh thu 12 tháng, tăng trưởng, điểm tin cậy'],['Tầng 2, nhà đầu tư đã định danh','dòng tiền theo tháng, báo cáo tài chính'],['Tầng 3, chuyên viên vận hành','sao kê gốc, hóa đơn, hợp đồng']].map(x=>`<p style="font-size:14px;line-height:1.5">${x[0]}<br><span class="sc-muted">${x[1]}</span></p>`).join('')}<p class="sc-muted" style="font-size:13px;line-height:1.6">Trợ lý AI chỉ đọc dữ liệu thuộc tầng của người hỏi.</p></aside></section></main>`;
 };
 
 /* --- Về StepCap --- */
@@ -1875,21 +1875,21 @@ V['ve-stepcap'] = () => { const L=LAWS[S.law]||LAWS[0];
   const road=[['Giai đoạn 0 · Chuẩn bị','Từ nay đến khi có giấy phép','Triển khai Kiểm và Ghi với 5 đến 10 doanh nghiệp; tìm đối tác chứng khoán.',0],['Cổng 1','','Ít nhất một nửa doanh nghiệp đồng ý kết nối dữ liệu; có giấy phép nền tảng.',1],['Giai đoạn 1 · Thí điểm','6 đến 12 tháng đầu có giấy phép','3 đến 5 đợt huy động vốn đầu tiên tại VIFC TP.HCM.',0],['Cổng 2','','Ít nhất 3 đợt đạt 80%; không lộ dữ liệu; phí đủ bù chi phí.',1],['Giai đoạn 2 · Mở rộng','Tháng 12 đến tháng 24','Thêm VIFC Đà Nẵng; mở đợt 2; thử giải ngân dần trong cơ chế thử nghiệm có kiểm soát.',0]];
   return top('ve-stepcap','inv')+`<main class="sc-main" style="padding-top:44px;gap:44px">
   ${head('Về StepCap','Cách hoạt động, chi phí, căn cứ pháp lý và những gì nhóm tự công khai về bản trình diễn này.')}
-  <section><h2 class="sc-h2" style="margin-bottom:16px">Bốn cơ chế</h2><div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${[['Kiểm','Số liệu lấy từ nguồn dữ liệu gốc, đối chiếu 3 nguồn','Như chấm bài bằng đáp án',T.sage],['Bậc','Mỗi đợt vốn gắn một mốc đo được','Như trả tiền xây nhà theo tiến độ',T.lav],['Giữ','Tiền được giữ trong tài khoản phong tỏa','Như nền tảng giữ tiền đến khi nhận hàng',T.brand],['Ghi','Mốc đạt hay không đạt đều vào hồ sơ tín nhiệm','Như điểm đánh giá người bán',T.amber]].map(x=>`<div class="sc-card" style="padding:22px;border-top:3px solid ${x[3]}"><p style="font-size:22px;font-weight:500">${x[0]}</p><p style="font-size:14px;line-height:1.55;margin-top:8px">${x[1]}</p><p class="sc-muted" style="font-size:13px;margin-top:10px">${x[2]}</p></div>`).join('')}</div></section>
+  <section><h2 class="sc-h2" style="margin-bottom:16px">Bốn cơ chế vận hành</h2><div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${[['Kiểm','Số liệu lấy từ nguồn dữ liệu gốc, đối chiếu 3 nguồn','Như chấm bài bằng đáp án',T.sage],['Bậc','Mỗi đợt vốn gắn một mốc đo được','Như trả tiền xây nhà theo tiến độ',T.lav],['Giữ','Tiền được giữ trong tài khoản phong tỏa','Như nền tảng giữ tiền đến khi nhận hàng',T.brand],['Ghi','Mốc đạt hay không đạt đều vào hồ sơ tín nhiệm','Như điểm đánh giá người bán',T.amber]].map(x=>`<div class="sc-card" style="padding:22px;border-top:3px solid ${x[3]}"><p style="font-size:22px;font-weight:500">${x[0]}</p><p style="font-size:14px;line-height:1.55;margin-top:8px">${x[1]}</p><p class="sc-muted" style="font-size:13px;margin-top:10px">${x[2]}</p></div>`).join('')}</div></section>
   <section class="sc-panel" style="padding:32px 36px;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start"><div style="flex:1 1 320px;display:flex;flex-direction:column;gap:14px"><h2 class="sc-h2">Chi phí</h2><p class="sc-muted" style="font-size:14px;line-height:1.6">Doanh nghiệp chỉ trả khi huy động vốn thành công: 5% số vốn huy động được, tối thiểu 10.000 USD mỗi đợt (mức phí giả định).</p>
     <label class="sc-field" style="max-width:300px">Số vốn huy động được<span class="sc-unit" style="background:${T.ground}"><input id="sc-fee" value="${fmt(S.fee)}" inputmode="numeric"><span>USD</span></span></label>
     <p style="font-size:15px">Phí StepCap: <span id="sc-feeout" style="font-size:24px;font-weight:500;color:${T.amberInk}">${usd(feeOf(S.fee))}</span></p></div>
-   <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:16px"><h2 class="sc-h2">So với nền tảng nước ngoài</h2>${[['StepCap',5,T.brand,'5%'],['Seedrs (Anh)',6,'#6E6C8C','6%, tối thiểu 9.500 bảng'],['Crowdcube (Anh)',7,'#6E6C8C','7% cộng phí hoàn tất']].map(x=>hbar(x[0],x[1],7,x[2],x[3])).join('')}<p class="sc-faint">Nguồn: trang phí của Seedrs và Crowdcube, 2026.</p></div></section>
+   <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:16px"><h2 class="sc-h2">So sánh mức phí với nền tảng quốc tế</h2>${[['StepCap',5,T.brand,'5%'],['Seedrs (Anh)',6,'#6E6C8C','6%, tối thiểu 9.500 bảng'],['Crowdcube (Anh)',7,'#6E6C8C','7% cộng phí hoàn tất']].map(x=>hbar(x[0],x[1],7,x[2],x[3])).join('')}<p class="sc-faint">Nguồn: trang phí của Seedrs và Crowdcube, 2026.</p></div></section>
   <section id="sc-law" style="display:flex;flex-direction:column;gap:16px"><div><h2 class="sc-h2">Tuân thủ pháp lý: ba giai đoạn của một đợt huy động vốn</h2><p class="sc-muted" style="font-size:14px;margin-top:6px;max-width:860px;line-height:1.6">StepCap phục vụ mọi doanh nghiệp nhỏ và vừa trong lĩnh vực tài chính, qua hai kênh pháp lý. Cả hai kênh dùng chung một quy trình ba giai đoạn.</p></div>
    <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${KENH.map(k=>`<div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:8px;border-color:${k[5]}55"><span style="font-size:13px;font-weight:500;letter-spacing:.04em;color:${k[5]}">${k[0]}</span><p style="font-size:17px;font-weight:500">${k[1]}</p><p class="sc-muted" style="font-size:14px;line-height:1.6"><span style="color:${T.ink2}">Dành cho:</span> ${k[2]}</p><p class="sc-muted" style="font-size:14px;line-height:1.6"><span style="color:${T.ink2}">Căn cứ:</span> ${k[3]}</p><p class="sc-muted" style="font-size:14px;line-height:1.6"><span style="color:${T.ink2}">Trên nền tảng:</span> ${C.filter(c=>kenhOf(c)===k[6]).length} trên ${C.length} doanh nghiệp. ${k[4]}</p></div>`).join('')}</div>
-   <p class="sc-muted" style="font-size:14px;margin-top:4px">Chọn một mục để xem StepCap áp dụng thế nào. Số điều là của Nghị định 324/2025/NĐ-CP.</p>
+   <p class="sc-muted" style="font-size:14px;margin-top:4px">Chọn một mục để xem cách StepCap áp dụng. Số điều là của Nghị định 324/2025/NĐ-CP.</p>
    <div class="sc-g2" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start">${LAWP.map((p,pi)=>`<div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:12px"><div><span style="font-size:13px;color:${p[3]};font-weight:500;letter-spacing:.04em">${p[0]} · ${p[1].toUpperCase()}</span><p style="font-size:17px;font-weight:500;margin-top:4px">${p[2]}</p></div>
     <div role="tablist" aria-label="${p[1]}" style="display:flex;flex-direction:column;gap:6px">${LAWS.map((x,i)=>x[0]!==pi?'':`<button class="sc-tab" role="tab" aria-selected="${i===S.law}" data-x="law" data-v="${i}" style="padding:11px 14px;border-radius:14px;display:flex;gap:10px;align-items:baseline"><span style="flex:none;min-width:${x[6]?'auto':'58px'};font-size:13px;font-weight:500;color:${x[6]?T.brandInk:p[3]}">${x[6]?'+ StepCap':x[1]}</span><span style="font-size:14px;line-height:1.45">${x[2]}</span></button>`).join('')}</div></div>`).join('')}</div>
    <div style="background:${T.surface};border-radius:18px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center"><p style="flex:1 1 520px;font-size:15px;line-height:1.65"><span style="color:${L[6]?T.brandInk:T.lavInk};font-weight:500">${L[1]} · ${L[2]}.</span> ${L[3]}</p>${L[4]?`<a class="sc-btn ghost sm" href="#/${L[4]}" style="flex:none">${L[5]}</a>`:''}</div>
    <p class="sc-muted" style="font-size:14px;line-height:1.6;max-width:860px">Điều 51 đến 53 áp dụng cho đối tác vận hành nền tảng ở cả hai kênh. Với kênh B, Điều 55 đến 59 không áp dụng trực tiếp; StepCap đưa các bước tương ứng vào thỏa thuận. Ba mục "+ StepCap" là phần nhóm thêm vào, không phải yêu cầu của Nghị định. Việc kiểm chứng số liệu từ dữ liệu gốc dựa trên chấp thuận của doanh nghiệp theo Nghị định 117/2018/NĐ-CP, kết nối theo chuẩn Open API của Thông tư 64/2024/TT-NHNN và Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15.</p></section>
 
-  <section><h2 class="sc-h2" style="margin-bottom:16px">Lộ trình: đạt điều kiện mới chuyển giai đoạn</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">${road.map(x=>`<div style="flex:${x[3]?'1 1 170px':'2 1 240px'};border-radius:18px;padding:18px 20px;${x[3]?`border:1px dashed ${T.amber}`:`background:${T.surface}`}"><p style="font-size:15px;font-weight:500;color:${x[3]?T.amberInk:T.ink}">${x[0]}</p>${x[1]?`<p class="sc-muted" style="font-size:12.5px;margin-top:4px">${x[1]}</p>`:''}<p style="font-size:13.5px;line-height:1.55;margin-top:8px;color:${T.ink2}">${x[2]}</p></div>`).join('')}</div></section>
-  <section><h2 class="sc-h2" style="margin-bottom:16px">Vì sao cần StepCap</h2><div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${[['Quỹ đầu tư mạo hiểm','Vốn mạo hiểm vào Việt Nam năm 2025 khoảng 215 triệu USD, 41 thương vụ, giảm khoảng 30% so với năm 2024.','Nguồn: VinVentures',0],['Doanh nghiệp tự huy động vốn','Số liệu do doanh nghiệp tự khai; quỹ nước ngoài phải tự kiểm, tốn thời gian và chi phí.','Rào cản: niềm tin',0],['Huy động vốn cộng đồng thông thường','Seedrs, Crowdcube giải ngân một lần khi đợt thành công, không chia theo mốc.','Nguồn: trang phí Seedrs, Crowdcube',0],['StepCap','Số liệu lấy từ nguồn dữ liệu gốc và khớp 3 nguồn; tiền giải ngân theo bậc; hồ sơ tín nhiệm dùng lại cho vòng sau.','Phí 5%, chỉ trả khi thành công',1]].map(x=>`<div class="sc-card" style="padding:22px;${x[3]?`background:rgba(227,107,118,.12);box-shadow:inset 0 0 0 1px rgba(227,107,118,.45)`:''}"><p style="font-size:16px;font-weight:500">${x[0]}</p><p style="font-size:14px;line-height:1.6;margin-top:8px;color:${T.ink2}">${x[1]}</p><p class="sc-faint" style="margin-top:10px">${x[2]}</p></div>`).join('')}</div></section>
+  <section><h2 class="sc-h2" style="margin-bottom:16px">Lộ trình triển khai theo điều kiện chuyển giai đoạn</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">${road.map(x=>`<div style="flex:${x[3]?'1 1 170px':'2 1 240px'};border-radius:18px;padding:18px 20px;${x[3]?`border:1px dashed ${T.amber}`:`background:${T.surface}`}"><p style="font-size:15px;font-weight:500;color:${x[3]?T.amberInk:T.ink}">${x[0]}</p>${x[1]?`<p class="sc-muted" style="font-size:12.5px;margin-top:4px">${x[1]}</p>`:''}<p style="font-size:13.5px;line-height:1.55;margin-top:8px;color:${T.ink2}">${x[2]}</p></div>`).join('')}</div></section>
+  <section><h2 class="sc-h2" style="margin-bottom:16px">Bối cảnh và sự cần thiết của StepCap</h2><div class="sc-g2" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">${[['Quỹ đầu tư mạo hiểm','Vốn mạo hiểm vào Việt Nam năm 2025 khoảng 215 triệu USD, 41 thương vụ, giảm khoảng 30% so với năm 2024.','Nguồn: VinVentures',0],['Doanh nghiệp tự huy động vốn','Số liệu do doanh nghiệp tự khai; quỹ nước ngoài phải tự kiểm, tốn thời gian và chi phí.','Rào cản: niềm tin',0],['Huy động vốn cộng đồng thông thường','Seedrs, Crowdcube giải ngân một lần khi đợt thành công, không chia theo mốc.','Nguồn: trang phí Seedrs, Crowdcube',0],['StepCap','Số liệu lấy từ nguồn dữ liệu gốc và khớp 3 nguồn; tiền giải ngân theo bậc; hồ sơ tín nhiệm dùng lại cho vòng sau.','Phí 5%, chỉ trả khi thành công',1]].map(x=>`<div class="sc-card" style="padding:22px;${x[3]?`background:rgba(227,107,118,.12);box-shadow:inset 0 0 0 1px rgba(227,107,118,.45)`:''}"><p style="font-size:16px;font-weight:500">${x[0]}</p><p style="font-size:14px;line-height:1.6;margin-top:8px;color:${T.ink2}">${x[1]}</p><p class="sc-faint" style="margin-top:10px">${x[2]}</p></div>`).join('')}</div></section>
   <section class="sc-list"><h2 class="sc-h2" style="margin-bottom:8px">Minh bạch về bản trình diễn</h2>${[['Tham khảo','Bài giảng ThS. Nguyễn Thị Thùy Dương; Nghị định 324/2025/NĐ-CP; ý tưởng Open API của nhóm.'],['Tự phát triển','Bậc vốn theo mốc, nhà đầu tư dẫn dắt từ 10%, hồ sơ tín nhiệm, ba tầng dữ liệu, Lá chắn.'],['Giả định',`Tên ${C.length} doanh nghiệp, mọi số liệu, mức phí và danh mục ngành ưu tiên.`],['Dùng AI','Hỗ trợ tìm nguồn và dựng giao diện; nhóm tự kiểm tra lại.']].map(x=>`<p><span style="color:${T.lavInk}">${x[0]}:</span> ${x[1]}</p>`).join('')}</section></main>`;
 };
 
@@ -2009,11 +2009,11 @@ V['ho-so'] = () => { const id=(S.args||[])[0]||'aur', c=firm(id)||firm('aur'); i
 /* --- Lá chắn: chi tiết từng vụ việc Radar --- */
 const AMLST={open:['Đang xử lý','amber'],held:['Đang tạm giữ tiền','rose'],cleared:['Đã làm rõ','sage'],reported:['Đã báo cáo','amber']};
 function amlSec(){ const a=AML[S.aml]||AML[0], c=firm(a.firm), st=AMLST[a.status]||AMLST.open, who=(a.who||[]).map(id=>INVESTORS.find(i=>i.id===id)||{nm:id,ct:'',ubo:''});
-  return `<section style="display:flex;flex-direction:column;gap:16px"><div><h2 class="sc-h2">Chi tiết từng vụ</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Chọn một vụ việc để xem ai liên quan, hệ thống thấy gì và đã làm gì.</p></div>
+  return `<section style="display:flex;flex-direction:column;gap:16px"><div><h2 class="sc-h2">Chi tiết từng vụ việc</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Chọn một vụ việc để xem ai liên quan, dấu hiệu hệ thống ghi nhận và biện pháp đã áp dụng.</p></div>
    <div class="sc-tabs" role="tablist" aria-label="Các vụ việc Radar" style="display:grid;grid-template-columns:repeat(${AML.length},minmax(0,1fr));gap:10px">${AML.map((x,i)=>{const f=firm(x.firm),s=AMLST[x.status]||AMLST.open;return `<button class="sc-tab" role="tab" aria-selected="${i===S.aml}" data-x="aml" data-v="${i}" style="padding:14px"><span class="sc-muted" style="display:block;font-size:12.5px">${x.id}</span><span style="display:block;font-size:15px;font-weight:500;margin-top:2px">${f?f.nm:x.firm}</span><span style="display:block;margin-top:4px;font-size:12.5px;color:${s[1]==='rose'?T.brandInk:s[1]==='sage'?T.sageInk:T.amberInk}">${s[0]}</span></button>`}).join('')}</div>
    <div class="sc-panel" style="padding:30px 34px;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start">
     <div style="flex:1 1 460px;display:flex;flex-direction:column;gap:14px"><span class="sc-pill ${st[1]}" style="align-self:flex-start">${st[0]}</span><h3 style="margin:0;font-size:22px;font-weight:500">${c?c.nm+': ':''}${a.sign.toLowerCase()}</h3>
-     ${[['Hệ thống thấy gì',a.facts],['StepCap đã làm gì',a.action],['Ảnh hưởng tới đợt huy động vốn',a.impact]].map(x=>`<p style="font-size:14.5px;line-height:1.65"><span class="sc-muted" style="display:block;font-size:13px">${x[0]}</span>${x[1]}</p>`).join('')}
+     ${[['Dấu hiệu hệ thống ghi nhận',a.facts],['Biện pháp StepCap đã áp dụng',a.action],['Ảnh hưởng tới đợt huy động vốn',a.impact]].map(x=>`<p style="font-size:14.5px;line-height:1.65"><span class="sc-muted" style="display:block;font-size:13px">${x[0]}</span>${x[1]}</p>`).join('')}
      ${c?`<div><a class="sc-btn ghost sm" href="#/ho-so/${c.id}">Mở hồ sơ ${c.nm}</a></div>`:''}</div>
     <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px"><p style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="sc-muted" style="font-size:13px">Giá trị mua liên quan</span><span style="font-size:24px;color:${T.brandInk}">${usd(a.total)}</span></p>
      <div class="sc-list" style="background:${T.ground};border-radius:18px;padding:6px 18px">${who.map(w=>`<p style="padding:11px 0">${w.nm}${w.ct?` <span class="sc-muted" style="font-size:13px">· ${w.ct}</span>`:''}${w.ubo?`<br><span class="sc-muted" style="font-size:13px">Chủ sở hữu hưởng lợi: ${w.ubo}</span>`:''}</p>`).join('')||'<p class="sc-muted">Chưa xác định bên liên quan.</p>'}</div>
@@ -2036,7 +2036,7 @@ function gnExtra(){ const P=DATA.portfolio, p=P.find(x=>x.id===S.pf)||P[0], last
      ${pts.length?`<circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="5" fill="${at8&&!ok?T.brand:T.sage}"/><text x="${Math.min(W-40,pts[pts.length-1][0]).toFixed(1)}" y="${(pts[pts.length-1][1]-12).toFixed(1)}" text-anchor="middle" ${F} font-size="12.5" fill="${T.ink}">${n2(v)}</text>`:''}
      ${[0,4,8,12].map(i=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" ${F} font-size="11" fill="${T.muted}">T${i}</text>`).join('')}</svg>
     <p class="sc-muted" style="font-size:13px">Tỷ đồng mỗi tháng, theo sao kê. Đường mờ là các tháng sau mốc thời gian đang xem.</p></div>
-   <div style="flex:1 1 480px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Dòng tiền đang ở đâu</h2>
+   <div style="flex:1 1 480px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Vị trí hiện tại của dòng tiền</h2>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">${box('Bậc 1 đã giải ngân · toàn đợt',usd(b1),'Doanh nghiệp đã sử dụng '+usd(used),T.sageInk)}${arrow}${box('Bậc 2 · đợt huy động riêng',b2?usd(b2):'Bậc 2',st2[0],st2[1],1)}${arrow}${box('Doanh nghiệp nhận',st2[1]===T.sageInk?(b2?usd(b2):'Đã nhận'):'0 USD','Sau khi đạt mốc và đợt 2 hoàn tất')}</div>
     <p class="sc-muted" style="font-size:13px;line-height:1.6">Bậc 1 là số của toàn đợt, gồm mọi nhà đầu tư. Bậc 2 là đợt huy động riêng, cách đợt 1 ít nhất 6 tháng (Điều 55): nhà đầu tư cam kết trước, chỉ đặt cọc vào tài khoản phong tỏa khi đợt 2 mở. StepCap không được dùng tiền trong tài khoản này.</p></div></section>` }
 const gn2=V['giai-ngan'];
@@ -2045,7 +2045,7 @@ V['giai-ngan'] = () => { const h=gn2(), mk='<section class="sc-row"><div class="
 /* --- Trợ lý AI: sơ đồ cách đọc dữ liệu và biểu đồ của doanh nghiệp đang hỏi --- */
 function aiExtra(){ const lastQ=(UX.chat[UX.chat.length-1]||{}).q||'', t=lastQ.toLowerCase(), c=C.find(x=>t.includes(x.nm.toLowerCase()))||C.find(x=>t.includes(x.nm.split(' ')[0].toLowerCase()))||firm('aur');
   const src=[['Sao kê ngân hàng','qua Open API',22,T.sage],['Hóa đơn điện tử','cổng thuế',92,T.lav],['Báo cáo tài chính','tệp doanh nghiệp nộp',162,'#8C8BA6']];
-  return `<section class="sc-row" style="gap:28px"><div style="flex:1 1 520px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Trợ lý đọc dữ liệu thế nào</h2>
+  return `<section class="sc-row" style="gap:28px"><div style="flex:1 1 520px;display:flex;flex-direction:column;gap:12px"><h2 class="sc-h2">Cách trợ lý truy xuất dữ liệu</h2>
     <svg viewBox="0 0 560 230" width="100%" role="img" aria-label="Ba nguồn dữ liệu được đối chiếu rồi mới tới trợ lý; câu trả lời luôn kèm nguồn">
      ${src.map(s=>`<rect x="4" y="${s[2]}" width="170" height="52" rx="14" fill="${T.raised}" stroke="${s[3]}" stroke-opacity=".6"/><text x="89" y="${s[2]+23}" text-anchor="middle" ${F} font-size="13" fill="${T.ink}">${s[0]}</text><text x="89" y="${s[2]+40}" text-anchor="middle" ${F} font-size="11" fill="${T.muted}">${s[1]}</text><path d="M174 ${s[2]+26} C 205 ${s[2]+26} 200 118 232 118" fill="none" stroke="${s[3]}" stroke-opacity=".7" stroke-width="1.5"/>`).join('')}
      <rect x="232" y="78" width="130" height="80" rx="18" fill="rgba(181,168,232,.16)" stroke="${T.lav}"/><text x="297" y="110" text-anchor="middle" ${F} font-size="14" font-weight="500" fill="${T.ink}">Trợ lý AI</text><text x="297" y="128" text-anchor="middle" ${F} font-size="11" fill="${T.lavInk}">chỉ đọc tầng của</text><text x="297" y="142" text-anchor="middle" ${F} font-size="11" fill="${T.lavInk}">người hỏi</text>
@@ -2059,7 +2059,7 @@ V['tro-ly'] = () => { const h=tl2(), i=h.lastIndexOf('</main>'); return i<0?h:h.
 /* --- Danh mục: phân bổ vốn và thông báo --- */
 function dmExtra(){ const P=DATA.portfolio, tot=P.reduce((s,x)=>s+x.rot,0), col={lav:T.lav,sage:T.sage,rose:T.brand,amber:T.amber};
   const N=[...DATA.attention.map(x=>[x[0],x[2],x[3],x[4]]),['Kiểm mốc',T.lavInk,'Aurora Pay tới kỳ kiểm mốc ở tháng 8','Chuyên viên xác nhận thì bậc 2 mới được giải ngân']];
-  return `<section class="sc-row"><div style="flex:1 1 480px;display:flex;flex-direction:column;gap:16px"><h2 class="sc-h2">Vốn bậc 1 chia cho ai</h2>
+  return `<section class="sc-row"><div style="flex:1 1 480px;display:flex;flex-direction:column;gap:16px"><h2 class="sc-h2">Phân bổ vốn bậc 1 theo doanh nghiệp</h2>
     <div style="display:flex;height:16px;border-radius:9px;overflow:hidden;gap:3px">${P.map(x=>`<i title="${x.nm}: ${fmt(x.rot)} USD" style="width:${(x.rot/tot*100).toFixed(1)}%;background:${col[x.tone]}"></i>`).join('')}</div>
     ${P.map(x=>hbar(x.nm,x.rot,tot,col[x.tone],fmt(x.rot)+' USD · '+Math.round(x.rot/tot*100)+'%')).join('')}</div>
    <div class="sc-list" style="flex:1 1 420px"><h2 class="sc-h2" style="margin-bottom:8px">Thông báo</h2>${N.map(x=>`<p><span style="color:${x[1]}">${x[0]}:</span> ${x[2]}<br><span class="sc-muted" style="font-size:13px">${x[3]}</span></p>`).join('')}</div></section>` }
@@ -2543,13 +2543,13 @@ function mechStrip() {
 }
 function asideExtra() {
   const pick = C.filter(c => c.data === 'ok' && c.run >= 12 && !/Tạm dừng|Đã hủy/.test(c.stc || '')).sort((p, q) => q.run - p.run).slice(0, 3);
-  return `<div class="sc-card" data-tc style="background:#262B44;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px;font-weight:500;color:#D8D0FA">Trợ lý gợi ý lọc: runway từ 12 tháng</h2>
+  return `<div class="sc-card" data-tc style="background:#262B44;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:17px;font-weight:500;color:#D8D0FA">Bộ lọc gợi ý: runway từ 12 tháng</h2>
     ${pick.map(c => `<p style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><a href="#/ho-so/${c.id}">${c.nm}</a><span class="sc-muted">${c.run} tháng</span></p>`).join('')}
     <button class="sc-btn soft sm" data-tc-act="sortrun" style="align-self:flex-start">Xếp cả bảng theo runway</button>
     <p class="sc-faint">Chỉ tính doanh nghiệp còn huy động vốn và khớp 3 nguồn; đợt đã hủy hoặc tạm dừng không được xếp. Runway là số tháng tiền mặt hiện có đủ duy trì hoạt động. Nguồn: sao kê qua Open API. Trợ lý chỉ lọc, không khuyến nghị đầu tư.</p></div>`;
 }
 function newsBlock() {       // đặt dưới bảng doanh nghiệp, lấp khoảng trống cạnh cột phải
-  return `<div data-tc style="margin-top:28px">${h2('Cập nhật mới hôm nay', 'Bấm tên để mở hồ sơ')}
+  return `<div data-tc style="margin-top:28px">${h2('Cập nhật trong ngày', 'Bấm tên để mở hồ sơ')}
    <div class="sc-g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${OLD.news.map(n => { const c = firm(n[1]); return c ? `<a href="#/ho-so/${c.id}" class="sc-card" style="padding:16px 18px;display:flex;gap:12px;align-items:center;color:${T.ink}"><span class="sc-lg" style="background:${c.col}">${c.nm[0]}</span><span style="min-width:0"><span style="font-size:14.5px">${c.nm}</span> <span class="sc-muted" style="font-size:12.5px">${n[0]}</span><br><span style="color:${tone[n[3]]};font-size:13.5px">${n[2]}</span></span></a>` : '' }).join('')}</div></div>`;
 }
 
@@ -2585,8 +2585,8 @@ function aiExtra() {
     <div class="sc-firm" style="margin-bottom:14px"><span class="sc-lg" style="background:${a.col}">${a.nm[0]}</span><span>${a.nm}<br><span class="sc-muted" style="font-size:13px">${a.cat || ''}</span></span></div>
     <dl class="sc-g2" style="margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">${[['Doanh thu 12 tháng', d1(a.rev) + ' tỷ'], ['Runway', a.run + ' tháng'], ['Đã đăng ký mua', a.sub + '%'], ['Mốc bậc 2', mil]].map(x => card(`<dt class="sc-muted" style="font-size:12.5px">${x[0]}</dt><dd style="margin:0;font-size:${String(x[1]).length > 12 ? 14.5 : 18}px;line-height:1.35">${x[1]}</dd>`, 'padding:14px;gap:4px')).join('')}</dl></div>
    <div class="sc-side" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
-    <div>${h2('Trợ lý làm')}<ul style="list-style:none;margin:0;padding:0">${OLD.aiDo.map(t => tick(t, 1)).join('')}</ul></div>
-    <div>${h2('Trợ lý không làm')}<ul style="list-style:none;margin:0;padding:0">${OLD.aiDont.map(t => tick(t, 0)).join('')}</ul>
+    <div>${h2('Phạm vi của trợ lý')}<ul style="list-style:none;margin:0;padding:0">${OLD.aiDo.map(t => tick(t, 1)).join('')}</ul></div>
+    <div>${h2('Giới hạn của trợ lý')}<ul style="list-style:none;margin:0;padding:0">${OLD.aiDont.map(t => tick(t, 0)).join('')}</ul>
      <p class="sc-faint" style="margin-top:10px;line-height:1.6">${live ? 'Mô hình AI: đang chạy AI thật, câu hỏi tự do được trả lời từ dữ liệu trên trang.' : 'Mô hình AI: bản trên web chạy không mạng, câu trả lời được soạn sẵn từ dữ liệu trên nền tảng.'}</p></div></div></section>`;
 }
 
@@ -2619,7 +2619,7 @@ function decorate() {
       const rows = document.getElementById('sc-rows'); if (rows) rows.after(frag(newsBlock())); else if (aside) aside.append(frag(newsBlock()));
     }
     else if (k === 'giai-ngan') put(main, gnExtra(), 'Tình hình sử dụng vốn bậc 1');
-    else if (k === 'tro-ly') put(main, aiExtra(), 'Trợ lý đọc dữ liệu thế nào');
+    else if (k === 'tro-ly') put(main, aiExtra(), 'Cách trợ lý truy xuất dữ liệu');
   } catch (e) { console.warn('StepCap tính năng cũ:', e) }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tc-act]'); if (!b) return;
@@ -2891,7 +2891,7 @@ function smePanel() {
      <div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px;font-weight:500">Khoản chi ra trên sao kê chưa ghi nhận</h2>
       ${um.length ? um.map(b => `<p style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${b[1]}/T9 · ${b[3]}</span><span>${usd(b[2])}</span></p>`).join('') : `<p style="color:${T.sageInk};font-size:14px">Mọi khoản chi ra đã được ghi nhận.</p>`}
       ${um.length && !sent ? `<button class="sc-btn soft sm" data-hv="demo" style="align-self:flex-start">Ghi nhận ${um.length} khoản này kèm chứng từ mẫu</button>` : ""}<p class="sc-faint">Đọc từ sao kê tài khoản nhận vốn. Mỗi khoản chi ra phải được ghi nhận kèm chứng từ.</p></div>
-     ${(() => { const q = L.proposal(p, 8), sp = spOf('aur'); return `<div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px;font-weight:500">Điều chỉnh ngân sách</h2>${q.needed ? `<p style="font-size:14px;line-height:1.6">Trợ lý đề xuất chuyển ${usd(q.total)} (${pc(q.share)} vốn bậc 1): ${q.moves.map(x => `${usd(x.amt)} từ ${x.from.toLowerCase()} sang ${x.to.toLowerCase()}`).join('; ')}.</p><p class="sc-muted" style="font-size:13.5px">Bước ${Math.min(sp.st + 1, 4)}/4: ${sp.st >= 3 ? L.FLOW[3] : L.FLOW[sp.st]}</p>${propCtl('aur')}` : `<p class="sc-muted" style="font-size:14px">Không cần điều chỉnh.</p>`}</div>` })()}<div class="sc-list"><h2 style="font-size:16px;font-weight:500;margin-bottom:4px">Hạng mục cần giải trình</h2>${low.length ? low.map(r => `<p>${r.cat}: đã chi ${pc(r.spend)} kế hoạch, KPI đạt ${pc(r.pct)}<br><label class="sc-field" style="margin-top:6px;font-size:13px">Giải trình gửi nhà đầu tư<input class="sc-input" data-hv="why" data-v="${esc(r.cat)}" value="${esc(ST.note[r.cat] || '')}" style="font-size:14px;padding:9px 12px" placeholder="Vì sao kết quả thấp, sẽ làm gì"></label></p>`).join('') : '<p class="sc-muted">Không có hạng mục kém hiệu quả.</p>'}</div>
+     ${(() => { const q = L.proposal(p, 8), sp = spOf('aur'); return `<div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><h2 style="font-size:16px;font-weight:500">Điều chỉnh ngân sách</h2>${q.needed ? `<p style="font-size:14px;line-height:1.6">Trợ lý đề xuất chuyển ${usd(q.total)} (${pc(q.share)} vốn bậc 1): ${q.moves.map(x => `${usd(x.amt)} từ ${x.from.toLowerCase()} sang ${x.to.toLowerCase()}`).join('; ')}.</p><p class="sc-muted" style="font-size:13.5px">Bước ${Math.min(sp.st + 1, 4)}/4: ${sp.st >= 3 ? L.FLOW[3] : L.FLOW[sp.st]}</p>${propCtl('aur')}` : `<p class="sc-muted" style="font-size:14px">Không cần điều chỉnh.</p>`}</div>` })()}<div class="sc-list"><h2 style="font-size:16px;font-weight:500;margin-bottom:4px">Hạng mục cần giải trình</h2>${low.length ? low.map(r => `<p>${r.cat}: đã chi ${pc(r.spend)} kế hoạch, KPI đạt ${pc(r.pct)}<br><label class="sc-field" style="margin-top:6px;font-size:13px">Giải trình gửi nhà đầu tư<input class="sc-input" data-hv="why" data-v="${esc(r.cat)}" value="${esc(ST.note[r.cat] || '')}" style="font-size:14px;padding:9px 12px" placeholder="Nguyên nhân và biện pháp khắc phục"></label></p>`).join('') : '<p class="sc-muted">Không có hạng mục kém hiệu quả.</p>'}</div>
     </aside></div></section>`;
 }
 
@@ -2924,7 +2924,7 @@ function accessPanel() {
   const M = [['Tổng thực chi theo hạng mục', ['Nhập, sửa trước khi gửi', 'Xem', 'Xem', 'Xem, xác minh']], ['Chi tiết từng khoản chi', ['Nhập, sửa trước khi gửi', 'Xem', 'Không', 'Xem, xác minh']],
     ['Chứng từ gốc', ['Tải lên', 'Xem khi cần', 'Không', 'Xem, xác minh']], ['KPI và giải trình', ['Giải trình', 'Xem, yêu cầu làm rõ', 'Xem KPI', 'Xem']],
     ['Sao kê đối chiếu', ['Xem', 'Không', 'Không', 'Xem']], ['Điều chỉnh ngân sách', ['Đề xuất', 'Duyệt', 'Biểu quyết khi trên 15%', 'Ghi nhận']]];
-  return `<section data-hv="acc">${h2('Ai được xem gì trong dữ liệu sử dụng vốn', 'Mọi lượt xem đều ghi vào nhật ký truy cập')}
+  return `<section data-hv="acc">${h2('Phân quyền truy cập dữ liệu sử dụng vốn', 'Mọi lượt xem đều ghi vào nhật ký truy cập')}
    ${tbl(['Dữ liệu', ...roles], M.map(r => `<tr><th scope="row">${r[0]}</th>${r[1].map(x => `<td style="color:${x === 'Không' ? T.faint : T.ink}">${x}</td>`).join('')}</tr>`), 720)}
    <p class="sc-faint" style="margin-top:10px;line-height:1.6">Ba lớp xác minh cho mỗi khoản chi: khớp khoản chi ra trên sao kê (sai chênh lệch tối đa 1%), có chứng từ, và có giải trình khi hạng mục vượt kế hoạch. Phân quyền là đề xuất của nhóm.</p></section>`;
 }
@@ -3260,15 +3260,15 @@ const MAP = { 'giai-ngan': 'giai-ngan', 'tro-ly': 'tro-ly', 've-stepcap': 've-st
 const route = () => (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0] || 'dang-nhap';
 
 /* ---------- vào trang: các khối hiện dần từ trên xuống, chỉ khi đổi trang ---------- */
-let lastKey = null;
+let lastKey = null; const SEEN = new Set();
 function enter() {
-  const key = window.__scHash || location.hash || '#/dang-nhap'; if (key === lastKey) return; lastKey = key;
+  const key = window.__scHash || location.hash || '#/dang-nhap'; if (key === lastKey) return; lastKey = key; const again = SEEN.has(key); SEEN.add(key);
   const main = ROOT.querySelector('main'), kids = main ? [...main.children] : [...ROOT.children].filter(e => e.tagName !== 'HEADER' && e.tagName !== 'FOOTER');
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   kids.forEach((el, i) => { if (el.classList.contains('sc-art')) return;
-    el.style.animation = `${calm ? 'scFade' : 'scEnter'} 1.4s cubic-bezier(.25,.6,.3,1) both`;
+    el.style.animation = `${calm ? 'scFade' : 'scEnter'} ${again ? '.45s' : '1.4s'} cubic-bezier(.25,.6,.3,1) both`;
     /* khi máy bật "giảm chuyển động", kiểu cũ ép độ trễ về 0 nên mọi khối hiện cùng lúc: đặt lại độ trễ ở mức ưu tiên cao, và chỉ làm mờ dần, không trượt */
-    el.style.setProperty('animation-delay', (Math.min(i, 9) * 0.35).toFixed(2) + 's', 'important');
+    el.style.setProperty('animation-delay', (Math.min(i, 9) * (again ? 0.05 : 0.35)).toFixed(2) + 's', 'important');
     el.addEventListener('animationend', e => { if (e.target === el) { el.style.animation = ''; el.style.removeProperty('animation-delay') } }) });
 }
 function decorate() {
@@ -3419,7 +3419,7 @@ function nextCards() {
     if (k === 've-stepcap') return [G.kp, G.lc, G.tl];
     if (k === 'thien-ha' || k === 'truy-vet' || k === 'tinh-huong') return [G.kp, G.hsA, G.dm];
   } else if (r === 'aur') {
-    const D1 = card('pie', 'lav', 'Bảng điều khiển', 'Đợt huy động vốn, việc cần làm, quản lý vốn', to('aur', '#/bang-dieu-khien')), D2 = card('doc', 'sage', 'Cập nhật dữ liệu năm', 'Báo cáo tài chính, quyết toán thuế, tài sản', to('aur', '#/cap-nhat')), D3 = card('key', 'amber', 'Quyền dữ liệu', 'Ai được xem gì, thu hồi bất cứ lúc nào', to('aur', '#/quyen-du-lieu'));
+    const D1 = card('pie', 'lav', 'Bảng điều khiển', 'Đợt huy động vốn, việc cần làm, quản lý vốn', to('aur', '#/bang-dieu-khien')), D2 = card('doc', 'sage', 'Cập nhật dữ liệu năm', 'Báo cáo tài chính, quyết toán thuế, tài sản', to('aur', '#/cap-nhat')), D3 = card('key', 'amber', 'Quyền dữ liệu', 'Phân quyền truy cập, thu hồi bất cứ lúc nào', to('aur', '#/quyen-du-lieu'));
     const asInv = card('firm', 'rose', 'Xem hồ sơ như nhà đầu tư', 'Nhà đầu tư đang thấy gì về Aurora Pay', to('inv', '#/ho-so/aur'));
     if (k === 'bang-dieu-khien') return [D2, D3, asInv]; if (k === 'cap-nhat') return [D1, D3, asInv]; if (k === 'quyen-du-lieu') return [D1, D2, asInv];
   } else if (r === 'new') {
@@ -3434,7 +3434,7 @@ function nextBlock() {
   const main = ROOT.querySelector('main'); if (!main || main.querySelector('.sc-next')) return;
   const cs = nextCards(); if (!cs.length) return;
   const t = document.createElement('template');
-  t.innerHTML = `<section data-fl="next"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Đi tiếp</h2><span class="sc-muted" style="font-size:13.5px">Các màn hình liên quan tới nội dung bạn vừa xem</span></div><div class="sc-next">${cs.join('')}</div></section>`;
+  t.innerHTML = `<section data-fl="next"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px"><h2 class="sc-h2">Bước tiếp theo</h2><span class="sc-muted" style="font-size:13.5px">Các màn hình liên quan tới nội dung bạn vừa xem</span></div><div class="sc-next">${cs.join('')}</div></section>`;
   const last = [...main.children].reverse().find(x => x.matches('p.sc-faint'));
   last ? last.before(t.content) : main.append(t.content);
 }
@@ -3658,7 +3658,7 @@ function html() {
     ['Tính khả thi', 'Vận hành trong khuôn khổ Nghị định 324/2025/NĐ-CP và Luật Đầu tư; phí 5% trên vốn huy động thành công; triển khai theo ba giai đoạn, đạt điều kiện mới chuyển.', 'Xem lộ trình', '@Lộ trình', T.brand],
     ['Ứng dụng công nghệ phù hợp', 'Open API đọc sao kê và hóa đơn để đối chiếu ba nguồn; trợ lý AI tìm điểm chênh lệch và trả lời kèm nguồn; Radar theo dõi dòng tiền.', 'Hỏi trợ lý AI', 'tro-ly', T.lav],
     ['Quản trị rủi ro, tiệm cận chuẩn mực quốc tế', 'Định danh và chủ sở hữu hưởng lợi, tài khoản phong tỏa, ngưỡng 80%, năm dấu hiệu rửa tiền; đối chiếu với khuyến nghị FATF và nguyên tắc IOSCO.', 'Xem Lá chắn', 'la-chan', T.sage]];
-  const req = `<section data-de="req"><div style="margin-bottom:16px"><h2 class="sc-h2">StepCap đáp ứng đề bài thế nào</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Sáu yêu cầu của đề, mỗi yêu cầu dẫn tới màn hình chứng minh.</p></div>
+  const req = `<section data-de="req"><div style="margin-bottom:16px"><h2 class="sc-h2">Mức độ đáp ứng yêu cầu của đề bài</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Sáu yêu cầu của đề, mỗi yêu cầu dẫn tới màn hình chứng minh.</p></div>
    <div class="sc-de">${R.map((r, i) => `<a class="sc-de-c" href="${r[3][0] === '@' ? '#/ve-stepcap' : '#/' + r[3]}" ${r[3][0] === '@' ? `data-de-to="${r[3].slice(1)}"` : ''}><span class="sc-de-n" style="background:${r[4]}">${i + 1}</span><span style="font-size:16.5px;font-weight:500;line-height:1.35">${r[0]}</span><span class="sc-de-a">${r[1]}</span><span class="sc-de-go">${r[2]} →</span></a>`).join('')}</div></section>`;
   const F = [['Kiểm chứng', C.length + ' hồ sơ', `${C.filter(c => c.data === 'ok').length} hồ sơ khớp ba nguồn dữ liệu`, T.lavInk],
     ['Đăng ký, đặt cọc', mUSD(n.reg), `trên ${mUSD(n.call)} của ${n.nOpen} đợt đang mở`, T.lavInk],
@@ -3676,7 +3676,7 @@ function html() {
     ['Ngân hàng mở (PSD2 của EU, Open Banking của Anh)', 'Chia sẻ dữ liệu qua API khi khách hàng đồng ý, thu hồi được', 'Doanh nghiệp chấp thuận theo Nghị định 117/2018/NĐ-CP; kết nối theo chuẩn Open API của Thông tư 64/2024/TT-NHNN; nhật ký truy cập', 'quyen-du-lieu', 'Quyền dữ liệu'],
     ['ISO/IEC 27001', 'Hệ thống quản lý an toàn thông tin', 'Phân ba tầng dữ liệu, ghi mọi lượt xem; chứng nhận là mục tiêu của giai đoạn thí điểm', '', '']];
   const std = `<section data-de="std"><div style="margin-bottom:14px"><h2 class="sc-h2">Tham chiếu chuẩn mực quốc tế</h2><p class="sc-muted" style="font-size:14px;margin-top:6px">Đây là chuẩn nhóm dùng để đối chiếu khi thiết kế, chưa phải chứng nhận đã đạt.</p></div>
-   <div style="overflow-x:auto"><table class="sc-t" style="min-width:820px"><thead><tr><th scope="col" style="width:24%">Chuẩn mực</th><th scope="col" style="width:26%">Yêu cầu chính</th><th scope="col" style="width:34%">StepCap làm gì</th><th scope="col">Xem ở</th></tr></thead><tbody>
+   <div style="overflow-x:auto"><table class="sc-t" style="min-width:820px"><thead><tr><th scope="col" style="width:24%">Chuẩn mực</th><th scope="col" style="width:26%">Yêu cầu chính</th><th scope="col" style="width:34%">Biện pháp của StepCap</th><th scope="col">Xem ở</th></tr></thead><tbody>
    ${STD.map(x => `<tr><th scope="row" style="font-weight:500">${x[0]}</th><td style="color:${T.ink2};line-height:1.5">${x[1]}</td><td style="line-height:1.5">${x[2]}</td><td>${x[3] ? `<a href="${x[3][0] === '@' ? '#/ve-stepcap' : '#/' + x[3]}" ${x[3][0] === '@' ? 'data-de-to="law"' : ''}>${x[4]}</a>` : '<span class="sc-muted">Lộ trình</span>'}</td></tr>`).join('')}</tbody></table></div></section>`;
   return { req, fdi, std };
 }
@@ -4164,11 +4164,126 @@ function place() {
   if (k === 'la-chan') { e = h2(main, 'Năm dấu hiệu Radar'); if (e && !has(main, 'q6')) sec(e).after(frag(q6())) }
   e = h2(main, 'Sổ cái không thể chỉnh sửa'); if (e && !has(main, 'q7')) sec(e).append(frag(q7()));
   if (k === 'duyet') { e = h2(main, 'Danh sách kiểm tra'); if (e && !has(main, 'q8')) sec(e).after(frag(q8())) }
-  if (k === 'giai-ngan' && S.role === 'vifc') { e = h2(main, 'Dòng tiền đang ở đâu'); if (e && !has(main, 'q8')) sec(e).before(frag(q8())) }
+  if (k === 'giai-ngan' && S.role === 'vifc') { e = h2(main, 'Vị trí hiện tại của dòng tiền'); if (e && !has(main, 'q8')) sec(e).before(frag(q8())) }
 }
 let busy = false;
 function run() { if (busy) return; busy = true; requestAnimationFrame(() => { try { place() } catch (e) { console.warn('StepCap giải trình:', e) } busy = false }) }
 new MutationObserver(run).observe(ROOT, { childList: true, subtree: true }); run();
+})();
+</script>
+<script>
+/* ===== Bố cục gọn: chia trang dài thành tab, thanh vòng đời khoản vốn nối ba vai ===== */
+(() => {
+if (typeof StepCapUI === 'undefined') return;
+const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
+/* mẫu bắt đầu bằng ~ : tiêu đề chứa chuỗi; còn lại: tiêu đề bắt đầu bằng chuỗi */
+const TABS = {
+  've-stepcap': [['Tổng quan', ['Mức độ đáp ứng', 'Bốn cơ chế', 'Bối cảnh và sự cần thiết']], ['Vốn FDI và chi phí', ['Hấp thụ vốn FDI', 'Chi phí', 'So sánh mức phí']],
+    ['Pháp lý và chuẩn mực', ['Tuân thủ pháp lý', 'Dòng vốn từ VIFC', 'Tham chiếu chuẩn mực']], ['Lộ trình và minh bạch', ['Lộ trình', 'Minh bạch']]],
+  'danh-muc': [['Tài khoản và lệnh đầu tư', ['Tài khoản của', 'Khoản đầu tư đang', 'Lịch sử dòng tiền']], ['Hiệu quả danh mục', ['Hiệu quả đầu tư', 'Bốn kịch bản', 'Đang theo dõi', 'Phân bổ vốn bậc 1', 'Thông báo']],
+    ['Báo cáo sau đầu tư', ['Báo cáo sau đầu tư']], ['Thoái vốn thứ cấp', ['Thoái vốn thứ cấp']]],
+  'la-chan': [['Radar giám sát', ['Wagewell', 'Năm dấu hiệu', 'Chi tiết từng vụ']], ['Đối chiếu dữ liệu', ['Khi doanh nghiệp không khai báo', 'Điểm tin cậy']], ['Sổ cái', ['Sổ cái']]],
+  'giai-ngan': [['Kết quả kiểm mốc', ['~ ở tháng ', 'Doanh thu tháng', 'Vị trí hiện tại']], ['Sử dụng vốn', ['Tình hình sử dụng vốn', 'Hiệu quả sử dụng vốn', 'Cảnh báo của trợ lý']], ['Danh mục và tín nhiệm', ['Bốn kịch bản', 'Hồ sơ tín nhiệm']]],
+  'bang-dieu-khien': [['Tổng quan', ['Việc cần làm', 'Câu hỏi từ nhà đầu tư', 'Kế hoạch sử dụng vốn', 'Dòng tiền vào', 'Lượt truy cập']], ['Quản lý vốn sau giải ngân', ['Quản lý vốn sau giải ngân', 'Khoản chi', 'Điều chỉnh ngân sách', 'Hạng mục cần giải trình']]],
+};
+const ACT = {}; let lastRoute = null, PEND = null;
+const rt = () => (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/');
+const st = document.createElement('style'); st.textContent = `
+.sc-td-off{display:none!important}
+.sc-tdbar{position:sticky;z-index:6;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-18px 0 -14px;padding:10px 0;background:rgba(29,32,48,.94);backdrop-filter:blur(10px);border-bottom:1px solid ${T.hair}}
+.sc-tdbar button{border:1px solid ${T.line};background:transparent;color:${T.muted};border-radius:999px;padding:9px 16px;font:400 14px ${T.font};cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.sc-tdbar button:hover{color:${T.ink};border-color:rgba(236,234,244,.3)}
+.sc-tdbar button[aria-selected="true"]{background:${T.raised};color:${T.ink};border-color:${T.lav};font-weight:500}
+.sc-tdbar .n{margin-left:auto;font-size:12.5px;color:${T.faint}}
+.sc-life{border-bottom:1px solid ${T.hair};background:rgba(37,42,61,.45)}
+.sc-life>div{max-width:1240px;margin:0 auto;padding:9px 56px;display:flex;align-items:center;gap:14px;font-size:12.5px;color:${T.faint}}
+.sc-life ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.sc-life li{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sc-life li+li:before{content:"";width:14px;height:1px;background:${T.line}}
+.sc-life button{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:${T.muted};border-radius:999px;padding:4px 10px;font:400 12.5px ${T.font};cursor:pointer;transition:background .2s,color .2s}
+.sc-life button:hover{color:${T.ink};background:rgba(236,234,244,.06)}
+.sc-life button i{width:7px;height:7px;border-radius:50%;flex:none}
+.sc-life button[aria-current="step"]{color:${T.ink};border-color:${T.lav};background:${T.raised};font-weight:500}
+.sc-life .lg{display:flex;gap:12px;white-space:nowrap}.sc-life .lg span{display:inline-flex;align-items:center;gap:5px}.sc-life .lg i{width:7px;height:7px;border-radius:50%}
+@media (max-width:1180px){.sc-life .lg{display:none}}
+html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
+document.head.appendChild(st);
+
+/* ---------- 1. Tab trong trang ---------- */
+const hit = (t, p) => p[0] === '~' ? t.indexOf(p.slice(1)) >= 0 : t.indexOf(p) === 0;
+function groupOf(el, cfg, prev) {
+  if (el.querySelector('h1')) return '*';
+  const hs = [...el.querySelectorAll('h2')].map(h => h.textContent.trim());
+  if (!hs.length) return el.matches('p') ? '*' : prev;
+  if (hs.some(t => t.indexOf('Bước tiếp theo') === 0)) return '*';
+  for (let i = 0; i < cfg.length; i++) if (hs.some(t => cfg[i][1].some(p => hit(t, p)))) return i;
+  return prev;
+}
+function apply() {
+  const main = ROOT.querySelector('main'), k = rt()[0]; if (!main) return;
+  if (lastRoute !== k) { lastRoute = k; ACT[k] = 0 }
+  if (PEND && PEND[0] === k) { ACT[k] = PEND[1]; PEND = null }
+  const cfg = TABS[k]; if (!cfg) return;
+  let bar = main.querySelector(':scope > .sc-tdbar');
+  const kids = [...main.children].filter(e => e !== bar);
+  let prev = '*'; const g = kids.map(e => (prev = groupOf(e, cfg, prev)));
+  const cnt = cfg.map((_, i) => g.filter(x => x === i).length);
+  if (!cnt[ACT[k]]) ACT[k] = Math.max(0, cnt.findIndex(n => n));
+  const act = ACT[k];
+  kids.forEach((e, i) => { const off = g[i] !== '*' && g[i] !== act; if (e.classList.contains('sc-td-off') !== off) e.classList.toggle('sc-td-off', off); if (e.dataset.tdg !== String(g[i])) e.dataset.tdg = g[i] });
+  const sig = k + '|' + act + '|' + cnt.join(',');
+  if (!bar) { bar = document.createElement('div'); bar.className = 'sc-tdbar'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Các phần của trang');
+    const head = kids.find(e => e.querySelector('h1')); head ? head.after(bar) : main.prepend(bar) }
+  if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; const top = ROOT.querySelector('.sc-top'); bar.style.top = (top && getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0) + 'px';
+    bar.innerHTML = cfg.map((c, i) => cnt[i] ? `<button role="tab" aria-selected="${i === act}" data-td-tab="${i}">${c[0]}</button>` : '').join('') + `<span class="n">Phần ${cfg.slice(0, act + 1).filter((_, i) => cnt[i]).length} trên ${cnt.filter(n => n).length}</span>` }
+}
+function open(i, scroll) {
+  const k = rt()[0], main = ROOT.querySelector('main'); if (!TABS[k] || !main) return; ACT[k] = i; apply(); life();
+  [...main.children].forEach(e => { if (e.dataset.tdg === String(i)) { e.style.animation = ''; e.style.removeProperty('animation-delay'); e.animate && e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.25,.6,.3,1)' }) } });
+  const bar = main.querySelector(':scope > .sc-tdbar'); if (scroll && bar) { const y = bar.getBoundingClientRect().top + window.scrollY - (parseInt(bar.style.top) || 0) - 8; if (window.scrollY > y) window.scrollTo({ top: y, behavior: 'smooth' }) }
+}
+/* phần tử nằm trong tab đang ẩn: mở tab đó trước khi cuộn tới */
+const siv = Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView = function (...a) {
+  try { const main = ROOT.querySelector('main');
+    if (main && main.contains(this) && this !== main) { apply(); let c = this; while (c.parentElement && c.parentElement !== main) c = c.parentElement;
+      if (c.classList.contains('sc-td-off') && !isNaN(+c.dataset.tdg)) open(+c.dataset.tdg, false);
+      if (main.querySelector(':scope > .sc-tdbar') && (parseInt(this.style.scrollMarginTop) || 0) < 150) this.style.scrollMarginTop = '150px' } } catch (e) {}
+  return siv.apply(this, a);
+};
+
+/* ---------- 2. Thanh vòng đời khoản vốn ---------- */
+const RC = { sme: T.amber, vifc: T.lav, inv: T.sage }, RN = { sme: 'Doanh nghiệp', vifc: 'Chuyên viên VIFC', inv: 'Nhà đầu tư' };
+const STG = [['Đăng ký hồ sơ', 'sme'], ['Thẩm định và phê duyệt', 'vifc'], ['Công bố hồ sơ', 'inv'], ['Đặt cọc và góp vốn', 'inv'], ['Giải ngân theo mốc', 'vifc'], ['Giám sát sau đầu tư', 'inv'], ['Thoái vốn thứ cấp', 'inv']];
+const AT = { 'dang-ky': 1, 'trang-thai': 1, 'quyen-du-lieu': 1, duyet: 2, 'kham-pha': 3, 'so-sanh': 3, 'tro-ly': 3, 'ho-so': 4, 'giai-ngan': 5, 'danh-muc': 6, 'bang-dieu-khien': 6, 'cap-nhat': 6, 'bao-cao': 6 };
+const stage = () => { const k = rt()[0]; return k === 'danh-muc' && ACT[k] === 3 ? 7 : AT[k] || 0 };
+function life() {
+  const main = ROOT.querySelector(':scope > main'), top = ROOT.querySelector(':scope > .sc-top, :scope > header'), k = rt()[0]; let el = ROOT.querySelector(':scope > .sc-life');
+  if (!main || !top || k === 'dang-nhap' || k === 'thien-ha') { el && el.remove(); return }
+  const cur = stage(), sig = k + '|' + cur + '|' + S.role;
+  if (!el) { el = document.createElement('nav'); el.className = 'sc-life'; el.setAttribute('aria-label', 'Vòng đời khoản vốn'); main.before(el) }
+  if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = `<div><span>Vòng đời khoản vốn</span><ol>${STG.map((s, i) => `<li><button data-td-go="${i + 1}" title="${s[0]} · thao tác của ${RN[s[1]].toLowerCase()}"${cur === i + 1 ? ' aria-current="step"' : ''}><i style="background:${RC[s[1]]}"></i>${i + 1}. ${s[0]}</button></li>`).join('')}</ol><span class="lg">${['sme', 'vifc', 'inv'].map(r => `<span><i style="background:${RC[r]}"></i>${RN[r]}</span>`).join('')}</span></div>`;
+}
+function toast(msg) { const t = document.createElement('div'); t.textContent = msg; t.setAttribute('role', 'status');
+  t.style.cssText = `position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:${T.ink};color:${T.ground};padding:12px 18px;border-radius:14px;font:500 14px ${T.font};z-index:9999`; document.body.appendChild(t); setTimeout(() => t.remove(), 2600) }
+function go(n) {
+  const was = S.role; let role = 'inv', hash = '#/kham-pha';
+  if (n === 1) { role = 'sme'; S.sme = 'new'; hash = '#/dang-ky' } else if (n === 2) { role = 'vifc'; hash = '#/duyet' } else if (n === 4) hash = '#/ho-so/aur'
+  else if (n === 5) { role = was === 'vifc' ? 'vifc' : 'inv'; hash = '#/giai-ngan/aur' }
+  else if (n === 6) { if (was === 'sme') { role = 'sme'; S.sme = 'old'; hash = '#/bang-dieu-khien' } else { hash = '#/danh-muc'; PEND = ['danh-muc', 1] } }
+  else if (n === 7) { hash = '#/danh-muc'; PEND = ['danh-muc', 3] }
+  S.role = role; if (location.hash === hash) { UI.render(); apply(); if (PEND) { const p = PEND; PEND = null; open(p[1], false) } } else location.hash = hash;
+  window.scrollTo(0, 0); if (role !== was) toast('Đã chuyển sang vai ' + RN[role]);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-td-tab],[data-td-go]'); if (!b || !ROOT.contains(b)) return;
+  if (b.dataset.tdTab != null) { open(+b.dataset.tdTab, true); const n = ROOT.querySelector(`[data-td-tab="${b.dataset.tdTab}"]`); n && n.focus({ preventScroll: true }) } else go(+b.dataset.tdGo) });
+ROOT.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('[data-td-tab]'); if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.shiftKey) return;
+  const all = [...b.parentElement.querySelectorAll('[data-td-tab]')], i = all.indexOf(b), n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length]; e.preventDefault(); e.stopPropagation(); open(+n.dataset.tdTab, false); const f = ROOT.querySelector(`[data-td-tab="${n.dataset.tdTab}"]`); f && f.focus({ preventScroll: true }) }, true);
+let busy = false;
+function run() { if (busy) return; busy = true; try { apply(); life() } catch (e) { console.warn('StepCap bố cục:', e) } busy = false }
+new MutationObserver(run).observe(ROOT, { childList: true, subtree: true }); run();
+window.StepCapTidy = { open, go, state: ACT };
 })();
 </script>
 </body>
