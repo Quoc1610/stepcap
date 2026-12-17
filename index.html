@@ -1478,7 +1478,7 @@ function st2(){ const sv=APP.sv, tag=D.priorityTag(APP), req=D.ALL_Q.filter(q=>!
 function st3Live(){ const p=APP.plan, val=D.valuation(APP), tot=(+p.raise||0)+(+p.b2||0), sum=D.allocSum(APP), mul=D.milestoneMul(APP);
   return {val:val?`Định giá sau vốn: ${fmt(val)} USD`:'Nhập vốn và tỷ lệ để tính định giá', tot:`Tổng ${fmt(tot)} / ${fmt(D.capOf(APP))} USD trong 12 tháng (${D.capOf(APP)===D.CAP_12M?'kênh huy động vốn cộng đồng':'kênh góp vốn, mua cổ phần'})`, over:tot>D.capOf(APP), sum, sumTxt:`Tổng ${sum}%${sum===100?', đủ 100%':', cần đúng 100%'}${(+p.alloc.res||0)<5?' · dự phòng tối thiểu 5%':''}`, sumOk:sum===100&&(+p.alloc.res||0)>=5, mul:mul?'Mốc ×'+String(Math.round(mul*100)/100).replace('.',','):'Chưa đủ số để tính mốc'} }
 function st3(){ const p=APP.plan, L=st3Live(), u=p.met==='Doanh thu tháng'?'tỷ đồng':p.met==='Số giao dịch tháng'?'giao dịch':'khách hàng';
-  return h1s('Mục đích sử dụng vốn?','Nhà đầu tư thấy đúng những gì bạn khai ở đây khi mở hồ sơ. Sau khi giải ngân, tiền thực chi được đối chiếu với từng hạng mục.')+`
+  return h1s('Mục đích sử dụng vốn','Nhà đầu tư thấy đúng những gì bạn khai ở đây khi mở hồ sơ. Sau khi giải ngân, tiền thực chi được đối chiếu với từng hạng mục.')+`
   <div class="sc-g2" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">${unitF('Vốn bậc 1','plan.raise','USD')}${unitF('Tỷ lệ cổ phần chào bán','plan.share','%',L.val,'sc-val')}${unitF('Vốn bậc 2, nếu đạt mốc','plan.b2','USD',L.tot,'sc-tot')}</div>
   <fieldset style="${FS}">${legend('Mục đích chính','Chọn một hoặc hai mục.')}<div style="display:flex;flex-wrap:wrap;gap:10px">${D.PURPOSE.filter(x=>x[0]!=='res').map(x=>chip(p.pur.includes(x[0]),'pur',x[0],x[0],x[1])).join('')}</div>
    <label class="sc-field" style="margin-top:16px">Mô tả ngắn cho nhà đầu tư<textarea class="sc-input" rows="2" data-f="plan.desc" style="font-size:15px;resize:vertical">${esc(p.desc||'')}</textarea></label></fieldset>
@@ -2885,7 +2885,7 @@ function smePanel() {
       <label class="sc-field">Chứng từ (hóa đơn, hợp đồng)<input name="file" type="file" class="sc-input" style="font-size:13px"></label>
       <label class="sc-field">Giải trình (bắt buộc nếu hạng mục vượt kế hoạch)<input name="note" class="sc-input" style="font-size:15px"></label>
       <p id="hv-err" class="sc-faint" style="grid-column:1/-1;color:${T.brandInk};display:none"></p>
-      <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="sc-btn sm" data-hv="add">Ghi khoản chi</button><span class="sc-faint">Tệp chỉ được đọc tên trên máy của bạn, không gửi đi đâu.</span></div></form>`}
+      <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="sc-btn sm" data-hv="add">Ghi khoản chi</button><button type="button" class="sc-btn ghost sm" data-hv="demo9">Dùng 3 khoản chi mẫu</button><span class="sc-faint">Tệp chỉ được đọc tên trên máy của bạn, không gửi đi đâu.</span></div></form>`}
      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">${sent ? `<span style="color:${T.sageInk};font-size:14px">Đã gửi báo cáo tháng 9 cho nhà đầu tư và chuyên viên VIFC.</span>` : `<button class="sc-btn ${canSend ? '' : 'ghost'}" data-hv="send" ${canSend ? '' : 'disabled aria-disabled="true"'}>Gửi báo cáo tháng 9</button><span class="sc-muted" style="font-size:13.5px">${canSend ? 'Mọi khoản chi đã khớp sao kê và có chứng từ.' : 'Chỉ gửi được khi mọi khoản chi đã xác minh.'}</span>`}${ST.rep9 === 'back' ? `<span style="color:${T.brandInk};font-size:14px">Chuyên viên yêu cầu bổ sung: ${esc(ST.note.back || '')}</span>` : ''}</div></div>
     <aside class="sc-side" style="flex-basis:340px;display:flex;flex-direction:column;gap:16px">
      <div class="sc-card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><h2 style="font-size:16px;font-weight:500">Khoản chi ra trên sao kê chưa ghi nhận</h2>
@@ -2958,6 +2958,11 @@ document.addEventListener('click', e => {
     else if (v === 'rej') { const r = (document.getElementById('hv-rej') || {}).value || ''; if (r.trim().length < 5) { const i = document.getElementById('hv-rej'); i && (i.classList.add('err'), i.focus()); return } sp.rej = r.trim(); log(roleNow() === 'vifc' ? 'Chuyên viên VIFC' : 'Quỹ A', 'Từ chối điều chỉnh ngân sách của ' + firmName(id)) }
     else { delete ST.prop[id]; save(); redraw('gn', gnPanel()); redraw('sme', smePanel()); return }
     ST.prop[id] = sp; save(); redraw('gn', gnPanel()); redraw('sme', smePanel()); return }
+  if (a === 'demo9') { e.preventDefault(); ST.exp = [
+    { cat: 'Công nghệ', amt: 6200, day: '03', what: 'Thuê máy chủ đám mây tháng 9', doc: 'HD_GTGT_0001688.pdf', note: '' },
+    { cat: 'Quảng cáo', amt: 9100, day: '10', what: 'Quảng cáo trực tuyến tháng 9', doc: 'HD_GTGT_0004502.pdf', note: 'Duy trì tốc độ mở rộng cửa hàng sau kỳ kiểm tra mốc' },
+    { cat: 'Nhân sự', amt: 12400, day: '25', what: 'Lương nhân sự tháng 9', doc: 'Bang_luong_T9.xlsx', note: '' }];
+    save(); redraw('sme', smePanel()); toast('Đã điền 3 khoản chi mẫu kèm chứng từ'); return }
   if (a === 'add') { e.preventDefault(); const f = b.closest('form'), d = new FormData(f), err = document.getElementById('hv-err');
     const amt = +String(d.get('amt') || '').replace(/\D/g, ''), day = String(d.get('day') || '').replace(/\D/g, '').slice(0, 2), what = String(d.get('what') || '').trim();
     const file = f.querySelector('input[type=file]'), doc = file && file.files && file.files[0] ? file.files[0].name : '';
