@@ -4186,7 +4186,7 @@ const TABS = {
   'giai-ngan': [['Kết quả kiểm mốc', ['~ ở tháng ', 'Doanh thu tháng', 'Vị trí hiện tại']], ['Sử dụng vốn', ['Tình hình sử dụng vốn', 'Hiệu quả sử dụng vốn', 'Cảnh báo của trợ lý']], ['Danh mục và tín nhiệm', ['Bốn kịch bản', 'Hồ sơ tín nhiệm']]],
   'bang-dieu-khien': [['Tổng quan', ['Việc cần làm', 'Câu hỏi từ nhà đầu tư', 'Kế hoạch sử dụng vốn', 'Dòng tiền vào', 'Lượt truy cập']], ['Quản lý vốn sau giải ngân', ['Quản lý vốn sau giải ngân', 'Khoản chi', 'Điều chỉnh ngân sách', 'Hạng mục cần giải trình']]],
 };
-const ACT = {}; let lastRoute = null, PEND = null;
+const ACT = {}; let lastRoute = null, PEND = null, WANT = null;
 const rt = () => (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/');
 const st = document.createElement('style'); st.textContent = `
 .sc-td-off{display:none!important}
@@ -4221,13 +4221,14 @@ function groupOf(el, cfg, prev) {
 }
 function apply() {
   const main = ROOT.querySelector('main'), k = rt()[0]; if (!main) return;
-  if (lastRoute !== k) { lastRoute = k; ACT[k] = 0 }
-  if (PEND && PEND[0] === k) { ACT[k] = PEND[1]; PEND = null }
+  if (lastRoute !== k) { lastRoute = k; ACT[k] = 0; WANT = null }
+  if (PEND && PEND[0] === k) { WANT = PEND[1]; PEND = null }
   const cfg = TABS[k]; if (!cfg) return;
   let bar = main.querySelector(':scope > .sc-tdbar');
   const kids = [...main.children].filter(e => e !== bar);
   let prev = '*'; const g = kids.map(e => (prev = groupOf(e, cfg, prev)));
   const cnt = cfg.map((_, i) => g.filter(x => x === i).length);
+  if (WANT != null && cnt[WANT]) { ACT[k] = WANT; WANT = null; setTimeout(life, 0) }
   if (!cnt[ACT[k]]) ACT[k] = Math.max(0, cnt.findIndex(n => n));
   const act = ACT[k];
   kids.forEach((e, i) => { const off = g[i] !== '*' && g[i] !== act; if (e.classList.contains('sc-td-off') !== off) e.classList.toggle('sc-td-off', off); if (e.dataset.tdg !== String(g[i])) e.dataset.tdg = g[i] });
@@ -4240,7 +4241,7 @@ function apply() {
     bar.innerHTML = cfg.map((c, i) => cnt[i] ? `<button role="tab" aria-selected="${i === act}" data-td-tab="${i}">${c[0]}</button>` : '').join('') + `<span class="n">Phần ${cfg.slice(0, act + 1).filter((_, i) => cnt[i]).length} trên ${cnt.filter(n => n).length}</span>` }
 }
 function open(i, scroll) {
-  const k = rt()[0], main = ROOT.querySelector('main'); if (!TABS[k] || !main) return; ACT[k] = i; apply(); life();
+  const k = rt()[0], main = ROOT.querySelector('main'); if (!TABS[k] || !main) return; ACT[k] = i; WANT = null; apply(); life();
   [...main.children].forEach(e => { if (e.dataset.tdg === String(i)) { e.style.animation = ''; e.style.removeProperty('animation-delay'); e.animate && e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.25,.6,.3,1)' }) } });
   const bar = main.querySelector(':scope > .sc-tdbar'); if (scroll && bar) { const y = bar.getBoundingClientRect().top + window.scrollY - (parseInt(bar.style.top) || 0) - 8; if (window.scrollY > y) window.scrollTo({ top: y, behavior: 'smooth' }) }
 }
