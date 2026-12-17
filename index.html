@@ -3710,7 +3710,7 @@ const STEPS = [
   ['vifc', null, '#/duyet', 'Chuyên viên thẩm định', 'Bảng câu khai và dữ liệu gốc, mười mục kiểm tra, rồi "Duyệt và công bố". Nếu còn mục chưa đạt, phải ghi lý do mới duyệt được.', 45],
   ['inv', null, '#/kham-pha', 'Nhà đầu tư nước ngoài tìm cơ hội', 'Quỹ A từ Singapore thấy hồ sơ mới công bố, lọc và so sánh theo dữ liệu đã kiểm chứng.', 35],
   ['inv', null, '#/ho-so/aur', 'Hồ sơ Aurora Pay', 'Ba nguồn dữ liệu, sức khỏe tài chính, bậc thang vốn. Bấm "Đầu tư ngay": đặt cọc 10% trừ thẳng vào số dư trên thanh trên cùng, tỷ lệ đăng ký của đợt tăng theo.', 50],
-  ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Dùng phím ← → để tua tháng: đạt mốc thì mở bậc 2, không đạt thì đợt 2 không mở, nhà đầu tư chưa phải đặt cọc.', 55],
+  ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Bấm các ô tháng để tua thời gian: đạt mốc thì mở bậc 2, không đạt thì đợt 2 không mở, nhà đầu tư chưa phải đặt cọc.', 55],
   ['inv', null, '#/la-chan', 'Lá chắn', 'Định danh, chủ sở hữu hưởng lợi và Radar: vụ việc Wagewell cho thấy tiến độ thực tế 63% thay vì 83%.', 40],
   ['inv', null, '#/danh-muc', 'Hiệu quả sau đầu tư', 'Tài khoản của Quỹ A: bấm "Nộp 90% còn lại", rồi "Mở vai Chuyên viên" để xác nhận giải ngân (Điều 57). Bên dưới: hiệu quả vốn, báo cáo hằng tháng và thoái vốn thứ cấp.', 30],
   ['inv', null, '#/ve-stepcap', 'Hấp thụ vốn FDI và chuẩn mực quốc tế', 'Từ cam kết đến kết quả đo được; đối chiếu FATF, IOSCO; lộ trình ba giai đoạn.', 40, 'Hấp thụ vốn FDI'],
@@ -3735,7 +3735,7 @@ function draw() { if (!bar) return; const x = STEPS[idx], el = (Date.now() - t0)
   bar.innerHTML = `<div class="sc-tour-h"><span>Thuyết trình · bước ${idx + 1}/${STEPS.length}</span><span id="sc-tour-clock" style="margin-left:auto;font-variant-numeric:tabular-nums;color:${over ? T.brandInk : T.muted}">${mmss(el)} / ${mmss(TOTAL)}</span></div>
    <p class="sc-tour-t">${x[3]} <span style="font-weight:400;font-size:13px;color:${T.faint}">· khoảng ${x[5]} giây</span></p><p class="sc-tour-p">${x[4]}</p>
    <div class="sc-tour-f"><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">← Trước</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="stop">Thoát</button><span class="sc-tour-dots">${STEPS.map((_, i) => `<i class="${i < idx ? 'd' : i === idx ? 'c' : ''}"></i>`).join('')}</span></div>
-   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">Phím PageDown / PageUp (bút trình chiếu) hoặc Shift + → / ←. Esc để thoát.</p>`; }
+   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">Chuyển bước: phím → / ← hoặc PageDown / PageUp (bút trình chiếu). Esc để thoát.</p>`; }
 function clock() { const c = document.getElementById('sc-tour-clock'); if (!c) return; const el = (Date.now() - t0) / 1000; c.textContent = mmss(el) + ' / ' + mmss(TOTAL); c.style.color = el > TOTAL ? T.brandInk : T.muted }
 function show(i) { idx = Math.max(0, Math.min(STEPS.length - 1, i)); const x = STEPS[idx]; S.role = x[0]; if (x[1]) S.sme = x[1];
   const cur = window.__scHash !== undefined ? window.__scHash : location.hash;
@@ -3748,7 +3748,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tour
   if (a === 'start') start(); else if (a === 'stop') stop(); else if (a === 'prev') show(idx - 1); else if (a === 'next') { idx === STEPS.length - 1 ? stop() : show(idx + 1) } });
 document.addEventListener('keydown', e => { const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '');
   if (!on) { if (e.shiftKey && (e.key === 'P' || e.key === 'p') && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); start() } return }
-  const fwd = e.key === 'PageDown' || (e.shiftKey && e.key === 'ArrowRight'), back = e.key === 'PageUp' || (e.shiftKey && e.key === 'ArrowLeft');
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const arrows = !typing || e.shiftKey;
+  const fwd = e.key === 'PageDown' || (arrows && e.key === 'ArrowRight'), back = e.key === 'PageUp' || (arrows && e.key === 'ArrowLeft');
   if (fwd || back || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'Escape') stop(); else if (fwd) { idx === STEPS.length - 1 ? stop() : show(idx + 1) } else show(idx - 1) } }, true);
 /* nút mở ở trang bìa */
 function entry() { const lg = ROOT.querySelector('.sc-login'); if (!lg || lg.querySelector('.sc-tour-go')) return; const btn = [...lg.querySelectorAll('button,a')].find(b => /Đăng nhập bằng định danh/.test(b.textContent)); if (!btn) return;
