@@ -4196,16 +4196,16 @@ const st = document.createElement('style'); st.textContent = `
 .sc-tdbar button[aria-selected="true"]{background:${T.raised};color:${T.ink};border-color:${T.lav};font-weight:500}
 .sc-tdbar .n{margin-left:auto;font-size:12.5px;color:${T.faint}}
 .sc-life{border-bottom:1px solid ${T.hair};background:rgba(37,42,61,.45)}
-.sc-life>div{max-width:1240px;margin:0 auto;padding:9px 56px;display:flex;align-items:center;gap:14px;font-size:12.5px;color:${T.faint}}
-.sc-life ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.sc-life{overflow:hidden}.sc-life>div{padding:8px 56px;display:flex;align-items:center;gap:12px;font-size:12.5px;color:${T.faint};white-space:nowrap}
+.sc-life ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:3px;flex:1;min-width:0;overflow:hidden}
 .sc-life li{display:flex;align-items:center;gap:4px;white-space:nowrap}
-.sc-life li+li:before{content:"";width:14px;height:1px;background:${T.line}}
-.sc-life button{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:${T.muted};border-radius:999px;padding:4px 10px;font:400 12.5px ${T.font};cursor:pointer;transition:background .2s,color .2s}
+.sc-life li+li:before{content:"";width:10px;height:1px;background:${T.line}}
+.sc-life button{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:${T.muted};border-radius:999px;padding:4px 9px;font:400 12.5px ${T.font};cursor:pointer;transition:background .2s,color .2s}
 .sc-life button:hover{color:${T.ink};background:rgba(236,234,244,.06)}
 .sc-life button i{width:7px;height:7px;border-radius:50%;flex:none}
 .sc-life button[aria-current="step"]{color:${T.ink};border-color:${T.lav};background:${T.raised};font-weight:500}
 .sc-life .lg{display:flex;gap:12px;white-space:nowrap}.sc-life .lg span{display:inline-flex;align-items:center;gap:5px}.sc-life .lg i{width:7px;height:7px;border-radius:50%}
-@media (max-width:1180px){.sc-life .lg{display:none}}
+@media (max-width:1500px){.sc-life .lg{display:none}}
 html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`;
 document.head.appendChild(st);
 
@@ -4234,7 +4234,9 @@ function apply() {
   const sig = k + '|' + act + '|' + cnt.join(',');
   if (!bar) { bar = document.createElement('div'); bar.className = 'sc-tdbar'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Các phần của trang');
     const head = kids.find(e => e.querySelector('h1')); head ? head.after(bar) : main.prepend(bar) }
-  if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; const top = ROOT.querySelector('.sc-top'); bar.style.top = (top && getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0) + 'px';
+  const sg2 = k + '|' + cnt.join(',');
+  if (bar.dataset.sg2 === sg2 && bar.dataset.sig !== sig) { bar.dataset.sig = sig; bar.querySelectorAll('[data-td-tab]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.tdTab === act))); const n = bar.querySelector('.n'); if (n) n.textContent = `Phần ${cfg.slice(0, act + 1).filter((_, i) => cnt[i]).length} trên ${cnt.filter(x => x).length}` }
+  if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; bar.dataset.sg2 = sg2; const top = ROOT.querySelector('.sc-top'); bar.style.top = (top && getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0) + 'px';
     bar.innerHTML = cfg.map((c, i) => cnt[i] ? `<button role="tab" aria-selected="${i === act}" data-td-tab="${i}">${c[0]}</button>` : '').join('') + `<span class="n">Phần ${cfg.slice(0, act + 1).filter((_, i) => cnt[i]).length} trên ${cnt.filter(n => n).length}</span>` }
 }
 function open(i, scroll) {
@@ -4254,7 +4256,7 @@ Element.prototype.scrollIntoView = function (...a) {
 
 /* ---------- 2. Thanh vòng đời khoản vốn ---------- */
 const RC = { sme: T.amber, vifc: T.lav, inv: T.sage }, RN = { sme: 'Doanh nghiệp', vifc: 'Chuyên viên VIFC', inv: 'Nhà đầu tư' };
-const STG = [['Đăng ký hồ sơ', 'sme'], ['Thẩm định và phê duyệt', 'vifc'], ['Công bố hồ sơ', 'inv'], ['Đặt cọc và góp vốn', 'inv'], ['Giải ngân theo mốc', 'vifc'], ['Giám sát sau đầu tư', 'inv'], ['Thoái vốn thứ cấp', 'inv']];
+const STG = [['Đăng ký hồ sơ', 'sme'], ['Thẩm định', 'vifc'], ['Công bố', 'inv'], ['Đặt cọc, góp vốn', 'inv'], ['Giải ngân theo mốc', 'vifc'], ['Giám sát sau đầu tư', 'inv'], ['Thoái vốn', 'inv']];
 const AT = { 'dang-ky': 1, 'trang-thai': 1, 'quyen-du-lieu': 1, duyet: 2, 'kham-pha': 3, 'so-sanh': 3, 'tro-ly': 3, 'ho-so': 4, 'giai-ngan': 5, 'danh-muc': 6, 'bang-dieu-khien': 6, 'cap-nhat': 6, 'bao-cao': 6 };
 const stage = () => { const k = rt()[0]; return k === 'danh-muc' && ACT[k] === 3 ? 7 : AT[k] || 0 };
 function life() {
