@@ -3718,7 +3718,7 @@ const STEPS = [
 const TOTAL = STEPS.reduce((s, x) => s + x[5], 0);
 let on = false, idx = 0, t0 = 0, tick = 0, bar = null;
 const st = document.createElement('style'); st.textContent = `
-.sc-tour{position:fixed;left:20px;bottom:20px;z-index:9000;width:min(560px,calc(100vw - 110px));background:#151827;border:1px solid ${T.line};border-radius:18px;padding:14px 16px 12px;color:${T.ink};font-family:'Be Vietnam Pro',Lexend,system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.sc-tour{position:fixed;left:20px;bottom:20px;z-index:150;width:min(560px,calc(100vw - 110px));background:#151827;border:1px solid ${T.line};border-radius:18px;padding:14px 16px 12px;color:${T.ink};font-family:'Be Vietnam Pro',Lexend,system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .sc-tour-h{display:flex;align-items:center;gap:10px;font-size:13px;color:${T.muted}}
 .sc-tour-h b{color:${T.amberInk};font-weight:500}
 .sc-tour-t{font:500 16.5px/1.35 Lexend,system-ui,sans-serif;margin:6px 0 4px}
@@ -3728,14 +3728,20 @@ const st = document.createElement('style'); st.textContent = `
 .sc-tour button.p{background:${T.brand};border-color:${T.brand};color:#1D2030;font-weight:500}
 .sc-tour button:disabled{opacity:.4;cursor:default}
 .sc-tour-dots{display:flex;gap:4px;margin-left:auto}.sc-tour-dots i{width:16px;height:4px;border-radius:2px;background:rgba(236,234,244,.16)}.sc-tour-dots i.d{background:${T.lav}}.sc-tour-dots i.c{background:${T.brand}}
+.sc-tour.mini{width:auto;max-width:calc(100vw - 110px);padding:7px 8px 7px 16px;border-radius:999px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.sc-tour.mini .sc-tour-h{gap:0}.sc-tour.mini b.t{font:500 14px Lexend,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.sc-tour.mini button{padding:6px 12px;font-size:13px}
 .sc-tour-go{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:${T.amberInk}!important;border:1px solid rgba(232,194,122,.4);border-radius:999px;padding:8px 16px;cursor:pointer;background:rgba(20,22,38,.5)}
 .sc-tour-go:hover{border-color:${T.amber}}`; document.head.appendChild(st);
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-function draw() { if (!bar) return; const x = STEPS[idx], el = (Date.now() - t0) / 1000, over = el > TOTAL;
+let mini = true;
+function pad() { ROOT.style.paddingBottom = on && bar ? (bar.offsetHeight + 36) + 'px' : '' }
+function draw() { if (!bar) return; const x = STEPS[idx], el = (Date.now() - t0) / 1000, over = el > TOTAL; bar.classList.toggle('mini', mini);
+  if (mini) { bar.innerHTML = `<span class="sc-tour-h"><b>${idx + 1}/${STEPS.length}</b></span><b class="t">${x[3]}</b><span id="sc-tour-clock" style="font-size:13px;font-variant-numeric:tabular-nums;color:${over ? T.brandInk : T.muted}">${mmss(el)} / ${mmss(TOTAL)}</span><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">←</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="notes" title="Hiện lời nhắc của bước này">Lời nhắc</button><button data-tour="stop" aria-label="Thoát chế độ thuyết trình">✕</button>`; pad(); return }
   bar.innerHTML = `<div class="sc-tour-h"><span>Thuyết trình · bước ${idx + 1}/${STEPS.length}</span><span id="sc-tour-clock" style="margin-left:auto;font-variant-numeric:tabular-nums;color:${over ? T.brandInk : T.muted}">${mmss(el)} / ${mmss(TOTAL)}</span></div>
    <p class="sc-tour-t">${x[3]} <span style="font-weight:400;font-size:13px;color:${T.faint}">· khoảng ${x[5]} giây</span></p><p class="sc-tour-p">${x[4]}</p>
-   <div class="sc-tour-f"><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">← Trước</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="stop">Thoát</button><span class="sc-tour-dots">${STEPS.map((_, i) => `<i class="${i < idx ? 'd' : i === idx ? 'c' : ''}"></i>`).join('')}</span></div>
-   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">Chuyển bước: phím → / ← hoặc PageDown / PageUp (bút trình chiếu). Esc để thoát.</p>`; }
+   <div class="sc-tour-f"><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">← Trước</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="notes">Thu gọn</button><button data-tour="stop">Thoát</button><span class="sc-tour-dots">${STEPS.map((_, i) => `<i class="${i < idx ? 'd' : i === idx ? 'c' : ''}"></i>`).join('')}</span></div>
+   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">Chuyển bước: phím → / ← hoặc PageDown / PageUp (bút trình chiếu). Esc để thoát.</p>`; pad(); }
 function clock() { const c = document.getElementById('sc-tour-clock'); if (!c) return; const el = (Date.now() - t0) / 1000; c.textContent = mmss(el) + ' / ' + mmss(TOTAL); c.style.color = el > TOTAL ? T.brandInk : T.muted }
 function show(i) { idx = Math.max(0, Math.min(STEPS.length - 1, i)); const x = STEPS[idx]; S.role = x[0]; if (x[1]) S.sme = x[1];
   const cur = window.__scHash !== undefined ? window.__scHash : location.hash;
@@ -3743,9 +3749,9 @@ function show(i) { idx = Math.max(0, Math.min(STEPS.length - 1, i)); const x = S
   draw(); const want = x[6];
   setTimeout(() => { if (!on) return; if (!want) { window.scrollTo({ top: 0, behavior: 'smooth' }); return } const h = [...ROOT.querySelectorAll('main h2')].find(e => e.textContent.trim().indexOf(want) === 0); h ? h.scrollIntoView({ block: 'start', behavior: 'smooth' }) : window.scrollTo({ top: 0 }) }, 350); }
 function start() { if (on) return; on = true; t0 = Date.now(); bar = document.createElement('div'); bar.className = 'sc-tour'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Chế độ thuyết trình'); document.body.appendChild(bar); tick = setInterval(clock, 1000); show(0) }
-function stop() { on = false; clearInterval(tick); bar && bar.remove(); bar = null }
+function stop() { on = false; clearInterval(tick); bar && bar.remove(); bar = null; pad() }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; e.preventDefault(); const a = b.dataset.tour;
-  if (a === 'start') start(); else if (a === 'stop') stop(); else if (a === 'prev') show(idx - 1); else if (a === 'next') { idx === STEPS.length - 1 ? stop() : show(idx + 1) } });
+  if (a === 'start') start(); else if (a === 'notes') { mini = !mini; draw() } else if (a === 'stop') stop(); else if (a === 'prev') show(idx - 1); else if (a === 'next') { idx === STEPS.length - 1 ? stop() : show(idx + 1) } });
 document.addEventListener('keydown', e => { const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '');
   if (!on) { if (e.shiftKey && (e.key === 'P' || e.key === 'p') && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); start() } return }
   if (e.ctrlKey || e.metaKey || e.altKey) return; const arrows = !typing || e.shiftKey;
@@ -4287,8 +4293,11 @@ function go(n) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-td-tab],[data-td-go]'); if (!b || !ROOT.contains(b)) return;
   if (b.dataset.tdTab != null) { open(+b.dataset.tdTab, true); const n = ROOT.querySelector(`[data-td-tab="${b.dataset.tdTab}"]`); n && n.focus({ preventScroll: true }) } else go(+b.dataset.tdGo) });
-ROOT.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('[data-td-tab]'); if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.shiftKey) return;
+ROOT.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('[data-td-tab]'); if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.shiftKey) return; if (rt()[0] === 'giai-ngan') { b.blur(); return }
   const all = [...b.parentElement.querySelectorAll('[data-td-tab]')], i = all.indexOf(b), n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length]; e.preventDefault(); e.stopPropagation(); open(+n.dataset.tdTab, false); const f = ROOT.querySelector(`[data-td-tab="${n.dataset.tdTab}"]`); f && f.focus({ preventScroll: true }) }, true);
+/* nhiều thông báo cùng lúc: xếp chồng lên trên thay vì đè nhau */
+function stack() { const ts = [...document.body.children].filter(e => e.getAttribute('role') === 'status' && e.style.position === 'fixed'); let y = 24; ts.reverse().forEach(e => { e.style.bottom = y + 'px'; y += e.offsetHeight + 8 }) }
+new MutationObserver(stack).observe(document.body, { childList: true });
 let busy = false;
 function run() { if (busy) return; busy = true; try { apply(); life() } catch (e) { console.warn('StepCap bố cục:', e) } busy = false }
 new MutationObserver(run).observe(ROOT, { childList: true, subtree: true }); run();
