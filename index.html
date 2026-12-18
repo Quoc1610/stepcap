@@ -3705,12 +3705,12 @@ const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById
 /* [vai, loại doanh nghiệp, đường dẫn, tiêu đề, ý cần nói, giây, cuộn tới tiêu đề mục] */
 const STEPS = [
   ['inv', null, '#/dang-nhap', 'Mở đầu', 'Vốn FDI vào doanh nghiệp tài chính nhỏ và vừa: số liệu khó tin, tiền giải ngân một lần. StepCap kiểm số liệu từ gốc và giải ngân theo mốc.', 30],
-  ['inv', null, '#/ve-stepcap', 'Đáp ứng đề bài', 'Sáu yêu cầu của đề và màn hình chứng minh cho từng yêu cầu.', 35, 'StepCap đáp ứng đề bài'],
+  ['inv', null, '#/ve-stepcap', 'Đáp ứng đề bài', 'Sáu yêu cầu của đề và màn hình chứng minh cho từng yêu cầu.', 35, 'Mức độ đáp ứng yêu cầu của đề bài'],
   ['sme', 'new', '#/dang-ky', 'Doanh nghiệp đăng ký', 'Bấm "Điền nhanh hồ sơ mẫu", đi qua 6 bước và nộp. Ở Trạng thái hồ sơ, bấm "Gửi giải trình" cho điểm chênh lệch 9% và 14%.', 60],
   ['vifc', null, '#/duyet', 'Chuyên viên thẩm định', 'Bảng câu khai và dữ liệu gốc, mười mục kiểm tra, rồi "Duyệt và công bố". Nếu còn mục chưa đạt, phải ghi lý do mới duyệt được.', 45],
   ['inv', null, '#/kham-pha', 'Nhà đầu tư nước ngoài tìm cơ hội', 'Quỹ A từ Singapore thấy hồ sơ mới công bố, lọc và so sánh theo dữ liệu đã kiểm chứng.', 35],
   ['inv', null, '#/ho-so/aur', 'Hồ sơ Aurora Pay', 'Ba nguồn dữ liệu, sức khỏe tài chính, bậc thang vốn. Bấm "Đầu tư ngay": đặt cọc 10% trừ thẳng vào số dư trên thanh trên cùng, tỷ lệ đăng ký của đợt tăng theo.', 50],
-  ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Bấm các ô tháng để chuyển kỳ xem: đạt mốc thì mở bậc 2, không đạt thì đợt 2 không mở, nhà đầu tư chưa phải đặt cọc.', 55],
+  ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Phím ↑ / ↓ (hoặc bấm ô tháng) để chuyển kỳ xem: đạt mốc thì mở bậc 2, không đạt thì đợt 2 không mở, nhà đầu tư chưa phải đặt cọc. Tab Sử dụng vốn cho thấy KPI và tiền thực chi theo đúng tháng đang chọn.', 55],
   ['inv', null, '#/la-chan', 'Lá chắn', 'Định danh, chủ sở hữu hưởng lợi và Radar: vụ việc Wagewell cho thấy tiến độ thực tế 63% thay vì 83%.', 40],
   ['inv', null, '#/danh-muc', 'Hiệu quả sau đầu tư', 'Tài khoản của Quỹ A: bấm "Nộp 90% còn lại", rồi "Mở vai Chuyên viên" để xác nhận giải ngân (Điều 57). Bên dưới: hiệu quả vốn, báo cáo hằng tháng và thoái vốn thứ cấp.', 30],
   ['inv', null, '#/ve-stepcap', 'Hấp thụ vốn FDI và chuẩn mực quốc tế', 'Từ cam kết đến kết quả đo được; đối chiếu FATF, IOSCO; lộ trình ba giai đoạn.', 40, 'Hấp thụ vốn FDI'],
@@ -3727,40 +3727,58 @@ const st = document.createElement('style'); st.textContent = `
 .sc-tour button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid ${T.line};background:transparent;color:${T.ink};padding:7px 14px;font-size:13.5px}
 .sc-tour button.p{background:${T.brand};border-color:${T.brand};color:#1D2030;font-weight:500}
 .sc-tour button:disabled{opacity:.4;cursor:default}
-.sc-tour-dots{display:flex;gap:4px;margin-left:auto}.sc-tour-dots i{width:16px;height:4px;border-radius:2px;background:rgba(236,234,244,.16)}.sc-tour-dots i.d{background:${T.lav}}.sc-tour-dots i.c{background:${T.brand}}
+.sc-tour-dots{display:flex;gap:4px;margin-left:auto}.sc-tour-dots i{cursor:pointer;width:18px;height:6px;border-radius:2px;background:rgba(236,234,244,.16)}.sc-tour-dots i.d{background:${T.lav}}.sc-tour-dots i.c{background:${T.brand}}
 .sc-tour.mini{width:auto;max-width:calc(100vw - 110px);padding:7px 8px 7px 16px;border-radius:999px;display:flex;align-items:center;gap:10px;white-space:nowrap}
-.sc-tour.mini .sc-tour-h{gap:0}.sc-tour.mini b.t{font:500 14px Lexend,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.sc-tour.mini .sc-tour-h{gap:0}.sc-tour.mini b.t{font:500 14px Lexend,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 .sc-tour.mini button{padding:6px 12px;font-size:13px}
 .sc-tour-go{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:${T.amberInk}!important;border:1px solid rgba(232,194,122,.4);border-radius:999px;padding:8px 16px;cursor:pointer;background:rgba(20,22,38,.5)}
 .sc-tour-go:hover{border-color:${T.amber}}`; document.head.appendChild(st);
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-let mini = true;
-function pad() { ROOT.style.paddingBottom = on && bar ? (bar.offsetHeight + 36) + 'px' : '' }
-function draw() { if (!bar) return; const x = STEPS[idx], el = (Date.now() - t0) / 1000, over = el > TOTAL; bar.classList.toggle('mini', mini);
-  if (mini) { bar.innerHTML = `<span class="sc-tour-h"><b>${idx + 1}/${STEPS.length}</b></span><b class="t">${x[3]}</b><span id="sc-tour-clock" style="font-size:13px;font-variant-numeric:tabular-nums;color:${over ? T.brandInk : T.muted}">${mmss(el)} / ${mmss(TOTAL)}</span><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">←</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="notes" title="Hiện lời nhắc của bước này">Lời nhắc</button><button data-tour="stop" aria-label="Thoát chế độ thuyết trình">✕</button>`; pad(); return }
-  bar.innerHTML = `<div class="sc-tour-h"><span>Thuyết trình · bước ${idx + 1}/${STEPS.length}</span><span id="sc-tour-clock" style="margin-left:auto;font-variant-numeric:tabular-nums;color:${over ? T.brandInk : T.muted}">${mmss(el)} / ${mmss(TOTAL)}</span></div>
+let mini = true, ts = 0;
+const SK = 'sc-tour';
+const keep = () => { try { on ? sessionStorage.setItem(SK, JSON.stringify({ idx, t0, ts, mini })) : sessionStorage.removeItem(SK) } catch (e) {} };
+const hashNow = () => (window.__scHash !== undefined ? window.__scHash : location.hash) || '#/dang-nhap';
+const onGN = () => hashNow().indexOf('#/giai-ngan') === 0;
+const away = () => { const want = STEPS[idx][2], h = hashNow(); return want.indexOf('#/giai-ngan') === 0 ? !onGN() : h !== want };
+const monTxt = () => onGN() ? `Tháng ${S.month} · phím ↑ ↓` : '';
+const clockTxt = () => { const now = Date.now(), el = (now - t0) / 1000, se = (now - ts) / 1000, x = STEPS[idx]; return { txt: `${mmss(se)} / ${mmss(x[5])} · tổng ${mmss(el)} / ${mmss(TOTAL)}`, col: el > TOTAL || se > x[5] ? T.brandInk : T.muted } };
+function pad() { const full = /dang-nhap|thien-ha/.test(hashNow()); ROOT.style.paddingBottom = on && bar && !full ? (bar.offsetHeight + 36) + 'px' : '' }
+function draw() { if (!bar) return; const x = STEPS[idx], c = clockTxt(), aw = away(); bar.classList.toggle('mini', mini);
+  const back = `<button data-tour="here" title="Quay về màn hình của bước này" aria-label="Quay về màn hình của bước này" style="${aw ? `border-color:${T.amber};color:${T.amberInk}` : ''}">↺${mini ? '' : ' Về màn hình bước này'}</button>`;
+  const mon = `<span id="sc-tour-mon" style="font-size:13px;color:${T.amberInk};${onGN() ? '' : 'display:none'}">${monTxt()}</span>`;
+  if (mini) { bar.innerHTML = `<span class="sc-tour-h"><b>${idx + 1}/${STEPS.length}</b></span><b class="t">${x[3]}</b>${mon}<span id="sc-tour-clock" style="font-size:13px;font-variant-numeric:tabular-nums;color:${c.col}">${c.txt}</span><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">←</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button>${back}<button data-tour="notes" title="Hiện lời nhắc của bước này">Lời nhắc</button><button data-tour="stop" aria-label="Thoát chế độ thuyết trình">✕</button>`; pad(); return }
+  bar.innerHTML = `<div class="sc-tour-h"><span>Thuyết trình · bước ${idx + 1}/${STEPS.length}</span>${mon}<span id="sc-tour-clock" style="margin-left:auto;font-variant-numeric:tabular-nums;color:${c.col}">${c.txt}</span></div>
    <p class="sc-tour-t">${x[3]} <span style="font-weight:400;font-size:13px;color:${T.faint}">· khoảng ${x[5]} giây</span></p><p class="sc-tour-p">${x[4]}</p>
-   <div class="sc-tour-f"><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">← Trước</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="notes">Thu gọn</button><button data-tour="stop">Thoát</button><span class="sc-tour-dots">${STEPS.map((_, i) => `<i class="${i < idx ? 'd' : i === idx ? 'c' : ''}"></i>`).join('')}</span></div>
-   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">Chuyển bước: phím → / ← hoặc PageDown / PageUp (bút trình chiếu). Esc để thoát.</p>`; pad(); }
-function clock() { const c = document.getElementById('sc-tour-clock'); if (!c) return; const el = (Date.now() - t0) / 1000; c.textContent = mmss(el) + ' / ' + mmss(TOTAL); c.style.color = el > TOTAL ? T.brandInk : T.muted }
-function show(i) { idx = Math.max(0, Math.min(STEPS.length - 1, i)); const x = STEPS[idx]; S.role = x[0]; if (x[1]) S.sme = x[1];
+   <div class="sc-tour-f"><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">← Trước</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="notes">Thu gọn</button><button data-tour="stop">Thoát</button><span class="sc-tour-dots">${STEPS.map((s, i) => `<i data-tour="go" data-i="${i}" title="Bước ${i + 1}: ${s[3]}" class="${i < idx ? 'd' : i === idx ? 'c' : ''}"></i>`).join('')}</span></div>
+   <div class="sc-tour-f" style="margin-top:8px">${back}<button data-tour="reset" title="Xóa dữ liệu đã thao tác và bắt đầu lại từ bước 1">Đặt lại dữ liệu và bắt đầu lại</button></div>
+   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">Chuyển bước: phím → / ← hoặc PageDown / PageUp (bút trình chiếu). Ở Giải ngân: phím ↑ / ↓ để chuyển tháng. Esc để thoát. Tải lại trang không làm mất bước đang trình bày.</p>`; pad(); }
+function clock() { const c = document.getElementById('sc-tour-clock'); if (!c) return; const k = clockTxt(); c.textContent = k.txt; c.style.color = k.col;
+  const m = document.getElementById('sc-tour-mon'); if (m) { const t = monTxt(); if (m.textContent !== t) m.textContent = t; m.style.display = t ? '' : 'none' } }
+function show(i) { const ni = Math.max(0, Math.min(STEPS.length - 1, i)); if (ni !== idx || !ts) ts = Date.now(); idx = ni; const x = STEPS[idx]; S.role = x[0]; if (x[1]) S.sme = x[1];
   const cur = window.__scHash !== undefined ? window.__scHash : location.hash;
   if (window.__scHash !== undefined) { window.__scHash = x[2]; UI.render() } else if (cur === x[2]) UI.render(); else location.hash = x[2];
-  draw(); const want = x[6];
-  setTimeout(() => { if (!on) return; if (!want) { window.scrollTo({ top: 0, behavior: 'smooth' }); return } const h = [...ROOT.querySelectorAll('main h2')].find(e => e.textContent.trim().indexOf(want) === 0); h ? h.scrollIntoView({ block: 'start', behavior: 'smooth' }) : window.scrollTo({ top: 0 }) }, 350); }
-function start() { if (on) return; on = true; t0 = Date.now(); bar = document.createElement('div'); bar.className = 'sc-tour'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Chế độ thuyết trình'); document.body.appendChild(bar); tick = setInterval(clock, 1000); show(0) }
-function stop() { on = false; clearInterval(tick); bar && bar.remove(); bar = null; pad() }
+  draw(); keep(); const want = x[6];
+  setTimeout(() => { if (!on) return; draw(); if (!want) { window.scrollTo({ top: 0, behavior: 'smooth' }); return } const h = [...ROOT.querySelectorAll('main h2')].find(e => e.textContent.trim().indexOf(want) === 0); h ? h.scrollIntoView({ block: 'start', behavior: 'smooth' }) : window.scrollTo({ top: 0 }) }, 350); }
+function start(saved) { if (on) return; on = true; bar = document.createElement('div'); bar.className = 'sc-tour'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Chế độ thuyết trình'); document.body.appendChild(bar); tick = setInterval(clock, 1000);
+  if (saved && saved.t0) { t0 = saved.t0; ts = saved.ts || Date.now(); mini = saved.mini !== false; idx = Math.max(0, Math.min(STEPS.length - 1, saved.idx || 0)); draw(); keep() } else { t0 = Date.now(); ts = 0; show(0) } }
+function stop() { on = false; clearInterval(tick); bar && bar.remove(); bar = null; pad(); keep() }
+function reset() { try { if (window.StepCapDN) StepCapDN.resetApp(); localStorage.clear() } catch (e) {} idx = 0; t0 = ts = Date.now(); keep(); if (window.__scHash === undefined) location.hash = '#/dang-nhap'; location.reload() }
+function month(d) { const ev = new KeyboardEvent('keydown', { key: d > 0 ? 'ArrowRight' : 'ArrowLeft', bubbles: true }); ev._scTour = true; document.dispatchEvent(ev); setTimeout(() => { clock(); pad() }, 60) }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; e.preventDefault(); const a = b.dataset.tour;
-  if (a === 'start') start(); else if (a === 'notes') { mini = !mini; draw() } else if (a === 'stop') stop(); else if (a === 'prev') show(idx - 1); else if (a === 'next') { idx === STEPS.length - 1 ? stop() : show(idx + 1) } });
-document.addEventListener('keydown', e => { const typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '');
+  if (a === 'start') start(); else if (a === 'notes') { mini = !mini; draw(); keep() } else if (a === 'stop') stop(); else if (a === 'here') show(idx); else if (a === 'go') show(+b.dataset.i); else if (a === 'reset') reset(); else if (a === 'prev') show(idx - 1); else if (a === 'next') { idx === STEPS.length - 1 ? stop() : show(idx + 1) } });
+addEventListener('hashchange', () => { if (on) setTimeout(draw, 80) });
+document.addEventListener('keydown', e => { if (e._scTour) return; const t = e.target || {}, tg = t.tagName || '';
+  const typing = tg === 'TEXTAREA' || tg === 'SELECT' || t.isContentEditable || (tg === 'INPUT' && !/^(radio|checkbox|button|submit|range|file)$/.test(t.type || ''));
   if (!on) { if (e.shiftKey && (e.key === 'P' || e.key === 'p') && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); start() } return }
   if (e.ctrlKey || e.metaKey || e.altKey) return; const arrows = !typing || e.shiftKey;
+  if (arrows && onGN() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); e.stopImmediatePropagation(); month(e.key === 'ArrowUp' ? 1 : -1); return }
   const fwd = e.key === 'PageDown' || (arrows && e.key === 'ArrowRight'), back = e.key === 'PageUp' || (arrows && e.key === 'ArrowLeft');
-  if (fwd || back || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'Escape') stop(); else if (fwd) { idx === STEPS.length - 1 ? stop() : show(idx + 1) } else show(idx - 1) } }, true);
+  if (fwd || back || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (tg === 'INPUT' && !typing && t.blur) t.blur(); if (e.key === 'Escape') stop(); else if (fwd) { idx === STEPS.length - 1 ? stop() : show(idx + 1) } else show(idx - 1) } }, true);
 /* nút mở ở trang bìa */
 function entry() { const lg = ROOT.querySelector('.sc-login'); if (!lg || lg.querySelector('.sc-tour-go')) return; const btn = [...lg.querySelectorAll('button,a')].find(b => /Đăng nhập bằng định danh/.test(b.textContent)); if (!btn) return;
   const a = document.createElement('button'); a.type = 'button'; a.className = 'sc-tour-go'; a.dataset.tour = 'start'; a.textContent = '▶ Chế độ thuyết trình · 7 phút'; a.title = 'Đi lần lượt qua các màn hình theo kịch bản (Shift + P)'; const w = document.createElement('div'); w.appendChild(a); btn.after(w) }
 new MutationObserver(entry).observe(ROOT, { childList: true, subtree: true }); entry();
+try { const sv = JSON.parse(sessionStorage.getItem(SK) || 'null'); if (sv) setTimeout(() => start(sv), 300) } catch (e) {}
 window.StepCapTour = { start, stop, STEPS, total: TOTAL };
 })();
 </script>
