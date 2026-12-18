@@ -4233,7 +4233,8 @@ const st = document.createElement('style'); st.textContent = `
 .sc-root[data-vai=sme] header.sc-top{background-image:linear-gradient(${T.sage},${T.sage})}
 .sc-root[data-vai=vifc] header.sc-top{background-image:linear-gradient(${T.amber},${T.amber})}
 /* ô tìm kiếm ở Khám phá không bị bóp trên màn hình 1280 đến 1560 */
-@media (min-width:1180px) and (max-width:1620px){.sc-root header.sc-top .sc-nav{gap:2px}.sc-root header.sc-top .sc-nav a{padding-left:8px;padding-right:8px}.sc-root header.sc-top .sc-search{flex:1 1 140px;min-width:126px;padding:9px 12px}}
+@media (min-width:1180px) and (max-width:1620px){.sc-root header.sc-top{padding-left:26px!important;padding-right:26px!important}.sc-root header.sc-top .sc-nav{gap:2px}.sc-root header.sc-top .sc-nav a{padding-left:7px!important;padding-right:7px!important}.sc-root header.sc-top .sc-search{padding:9px 12px}}
+@media (min-width:1400px) and (max-width:1620px){.sc-root header.sc-top .sc-search{flex:1 1 140px;min-width:120px}}
 
 .sc-td-off{display:none!important}
 .sc-tdbar{position:sticky;z-index:6;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-18px 0 -14px;padding:10px 0;background:rgba(29,32,48,.94);backdrop-filter:blur(10px);border-bottom:1px solid ${T.hair}}
