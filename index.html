@@ -4133,7 +4133,7 @@ const q1short = () => `<p data-qa="q1s" class="sc-faint" style="margin-top:10px;
 
 /* 2. Điểm hòa vốn của nền tảng */
 const BE = [['Phí bình quân mỗi đợt', '16.875 USD', '67.500 USD phí từ 4 đợt trong báo cáo quý 4/2026'], ['Phần StepCap giữ lại (70%)', 'khoảng 11.800 USD', 'Công ty chứng khoán thành viên đứng tên nghiệp vụ nhận 30%'], ['Chi phí trực tiếp mỗi đợt', 'khoảng 2.000 USD', 'Thẩm định, kiểm tra mốc, kết nối dữ liệu'], ['Lãi mỗi đợt sau chi phí trực tiếp', 'khoảng 9.800 USD', 'Chỉ tiêu của Cổng 2: mỗi đợt phải có lãi'], ['Chi phí cố định mỗi năm', 'khoảng 250.000 USD', '170.000 USD nhân sự công nghệ, pháp lý, thẩm định, kiểm soát; 80.000 USD hạ tầng, bảo mật, kết nối dữ liệu'], ['Số đợt cần để hòa vốn', 'khoảng 26 đợt mỗi năm', '250.000 chia 9.800; mục tiêu của giai đoạn mở rộng']];
-const q2 = () => `<div data-qa="q2" style="margin-top:6px;padding:16px 18px;border-radius:16px;background:rgba(181,168,232,.08)"><p style="font-size:15px;font-weight:500;color:${T.ink};margin-bottom:8px">Điểm hòa vốn của StepCap (ước tính trên số liệu giả định)</p>
+const q2 = () => `<div data-qa="q2" style="padding:22px 26px;border-radius:16px;background:rgba(181,168,232,.08)"><p style="font-size:15px;font-weight:500;color:${T.ink};margin-bottom:8px">Điểm hòa vốn của StepCap (ước tính trên số liệu giả định)</p>
   <div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col">Chỉ tiêu</th><th scope="col" class="n" style="white-space:nowrap">Giá trị</th><th scope="col">Cơ sở tính</th></tr></thead><tbody>${BE.map((r, i) => `<tr><th scope="row" style="${i === 5 ? 'color:' + T.amberInk : ''}">${r[0]}</th><td class="n" style="white-space:nowrap;${i === 5 ? 'color:' + T.amberInk + ';font-weight:500' : ''}">${r[1]}</td><td class="sc-muted" style="font-size:13px">${r[2]}</td></tr>`).join('')}</tbody></table></div>
   ${P('Giai đoạn thí điểm chỉ có 3 đến 5 đợt nên chưa thể hòa vốn ở cấp nền tảng: Cổng 2 đo hiệu quả trên từng đợt, còn hòa vốn ở cấp nền tảng là mục tiêu của giai đoạn mở rộng. Số đợt trong báo cáo quý 4 là dữ liệu mô phỏng để minh họa, không phải tốc độ cam kết của giai đoạn thí điểm.', 'margin-top:10px')}
   ${P('Hạ tầng bảo mật và bộ phận tuân thủ được dùng chung với công ty chứng khoán thành viên vận hành nền tảng; StepCap chỉ phát sinh chi phí cho thẩm định, kiểm tra mốc và kết nối dữ liệu. Phí phong tỏa và phí quy đổi ngoại tệ do ngân hàng thu trực tiếp theo biểu phí riêng.', 'margin-top:6px')}
@@ -4175,7 +4175,7 @@ function place() {
   const main = ROOT.querySelector('main'); if (!main) return; const k = (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/')[0]; let e;
   if (k === 've-stepcap') {
     e = h2(main, 'Tuân thủ pháp lý'); if (e && !has(main, 'q1')) sec(e).after(frag(q1()));
-    e = h2(main, 'Chi phí'); if (e && !has(main, 'q2')) e.parentElement.append(frag(q2()));
+    e = h2(main, 'Chi phí'); if (e && !has(main, 'q2')) (sec(e) || e.parentElement).after(frag(q2()));
     e = h2(main, 'Hấp thụ vốn FDI'); if (e && !has(main, 'q4')) { const p = e.nextElementSibling; (p || e).after(frag(q4())) }
   }
   if (k === 'danh-muc') { const s = main.querySelector('section[data-wl="ord"]'); if (s && !s.querySelector('[data-qa="q1s"]')) s.append(frag(q1short())) }
