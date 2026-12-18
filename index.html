@@ -870,6 +870,8 @@ return {
    Mọi tên doanh nghiệp và số liệu là giả định (bản trình diễn E-Banker VI 2026).
    ========================================================================= */
 const StepCapUI = (() => {
+/* vốn mới giải ngân từ tài khoản đầu tư (lệnh đặt trong phiên), để tổng ở các màn hình khớp nhau */
+const scNew = id => { try { return ((window.StepCapWallet && StepCapWallet.state().done) || []).filter(d => !id || d.id === id).reduce((s, d) => s + d.total, 0) } catch (e) { return 0 } };
 
 /* ---------- 1. MÀU, PHÔNG, KIỂU ---------- */
 const T = {
@@ -1030,7 +1032,7 @@ V['dang-nhap'] = () => {
     <text x="40" y="350" fill="${T.sageInk}" ${F} font-size="15">Kiểm số liệu</text><text x="290" y="260" fill="#D3CAF7" ${F} font-size="15">Đạt mốc</text><text x="540" y="160" fill="#F3C9CE" ${F} font-size="15">Lên bậc</text>
     <circle cx="640" cy="60" r="3" fill="${T.amber}"/><circle cx="700" cy="34" r="1.8" fill="#fff" fill-opacity=".55"/><circle cx="590" cy="30" r="1.4" fill="#fff" fill-opacity=".45"/></svg>
   </section>
-  <section style="padding:56px 80px;display:flex;flex-direction:column;justify-content:center;gap:28px">
+  <section style="padding:clamp(22px,4vh,56px) 80px;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,28px)">
    <div><h2 style="font-size:30px;font-weight:400;letter-spacing:-.4px">Đăng nhập</h2><p class="sc-muted" style="margin-top:10px;font-size:15px;line-height:1.6">Chọn vai của bạn. Mỗi vai có một giao diện riêng và có thể đổi lại bất cứ lúc nào.</p></div>
    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px"><legend class="sc-vh">Vai</legend>
    ${R.map(r=>`<label class="sc-role ${S.role===r[0]?'on':''}"><input type="radio" name="sc-vai" value="${r[0]}" ${S.role===r[0]?'checked':''}><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:17px;font-weight:500">${r[1]}</span><span class="sc-muted" style="font-size:14px;line-height:1.5">${r[2]}</span></span></label>`).join('')}
@@ -1150,7 +1152,7 @@ V['giai-ngan'] = () => { const P=DATA.portfolio,p=P.find(x=>x.id===S.pf)||P[0];
   return top('giai-ngan','inv')+`<main class="sc-main" style="padding-top:44px;gap:40px">
   <section style="display:flex;flex-direction:column;gap:18px"><h1 class="sc-h1s">Vốn đã giải ngân của Quỹ A</h1>
    <div class="sc-tabs" role="tablist" aria-label="Doanh nghiệp đã góp vốn" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
-   ${P.map(x=>`<button class="sc-tab" role="tab" aria-selected="${x.id===p.id}" data-pf="${x.id}"><span style="display:block;font-size:15px;font-weight:500">${x.nm}</span><span style="display:block;margin-top:4px;font-size:13px;color:${tone[x.tone]}">${x.tag}</span><span class="sc-muted" style="display:block;margin-top:10px;font-size:13px">Phần của Quỹ A: ${fmt(x.rot)} USD</span></button>`).join('')}</div></section>
+   ${P.map(x=>`<button class="sc-tab" role="tab" aria-selected="${x.id===p.id}" data-pf="${x.id}"><span style="display:block;font-size:15px;font-weight:500">${x.nm}</span><span style="display:block;margin-top:4px;font-size:13px;color:${tone[x.tone]}">${x.tag}</span><span class="sc-muted" style="display:block;margin-top:10px;font-size:13px">Phần của Quỹ A: ${fmt(x.rot+scNew(x.id))} USD</span></button>`).join('')}</div></section>
   <section class="sc-panel" style="padding:32px 36px;display:flex;flex-direction:column;gap:24px">
    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;justify-content:space-between"><h2 style="font-size:22px;font-weight:500">${head}</h2><span class="sc-muted" style="font-size:14px">Mốc: doanh thu tháng ${p.mul} sau 6 tháng, kiểm ở tháng 8</span></div>
    <div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px;flex-wrap:wrap;gap:8px"><span>Doanh thu tháng ${m}, theo sao kê</span><span><span style="font-size:20px;font-weight:500">${n2(v)} tỷ</span> <span class="sc-muted">trên mục tiêu ${n2(p.tg)} tỷ</span></span></div>
@@ -1291,7 +1293,7 @@ function top(active, who){
   return `<header class="sc-top"><a class="sc-logo" href="#/dang-nhap">${LOGO}StepCap</a>
   ${who==='sme'?'<span class="sc-muted" style="font-size:14px">Cổng doanh nghiệp</span>':''}
   <nav class="sc-nav" aria-label="Mục chính">${items.map(i=>`<a href="#/${i[0]}" class="${i[0].split('/')[0]===active?'on':''}">${i[1]}</a>`).join('')}</nav>
-  ${search?`<label class="sc-search" style="margin-left:auto">${SEARCH}<span class="sc-vh">Tìm doanh nghiệp</span><input id="sc-q" value="${esc(S.q)}" placeholder="Tìm doanh nghiệp, lĩnh vực"></label>`:''}
+  ${search?`<label class="sc-search" style="margin-left:auto">${SEARCH}<span class="sc-vh">Tìm doanh nghiệp</span><input id="sc-q" value="${esc(S.q)}" placeholder="Tìm kiếm" title="Tìm doanh nghiệp, lĩnh vực"></label>`:''}
   <a class="sc-who" href="#/dang-nhap" title="Đổi vai" style="color:${T.ink};${search?'margin-left:0':''}"><span class="sc-av" style="background:${W[1]}">${W[0]}</span><span>${W[2]}<br><span class="sc-muted">${W[3]} · Đổi vai</span></span></a></header>`;
 }
 
@@ -1369,7 +1371,7 @@ V['so-sanh'] = () => { const a=firm((S.args||[])[0])||firm('aur'), b=firm((S.arg
 V['danh-muc'] = () => { const P=DATA.portfolio, tone={lav:T.lavInk,sage:T.sageInk,rose:T.brandInk,amber:T.amberInk}, tot=P.reduce((s,x)=>s+x.rot,0);
   return top('danh-muc','inv')+`<main class="sc-main" style="padding-top:44px;gap:36px">
   <section style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end"><div style="flex:1 1 560px"><h1 class="sc-h1s">Danh mục của Quỹ A</h1><p class="sc-lead" style="margin-top:12px">Bốn doanh nghiệp Quỹ A đã góp vốn ở bậc 1. Bậc 2 là đợt huy động riêng: Quỹ A đã cam kết trước và chỉ đặt cọc khi chuyên viên xác nhận từng mốc.</p></div>
-   <div style="display:flex;gap:28px;flex-wrap:wrap"><p><span style="display:block;font-size:30px;font-weight:400">${fmt(tot)} USD</span><span class="sc-muted" style="font-size:13px">phần của Quỹ A ở bậc 1</span></p><p><span style="display:block;font-size:30px;font-weight:400">${P.length}</span><span class="sc-muted" style="font-size:13px">doanh nghiệp</span></p></div></section>
+   <div style="display:flex;gap:28px;flex-wrap:wrap"><p><span style="display:block;font-size:30px;font-weight:400">${fmt(tot+scNew())} USD</span><span class="sc-muted" style="font-size:13px">${scNew()?`vốn của Quỹ A đã giải ngân, gồm ${fmt(scNew())} USD lệnh mới`:'phần của Quỹ A ở bậc 1'}</span></p><p><span style="display:block;font-size:30px;font-weight:400">${P.length}</span><span class="sc-muted" style="font-size:13px">doanh nghiệp</span></p></div></section>
   <section class="sc-panel" style="padding:28px 32px"><div style="overflow-x:auto"><table class="sc-t"><thead><tr><th scope="col" style="width:26%">Doanh nghiệp</th><th scope="col" class="n" style="width:14%">Quỹ A đã góp</th><th scope="col" style="width:24%">Tình trạng</th><th scope="col" style="width:22%">Mốc mở bậc 2</th><th scope="col" style="width:14%"></th></tr></thead><tbody>
    ${P.map(x=>{const c=firm(x.id)||{col:'#3A3F5C',cat:''};return `<tr><th scope="row"><a class="sc-firm" href="#/ho-so/${x.id}" style="color:${T.ink}"><span class="sc-lg" style="background:${c.col}">${x.nm[0]}</span><span>${x.nm}<br><span class="sc-muted" style="font-size:13px">${c.cat||''}</span></span></a></th><td class="n">${fmt(x.rot)} USD</td><td style="color:${tone[x.tone]}">${x.tag}</td><td class="sc-muted">Doanh thu tháng ${x.mul}, mục tiêu ${n2(x.tg)} tỷ</td><td><a href="#/giai-ngan/${x.id}" style="font-size:14px">Xem giải ngân</a></td></tr>`}).join('')}</tbody></table></div></section>
   <section class="sc-row"><div class="sc-grow sc-list" style="flex-basis:520px"><h2 class="sc-h2" style="margin-bottom:8px">Bốn kịch bản trong danh mục</h2>${P.map(x=>`<p><span style="color:${tone[x.tone]}">${x.nm}:</span> ${x.out}</p>`).join('')}</div>
@@ -4225,6 +4227,14 @@ const TABS = {
 const ACT = {}; let lastRoute = null, PEND = null, WANT = null;
 const rt = () => (window.__scHash || location.hash || '').replace(/^#\/?/, '').split('/');
 const st = document.createElement('style'); st.textContent = `
+/* màu nhận diện theo vai trên thanh đầu trang */
+.sc-root[data-vai] header.sc-top{background-repeat:no-repeat;background-size:100% 2px;background-position:0 0}
+.sc-root[data-vai=inv] header.sc-top{background-image:linear-gradient(${T.lav},${T.lav})}
+.sc-root[data-vai=sme] header.sc-top{background-image:linear-gradient(${T.sage},${T.sage})}
+.sc-root[data-vai=vifc] header.sc-top{background-image:linear-gradient(${T.amber},${T.amber})}
+/* ô tìm kiếm ở Khám phá không bị bóp trên màn hình 1280 đến 1560 */
+@media (min-width:1180px) and (max-width:1620px){.sc-root header.sc-top:has(.sc-search) .sc-nav{gap:2px}.sc-root header.sc-top:has(.sc-search) .sc-nav a{padding-left:10px;padding-right:10px}.sc-root header.sc-top .sc-search{flex:1 1 140px;min-width:132px;padding:9px 12px}}
+
 .sc-td-off{display:none!important}
 .sc-tdbar{position:sticky;z-index:6;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-18px 0 -14px;padding:10px 0;background:rgba(29,32,48,.94);backdrop-filter:blur(10px);border-bottom:1px solid ${T.hair}}
 .sc-tdbar button{border:1px solid ${T.line};background:transparent;color:${T.muted};border-radius:999px;padding:9px 16px;font:400 14px ${T.font};cursor:pointer;transition:background .2s,color .2s,border-color .2s}
@@ -4323,7 +4333,7 @@ ROOT.addEventListener('keydown', e => { const b = e.target.closest && e.target.c
 function stack() { const ts = [...document.body.children].filter(e => e.getAttribute('role') === 'status' && e.style.position === 'fixed'); let y = 24; ts.reverse().forEach(e => { e.style.bottom = y + 'px'; y += e.offsetHeight + 8 }) }
 new MutationObserver(stack).observe(document.body, { childList: true });
 let busy = false;
-function run() { if (busy) return; busy = true; try { apply(); life() } catch (e) { console.warn('StepCap bố cục:', e) } busy = false }
+function run() { if (busy) return; busy = true; try { if (ROOT.dataset.vai !== S.role) ROOT.dataset.vai = S.role; apply(); life() } catch (e) { console.warn('StepCap bố cục:', e) } busy = false }
 new MutationObserver(run).observe(ROOT, { childList: true, subtree: true }); run();
 window.StepCapTidy = { open, go, state: ACT };
 })();
