@@ -3700,27 +3700,37 @@ window.StepCapDe = { nums };
 })();
 </script>
 <script>
-/* ===== Chế độ thuyết trình: đi lần lượt qua các màn hình theo kịch bản 7 phút ===== */
+/* ===== Chế độ thuyết trình: đi lần lượt qua các màn hình theo kịch bản bản chốt, 4 lượt, khoảng 8 phút 45 giây ===== */
 (() => {
 if (typeof StepCapUI === 'undefined') return;
 const UI = StepCapUI, S = UI.STATE, T = UI.THEME, ROOT = document.getElementById('stepcap'); if (!ROOT) return;
 /* [vai, loại doanh nghiệp, đường dẫn, tiêu đề, ý cần nói, giây, cuộn tới tiêu đề mục] */
+/* Bốn lượt nói theo kịch bản bản chốt (khoảng 8 phút 45 giây): [tên lượt, người nói, màu] */
+const TURNS = [['Lượt 1', 'Thành viên 1', T.lavInk], ['Lượt 2', 'Thành viên 2', T.sageInk], ['Lượt 3', 'Thành viên 3', T.amberInk], ['Lượt 4', 'Thành viên 4', T.brandInk]];
+/* L: lượt · r: vai · sme: loại doanh nghiệp · h: đường dẫn · t: tiêu đề · p: ý và con số cần nói · s: giây · tab: tab cần mở · sc: cuộn tới tiêu đề · act: thao tác cần bấm */
 const STEPS = [
-  ['inv', null, '#/dang-nhap', 'Mở đầu', 'Vốn FDI vào doanh nghiệp tài chính nhỏ và vừa: số liệu khó tin, tiền giải ngân một lần. StepCap kiểm số liệu từ gốc và giải ngân theo mốc.', 30],
-  ['inv', null, '#/ve-stepcap', 'Đáp ứng đề bài', 'Sáu yêu cầu của đề và màn hình chứng minh cho từng yêu cầu.', 35, 'Mức độ đáp ứng yêu cầu của đề bài'],
-  ['sme', 'new', '#/dang-ky', 'Doanh nghiệp đăng ký', 'Bấm "Điền nhanh hồ sơ mẫu", đi qua 6 bước và nộp. Ở Trạng thái hồ sơ, bấm "Gửi giải trình" cho điểm chênh lệch 9% và 14%.', 60],
-  ['vifc', null, '#/duyet', 'Chuyên viên thẩm định', 'Bảng câu khai và dữ liệu gốc, mười mục kiểm tra, rồi "Duyệt và công bố". Nếu còn mục chưa đạt, phải ghi lý do mới duyệt được.', 45],
-  ['inv', null, '#/kham-pha', 'Nhà đầu tư nước ngoài tìm cơ hội', 'Quỹ A từ Singapore thấy hồ sơ mới công bố, lọc và so sánh theo dữ liệu đã kiểm chứng.', 35],
-  ['inv', null, '#/ho-so/aur', 'Hồ sơ Aurora Pay', 'Ba nguồn dữ liệu, sức khỏe tài chính, bậc thang vốn. Bấm "Đầu tư ngay": đặt cọc 10% trừ thẳng vào số dư trên thanh trên cùng, tỷ lệ đăng ký của đợt tăng theo.', 50],
-  ['inv', null, '#/giai-ngan/aur', 'Giải ngân theo mốc', 'Phím ↑ / ↓ (hoặc bấm ô tháng) để chuyển kỳ xem: đạt mốc thì mở bậc 2, không đạt thì đợt 2 không mở, nhà đầu tư chưa phải đặt cọc. Tab Sử dụng vốn cho thấy KPI và tiền thực chi theo đúng tháng đang chọn.', 55],
-  ['inv', null, '#/la-chan', 'Lá chắn', 'Định danh, chủ sở hữu hưởng lợi và Radar: vụ việc Wagewell cho thấy tiến độ thực tế 63% thay vì 83%.', 40],
-  ['inv', null, '#/danh-muc', 'Hiệu quả sau đầu tư', 'Tài khoản của Quỹ A: bấm "Nộp 90% còn lại", rồi "Mở vai Chuyên viên" để xác nhận giải ngân (Điều 57). Bên dưới: hiệu quả vốn, báo cáo hằng tháng và thoái vốn thứ cấp.', 30],
-  ['inv', null, '#/ve-stepcap', 'Hấp thụ vốn FDI và chuẩn mực quốc tế', 'Từ cam kết đến kết quả đo được; đối chiếu FATF, IOSCO; lộ trình ba giai đoạn.', 40, 'Hấp thụ vốn FDI'],
+  { L: 0, r: 'inv', h: '#/dang-nhap', t: 'Mở đầu và nghịch lý', s: 45, p: 'Chào ban giám khảo, giới thiệu đội và StepCap. Nghịch lý: VIFC mở cửa cho vốn ngoại nhưng vốn mạo hiểm năm 2025 giảm khoảng 30%, còn khoảng 215 triệu USD (VinVentures). Điểm nghẽn là niềm tin: số liệu tự khai khó kiểm; Seedrs, Crowdcube giải ngân một lần nên mất dấu đồng tiền.' },
+  { L: 0, r: 'inv', h: '#/ve-stepcap', t: 'Bốn cơ chế: Kiểm, Bậc, Giữ, Ghi', s: 45, tab: 'Tổng quan', sc: 'Bốn cơ chế', p: 'Kiểm: đối chiếu sao kê, hóa đơn điện tử, báo cáo tài chính. Bậc: chia vốn theo mốc, như trả tiền xây nhà theo tiến độ. Giữ: tiền ở tài khoản phong tỏa. Ghi: mốc đạt hay không đều vào hồ sơ tín nhiệm. Phí giả định 5% khi thành công, so với 6 đến 7%.' },
+  { L: 0, r: 'inv', h: '#/ve-stepcap', t: 'Nền pháp lý: hai kênh', s: 40, tab: 'Pháp lý và chuẩn mực', sc: 'Tuân thủ pháp lý', p: 'Đặt trên công ty chứng khoán thành viên VIFC. Kênh A: có Giấy chứng nhận khởi nghiệp sáng tạo, Điều 51 đến 59 Nghị định 324. Kênh B: góp vốn theo Luật Đầu tư. Đọc dữ liệu ngân hàng khi doanh nghiệp chấp thuận (Nghị định 117); Thông tư 64 là chuẩn kết nối. Chỉ mở rộng khi phí đủ bù chi phí. Kết lượt: mời thành viên 2.' },
+  { L: 1, r: 'sme', sme: 'new', h: '#/dang-ky', t: 'Celadon Pay nộp hồ sơ, sáu bước', s: 55, act: 'Bấm "Điền nhanh hồ sơ mẫu Celadon Pay" → mở bước 5 "Cấp quyền và ký", ký → bước 6 "Nộp hồ sơ".', p: 'Mọi tên và con số là dữ liệu mô phỏng. Celadon Pay, thiết bị thu tiền QR cho hợp tác xã cà phê ở Đắk Lắk: 300 nghìn USD bậc 1 cho 15% cổ phần; mốc bậc 2 là doanh thu tháng từ 0,3 lên 0,45 tỷ sau 6 tháng, khi đó gọi thêm 250 nghìn USD. Sáu điều kiện và khảo sát không chấm điểm. Bước 5: đọc hết thỏa thuận mới được ký; rút quyền bất cứ lúc nào.' },
+  { L: 1, r: 'sme', sme: 'new', h: '#/trang-thai', t: 'Đối chiếu: 8 trên 9 câu khớp', s: 30, act: 'Gửi giải trình cho điểm chênh lệch 9% và 14%.', p: 'Một câu lệch: doanh nghiệp khai khách hàng lớn nhất chiếm 9% doanh thu, sao kê cho thấy Hợp tác xã Cà phê Ea Tu chiếm 14%: rủi ro phụ thuộc khách hàng. Không loại hồ sơ mà yêu cầu giải trình; nhà đầu tư thấy đủ câu khai, dữ liệu gốc và lời giải trình.' },
+  { L: 1, r: 'vifc', h: '#/duyet', t: 'Chuyên viên VIFC duyệt và công bố', s: 35, act: 'Bấm "Duyệt và công bố" cho Celadon Pay.', p: 'Trong hàng chờ, Keystone Credit phải bổ sung: hóa đơn cho thấy còn một tài khoản thu tiền thứ ba chưa khai. Celadon Pay đã giải trình xong nên được duyệt và công bố. Kết lượt: mời thành viên 3.' },
+  { L: 2, r: 'inv', h: '#/kham-pha', t: 'Quỹ A từ Singapore: Khám phá', s: 25, p: 'Celadon Pay vừa duyệt hiện nhãn mới công bố (bảng bên dưới). Quỹ A dẫn dắt đợt của Aurora Pay, cổng thanh toán cho 41 nghìn cửa hàng nhỏ: 200 nghìn USD, khoảng 11% cổ phần. Từ 10% trở lên là đầu tư trực tiếp theo chuẩn IMF và OECD, đúng loại vốn FDI của đề bài.' },
+  { L: 2, r: 'inv', h: '#/ho-so/aur', t: 'Hồ sơ Aurora Pay: ba nguồn, đặt cọc', s: 45, sc: 'Doanh thu theo dữ liệu gốc', act: 'Bấm "Đầu tư ngay" khi nói tới đặt cọc.', p: 'Báo cáo tài chính 10 tỷ, hóa đơn 7 tỷ, sao kê 7,2 tỷ; chênh lệch đã giải trình, nền tảng chỉ hiện 7,2 tỷ thực thu. Sức khỏe tài chính chỉ để tham khảo. Điều 57: đặt cọc 10% vào tài khoản phong tỏa; đợt đạt từ 80% thì nộp 90% trong 5 ngày làm việc; chuyên viên xác nhận, ngân hàng giải tỏa và đổi sang tiền đồng. Quỹ chịu rủi ro tỷ giá. Không đạt 80%: hoàn tiền trong 7 ngày làm việc.' },
+  { L: 2, r: 'inv', h: '#/truy-vet', t: 'Bậc 2: giá chốt trước, thử giảm 10%', s: 30, sc: 'Giá bậc 2', act: 'Ở "Phân tích độ nhạy của mốc", bấm "10%".', p: 'Bậc 2 là đợt riêng, mở sau đợt đầu ít nhất 6 tháng, giá chốt trước bằng dữ liệu: đạt mốc thì 300 nghìn USD chỉ mua 11,7% cổ phần. Mốc của Aurora: doanh thu tháng gấp đôi. Giảm doanh thu 10%: mức đạt mốc từ 102% xuống 92%; biên an toàn chỉ 2%.' },
+  { L: 2, r: 'inv', h: '#/giai-ngan/aur', t: 'Giải ngân: tháng 8 của ba doanh nghiệp', s: 40, act: 'Phím ↑ / ↓ tua tháng. Tab "Sử dụng vốn" cho cảnh báo quảng cáo. Bấm thẻ Silkroute FX, Crescent Remit.', p: 'Aurora đạt mốc nhưng vẫn bị cảnh báo: chi phí quảng cáo vượt kế hoạch 18%. Silkroute FX đạt 108%, đợt 2 được mở. Crescent Remit đạt 84%, bậc 2 bị khóa: nhà đầu tư không phải góp thêm, sau 6 tháng có thể chuyển nhượng cổ phần. Kết lượt: mời thành viên 4.' },
+  { L: 3, r: 'inv', h: '#/la-chan', t: 'Lá chắn, lớp 1: định danh (Wagewell)', s: 30, tab: 'Radar giám sát', p: 'Mọi đồng vốn được truy tới chủ sở hữu hưởng lợi. Wagewell: tiến độ nhìn thấy 83%, tưởng đã qua ngưỡng 80%. Radar phát hiện ba công ty cùng mua 60 nghìn USD đều thuộc người có liên quan của nhà sáng lập. Tiến độ thực còn 63%, đợt chưa được giải ngân.' },
+  { L: 3, r: 'inv', h: '#/la-chan', t: 'Lớp 2: điểm tin cậy dữ liệu', s: 15, tab: 'Đối chiếu dữ liệu', sc: 'Điểm tin cậy', p: 'Đo số liệu có thật và đủ hay không, không đo doanh nghiệp tốt hay xấu. Hồ sơ còn chênh lệch chưa giải trình bị giới hạn ở 49 điểm.' },
+  { L: 3, r: 'inv', h: '#/la-chan', t: 'Lớp 3: sổ cái không sửa lén được', s: 25, tab: 'Sổ cái', sc: 'Sổ cái', act: 'Bấm "Thử sửa dòng 3", rồi "Kiểm chứng chuỗi".', p: 'Mỗi dòng mang mã của dòng trước. Đổi khoản chênh lệch 2,8 tỷ ở dòng 3 thành 0,8 tỷ rồi kiểm chứng chuỗi: dòng 4 báo ngay là không còn nối với dòng 3.' },
+  { L: 3, r: 'inv', h: '#/bao-cao', t: 'Lớp 4: minh bạch, công khai cả thất bại', s: 15, sc: 'Kết quả các đợt', p: 'Đợt Nestegg Retire bị hủy: 192 nghìn USD đã hoàn cho 41 nhà đầu tư trong 6 ngày làm việc.' },
+  { L: 3, r: 'inv', h: '#/tro-ly', t: 'Trợ lý AI không khuyến nghị', s: 20, act: 'Bấm câu hỏi "Tôi có nên đầu tư vào Aurora Pay không?".', p: 'Trợ lý không khuyến nghị mua hay bán, mà chỉ ra ba điểm nhà đầu tư cần tự xem xét, kèm nguồn.' },
+  { L: 3, r: 'inv', h: '#/ve-stepcap', t: 'Tầm nhìn 2030 và lời kết', s: 30, tab: 'Lộ trình và minh bạch', sc: 'Minh bạch', p: 'Tên doanh nghiệp và số liệu là giả định; bậc vốn theo mốc, hồ sơ tín nhiệm và Lá chắn là phần nhóm tự phát triển. Đến 2030: doanh nghiệp tài chính nhỏ và vừa gọi vốn ngoại bằng lịch sử số liệu đã kiểm chứng thay vì lời hứa. StepCap không hứa xóa rủi ro kinh doanh. Cảm ơn ban giám khảo và mời câu hỏi.' },
 ];
-const TOTAL = STEPS.reduce((s, x) => s + x[5], 0);
+const TOTAL = STEPS.reduce((s, x) => s + x.s, 0);
+const END = TURNS.map((_, L) => STEPS.reduce((s, x) => s + (x.L <= L ? x.s : 0), 0));   // mốc chuyển lượt: 2:10, 4:10, 6:30, 8:45
 let on = false, idx = 0, t0 = 0, tick = 0, bar = null;
 const st = document.createElement('style'); st.textContent = `
-.sc-tour{position:fixed;left:20px;bottom:20px;z-index:150;width:min(560px,calc(100vw - 110px));background:#151827;border:1px solid ${T.line};border-radius:18px;padding:14px 16px 12px;color:${T.ink};font-family:'Be Vietnam Pro',Lexend,system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.sc-tour{position:fixed;left:20px;bottom:20px;z-index:150;width:min(640px,calc(100vw - 110px));background:#151827;border:1px solid ${T.line};border-radius:18px;padding:14px 16px 12px;color:${T.ink};font-family:'Be Vietnam Pro',Lexend,system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .sc-tour-h{display:flex;align-items:center;gap:10px;font-size:13px;color:${T.muted}}
 .sc-tour-h b{color:${T.amberInk};font-weight:500}
 .sc-tour-t{font:500 16.5px/1.35 Lexend,system-ui,sans-serif;margin:6px 0 4px}
@@ -3741,26 +3751,32 @@ const SK = 'sc-tour';
 const keep = () => { try { on ? sessionStorage.setItem(SK, JSON.stringify({ idx, t0, ts, mini })) : sessionStorage.removeItem(SK) } catch (e) {} };
 const hashNow = () => (window.__scHash !== undefined ? window.__scHash : location.hash) || '#/dang-nhap';
 const onGN = () => hashNow().indexOf('#/giai-ngan') === 0;
-const away = () => { const want = STEPS[idx][2], h = hashNow(); return want.indexOf('#/giai-ngan') === 0 ? !onGN() : h !== want };
+const away = () => { const want = STEPS[idx].h, h = hashNow(); return want.indexOf('#/giai-ngan') === 0 ? !onGN() : h !== want };
 const monTxt = () => onGN() ? `Tháng ${S.month} · phím ↑ ↓` : '';
-const clockTxt = () => { const now = Date.now(), el = (now - t0) / 1000, se = (now - ts) / 1000, x = STEPS[idx]; return { txt: `${mmss(se)} / ${mmss(x[5])} · tổng ${mmss(el)} / ${mmss(TOTAL)}`, col: el > TOTAL || se > x[5] ? T.brandInk : T.muted } };
+const clockTxt = () => { const now = Date.now(), el = (now - t0) / 1000, se = (now - ts) / 1000, x = STEPS[idx], end = END[x.L]; return { txt: `${mmss(se)} / ${mmss(x.s)} · tổng ${mmss(el)} · hết lượt ${mmss(end)}`, col: el > end || se > x.s ? T.brandInk : T.muted } };
 function pad() { const full = /dang-nhap|thien-ha/.test(hashNow()); ROOT.style.paddingBottom = on && bar && !full ? (bar.offsetHeight + 36) + 'px' : '' }
-function draw() { if (!bar) return; const x = STEPS[idx], c = clockTxt(), aw = away(); bar.classList.toggle('mini', mini);
+function draw() { if (!bar) return; const x = STEPS[idx], c = clockTxt(), aw = away(), tn = TURNS[x.L], last = idx === STEPS.length - 1, handoff = !last && STEPS[idx + 1].L !== x.L; bar.classList.toggle('mini', mini);
+  const nextLab = last ? 'Kết thúc' : handoff ? `${TURNS[x.L + 1][0]} →` : 'Tiếp →';
   const back = `<button data-tour="here" title="Quay về màn hình của bước này" aria-label="Quay về màn hình của bước này" style="${aw ? `border-color:${T.amber};color:${T.amberInk}` : ''}">↺${mini ? '' : ' Về màn hình bước này'}</button>`;
   const mon = `<span id="sc-tour-mon" style="font-size:13px;color:${T.amberInk};${onGN() ? '' : 'display:none'}">${monTxt()}</span>`;
-  if (mini) { bar.innerHTML = `<span class="sc-tour-h"><b>${idx + 1}/${STEPS.length}</b></span><b class="t">${x[3]}</b>${mon}<span id="sc-tour-clock" style="font-size:13px;font-variant-numeric:tabular-nums;color:${c.col}">${c.txt}</span><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">←</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button>${back}<button data-tour="notes" title="Hiện lời nhắc của bước này">Lời nhắc</button><button data-tour="stop" aria-label="Thoát chế độ thuyết trình">✕</button>`; pad(); return }
-  bar.innerHTML = `<div class="sc-tour-h"><span>Thuyết trình · bước ${idx + 1}/${STEPS.length}</span>${mon}<span id="sc-tour-clock" style="margin-left:auto;font-variant-numeric:tabular-nums;color:${c.col}">${c.txt}</span></div>
-   <p class="sc-tour-t">${x[3]} <span style="font-weight:400;font-size:13px;color:${T.faint}">· khoảng ${x[5]} giây</span></p><p class="sc-tour-p">${x[4]}</p>
-   <div class="sc-tour-f"><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">← Trước</button><button class="p" data-tour="next">${idx === STEPS.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button data-tour="notes">Thu gọn</button><button data-tour="stop">Thoát</button><span class="sc-tour-dots">${STEPS.map((s, i) => `<i data-tour="go" data-i="${i}" title="Bước ${i + 1}: ${s[3]}" class="${i < idx ? 'd' : i === idx ? 'c' : ''}"></i>`).join('')}</span></div>
+  if (mini) { bar.innerHTML = `<span class="sc-tour-h"><b style="color:${tn[2]}">${tn[0]}</b>&nbsp;· ${idx + 1}/${STEPS.length}</span><b class="t" title="${x.act ? 'Cần bấm: ' + x.act.replace(/"/g, '&quot;') : ''}">${x.act ? '<span style="color:' + T.amberInk + '">●</span> ' : ''}${x.t}</b>${mon}<span id="sc-tour-clock" style="font-size:13px;font-variant-numeric:tabular-nums;color:${c.col}">${c.txt}</span><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">←</button><button class="p" data-tour="next">${nextLab}</button>${back}<button data-tour="notes" title="Hiện ý cần nói và thao tác của bước này (phím N)">Lời nhắc</button><button data-tour="stop" aria-label="Thoát chế độ thuyết trình">✕</button>`; pad(); return }
+  const dots = TURNS.map((t, L) => `<span style="display:inline-flex;gap:3px" title="${t[0]} · ${t[1]} · đến ${mmss(END[L])}">${STEPS.map((s, i) => s.L !== L ? '' : `<i data-tour="go" data-i="${i}" title="Bước ${i + 1}: ${s.t}" style="${i < idx ? 'background:' + t[2] + ';opacity:.55' : i === idx ? 'background:' + t[2] + ';outline:2px solid ' + t[2] + ';outline-offset:1px' : ''}"></i>`).join('')}</span>`).join('');
+  bar.innerHTML = `<div class="sc-tour-h"><span><b style="color:${tn[2]}">${tn[0]} · ${tn[1]}</b> · bước ${idx + 1}/${STEPS.length}</span>${mon}<span id="sc-tour-clock" style="margin-left:auto;font-variant-numeric:tabular-nums;color:${c.col}">${c.txt}</span></div>
+   <p class="sc-tour-t">${x.t} <span style="font-weight:400;font-size:13px;color:${T.faint}">· khoảng ${x.s} giây</span></p><p class="sc-tour-p">${x.p}</p>
+   ${x.act ? `<p class="sc-tour-p" style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(232,194,122,.1);color:${T.amberInk}"><b style="font-weight:500">Cần bấm:</b> ${x.act}</p>` : ''}
+   <div class="sc-tour-f"><button data-tour="prev" ${idx ? '' : 'disabled'} aria-label="Bước trước">← Trước</button><button class="p" data-tour="next">${nextLab}</button><button data-tour="notes">Thu gọn</button><button data-tour="stop">Thoát</button><span class="sc-tour-dots" style="gap:10px">${dots}</span></div>
    <div class="sc-tour-f" style="margin-top:8px">${back}<button data-tour="reset" title="Xóa dữ liệu đã thao tác và bắt đầu lại từ bước 1">Đặt lại dữ liệu và bắt đầu lại</button></div>
-   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">Chuyển bước: phím → / ← hoặc PageDown / PageUp (bút trình chiếu). Ở Giải ngân: phím ↑ / ↓ để chuyển tháng. Esc để thoát. Tải lại trang không làm mất bước đang trình bày.</p>`; pad(); }
+   <p style="font-size:12.5px;color:${T.faint};margin:8px 0 0">→ / ← hoặc PageDown / PageUp: chuyển bước. Phím 1 đến 4: tới đầu lượt. N: hiện, ẩn lời nhắc. Ở Giải ngân: ↑ / ↓ chuyển tháng. Esc: thoát. Tải lại trang không làm mất bước đang trình bày.</p>`; pad(); }
 function clock() { const c = document.getElementById('sc-tour-clock'); if (!c) return; const k = clockTxt(); c.textContent = k.txt; c.style.color = k.col;
   const m = document.getElementById('sc-tour-mon'); if (m) { const t = monTxt(); if (m.textContent !== t) m.textContent = t; m.style.display = t ? '' : 'none' } }
-function show(i) { const ni = Math.max(0, Math.min(STEPS.length - 1, i)); if (ni !== idx || !ts) ts = Date.now(); idx = ni; const x = STEPS[idx]; S.role = x[0]; if (x[1]) S.sme = x[1];
+function settle(x) { if (!on || STEPS[idx] !== x) return; draw();
+  if (x.tab) { const b = [...ROOT.querySelectorAll('.sc-tdbar button')].find(e => e.textContent.trim().indexOf(x.tab) === 0); if (b && b.getAttribute('aria-selected') !== 'true') { b.click(); b.blur() } }
+  setTimeout(() => { if (!on || STEPS[idx] !== x) return; if (!x.sc) { window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    const h = [...ROOT.querySelectorAll('main h2')].find(e => e.offsetParent && e.textContent.trim().indexOf(x.sc) === 0); h ? h.scrollIntoView({ block: 'start', behavior: 'smooth' }) : window.scrollTo({ top: 0 }) }, x.tab ? 280 : 0) }
+function show(i) { const ni = Math.max(0, Math.min(STEPS.length - 1, i)); if (ni !== idx || !ts) ts = Date.now(); idx = ni; const x = STEPS[idx]; S.role = x.r; if (x.sme) S.sme = x.sme; if (x.h.indexOf('#/ho-so') === 0) S.ptab = 'tq';
   const cur = window.__scHash !== undefined ? window.__scHash : location.hash;
-  if (window.__scHash !== undefined) { window.__scHash = x[2]; UI.render() } else if (cur === x[2]) UI.render(); else location.hash = x[2];
-  draw(); keep(); const want = x[6];
-  setTimeout(() => { if (!on) return; draw(); if (!want) { window.scrollTo({ top: 0, behavior: 'smooth' }); return } const h = [...ROOT.querySelectorAll('main h2')].find(e => e.textContent.trim().indexOf(want) === 0); h ? h.scrollIntoView({ block: 'start', behavior: 'smooth' }) : window.scrollTo({ top: 0 }) }, 350); }
+  if (window.__scHash !== undefined) { window.__scHash = x.h; UI.render() } else if (cur === x.h) UI.render(); else location.hash = x.h;
+  draw(); keep(); setTimeout(() => settle(x), 350); }
 function start(saved) { if (on) return; on = true; bar = document.createElement('div'); bar.className = 'sc-tour'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Chế độ thuyết trình'); document.body.appendChild(bar); tick = setInterval(clock, 1000);
   if (saved && saved.t0) { t0 = saved.t0; ts = saved.ts || Date.now(); mini = saved.mini !== false; idx = Math.max(0, Math.min(STEPS.length - 1, saved.idx || 0)); draw(); keep() } else { t0 = Date.now(); ts = 0; show(0) } }
 function stop() { on = false; clearInterval(tick); bar && bar.remove(); bar = null; pad(); keep() }
@@ -3774,11 +3790,13 @@ document.addEventListener('keydown', e => { if (e._scTour) return; const t = e.t
   if (!on) { if (e.shiftKey && (e.key === 'P' || e.key === 'p') && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); start() } return }
   if (e.ctrlKey || e.metaKey || e.altKey) return; const arrows = !typing || e.shiftKey;
   if (arrows && onGN() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); e.stopImmediatePropagation(); month(e.key === 'ArrowUp' ? 1 : -1); return }
+  if (!typing && /^[1-4]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); show(STEPS.findIndex(s => s.L === +e.key - 1)); return }
+  if (!typing && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); e.stopImmediatePropagation(); mini = !mini; draw(); keep(); return }
   const fwd = e.key === 'PageDown' || (arrows && e.key === 'ArrowRight'), back = e.key === 'PageUp' || (arrows && e.key === 'ArrowLeft');
   if (fwd || back || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (tg === 'INPUT' && !typing && t.blur) t.blur(); if (e.key === 'Escape') stop(); else if (fwd) { idx === STEPS.length - 1 ? stop() : show(idx + 1) } else show(idx - 1) } }, true);
 /* nút mở ở trang bìa */
 function entry() { const lg = ROOT.querySelector('.sc-login'); if (!lg || lg.querySelector('.sc-tour-go')) return; const btn = [...lg.querySelectorAll('button,a')].find(b => /Đăng nhập bằng định danh/.test(b.textContent)); if (!btn) return;
-  const a = document.createElement('button'); a.type = 'button'; a.className = 'sc-tour-go'; a.dataset.tour = 'start'; a.textContent = '▶ Chế độ thuyết trình · 7 phút'; a.title = 'Đi lần lượt qua các màn hình theo kịch bản (Shift + P)'; const w = document.createElement('div'); w.appendChild(a); btn.after(w) }
+  const a = document.createElement('button'); a.type = 'button'; a.className = 'sc-tour-go'; a.dataset.tour = 'start'; a.textContent = '▶ Chế độ thuyết trình · 4 lượt · 8 phút 45'; a.title = 'Đi lần lượt qua các màn hình theo kịch bản (Shift + P)'; const w = document.createElement('div'); w.appendChild(a); btn.after(w) }
 new MutationObserver(entry).observe(ROOT, { childList: true, subtree: true }); entry();
 try { const sv = JSON.parse(sessionStorage.getItem(SK) || 'null'); if (sv) setTimeout(() => start(sv), 300) } catch (e) {}
 window.StepCapTour = { start, stop, STEPS, total: TOTAL };
